@@ -1,0 +1,53 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}SokoLetu{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body class="bg-stone-50 text-zinc-950 antialiased">
+    <header class="border-b border-zinc-200 bg-white/90 backdrop-blur">
+        <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+            <a href="{% url 'product_list' %}" class="flex items-center gap-3">
+                <span class="grid h-10 w-10 place-items-center rounded bg-emerald-700 text-sm font-semibold text-white">SL</span>
+                <span>
+                    <span class="block text-base font-semibold tracking-tight">SokoLetu</span>
+                    <span class="block text-xs text-zinc-500">Marketplace locale</span>
+                </span>
+            </a>
+            <nav class="hidden items-center gap-6 text-sm font-medium text-zinc-600 sm:flex">
+                <a class="hover:text-zinc-950" href="{% url 'product_list' %}">Produits</a>
+                <a class="hover:text-zinc-950" href="{% url 'submit_product' %}">Proposer un produit</a>
+                {% if user.is_authenticated %}
+                    <a class="hover:text-zinc-950" href="{% url 'central_dashboard' %}">Gestion</a>
+                    <a class="hover:text-zinc-950" href="{% url 'logout' %}">Deconnexion</a>
+                {% else %}
+                    <a class="hover:text-zinc-950" href="{% url 'login' %}">Connexion</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    {% if messages %}
+        <div class="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
+            {% for message in messages %}
+                <div class="rounded border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="mt-16 border-t border-zinc-200 bg-white">
+        <div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-8 text-sm text-zinc-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+            <p>&copy; 2026 SokoLetu. Commande simple, livraison locale.</p>
+            <p>Cash ou Airtel Money a la livraison.</p>
+        </div>
+    </footer>
+</body>
+</html>
