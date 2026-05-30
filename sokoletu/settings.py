@@ -17,6 +17,7 @@ INSTALLED_APPS = [
     # Domain-based apps
     "sokoletu.apps.core",
     "sokoletu.apps.catalog",
+    "sokoletu.apps.pricing",
     "sokoletu.apps.orders",
     "sokoletu.apps.messaging",
     # Legacy market app - updated to use new domain models
