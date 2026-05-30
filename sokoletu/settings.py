@@ -142,3 +142,7 @@ import os
 logs_dir = BASE_DIR / "logs"
 if not os.path.exists(logs_dir):
     os.makedirs(logs_dir)
+
+# Authentication
+LOGIN_URL = "login"  # Redirect to 'connexion/' URL when login required
+LOGIN_REDIRECT_URL = "product_list"  # Redirect here after successful login
