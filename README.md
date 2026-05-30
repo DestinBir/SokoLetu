@@ -12,6 +12,25 @@ SokoLetu est une marketplace locale en Django pour publier des produits de bouti
 - Espace d'administration maison distinct du Django admin.
 - Contacts de boutique visibles uniquement pour l'administration centrale.
 
+## Architecture
+
+Le projet a été restructuré en **architecture modulaire basée sur les domaines** conformément aux spécifications SokoLetu:
+
+- **catalog/** - Gestion du catalogue produits (Product, Category, Shop)
+- **orders/** - Gestion des commandes avec services et policies
+- **pricing/** - Moteur de tarification centralisé (CRITIQUE)
+- **messaging/** - Messages produits (ProductMessage)
+- **core/** - Utilitaires partagés (auth, exceptions)
+
+### Design Patterns
+
+- **Services Pattern** - Encapsule la logique métier
+- **Selectors Pattern** - Encapsule les requêtes optimisées
+- **Policies Pattern** - Encapsule les règles d'autorisation
+- **Thin Views** - Les vues ne contiennent que la logique HTTP
+
+Voir [ARCHITECTURE.md](ARCHITECTURE.md) pour les détails complets.
+
 ## Tech Stack
 
 - Django 5.2
@@ -37,6 +56,8 @@ python manage.py migrate
 python manage.py runserver
 python manage.py createsuperuser
 python manage.py check
+python manage.py test                    # Lancer les tests
+python manage.py test sokoletu.apps.pricing  # Tester le moteur de tarification
 ```
 
 ## Pages principales
@@ -47,6 +68,20 @@ python manage.py check
 - `/gestion/` : administration centrale
 - `/boutiques/<slug>/administration/` : administration d'une boutique
 - `/admin/` : Django admin standard
+
+## Documentation
+
+- [ARCHITECTURE.md](ARCHITECTURE.md) - Architecture technique et patterns
+- [specs/requirements.md](specs/requirements.md) - Spécifications fonctionnelles
+- [specs/architecture.md](specs/architecture.md) - Spécifications architecturales
+- [specs/stacks_tech.md](specs/stacks_tech.md) - Règles d'ingénierie
+
+## Logs
+
+Les logs sont sauvegardés dans le dossier `logs/`:
+- `orders.log` - Opérations sur les commandes
+- `pricing.log` - Calculs de tarification
+- `sokoletu.log` - Événements généraux
 
 ## Organisation du projet
 
