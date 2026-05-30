@@ -3,32 +3,84 @@
 {% block title %}Connexion - SokoLetu{% endblock %}
 
 {% block content %}
-<section class="mx-auto max-w-md px-4 py-16 sm:px-6 lg:px-8">
-    <div class="rounded border border-zinc-200 bg-white p-6 shadow-sm sm:p-8">
-        <p class="text-sm font-semibold uppercase tracking-wide text-emerald-700">Connexion</p>
-        <h1 class="mt-2 text-2xl font-semibold tracking-tight">Acceder a votre espace</h1>
-        <p class="mt-3 text-sm leading-6 text-zinc-600">Connectez-vous pour acceder a l'administration centrale et aux coordonnees reservees.</p>
+<!-- Login Section -->
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 px-4 sm:px-6 lg:px-8">
+    <div class="w-full max-w-md">
+        <!-- Card -->
+        <div class="card shadow-xl">
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <div class="inline-block w-12 h-12 rounded-lg bg-gradient-to-br from-red-500 to-orange-600 text-white flex items-center justify-center mb-4">
+                    <i class="fas fa-lock text-xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-900">Connexion</h1>
+                <p class="text-gray-600 text-sm mt-2">Accédez à votre espace d'administration</p>
+            </div>
 
-        <form method="post" class="mt-6 space-y-5">
-            {% csrf_token %}
+            <!-- Errors -->
             {% if form.non_field_errors %}
-                <div class="rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ form.non_field_errors|striptags }}</div>
+                <div class="mb-6 p-4 rounded-lg border border-red-200 bg-red-50">
+                    <p class="text-sm text-red-700">
+                        <i class="fas fa-exclamation-circle mr-2"></i>
+                        {{ form.non_field_errors|striptags }}
+                    </p>
+                </div>
             {% endif %}
-            <div>
-                <label class="block text-sm font-medium text-zinc-700" for="{{ form.username.id_for_label }}">Identifiant</label>
-                <div class="mt-2 form-field">{{ form.username }}</div>
-                {% if form.username.errors %}<p class="mt-2 text-sm text-red-600">{{ form.username.errors|striptags }}</p>{% endif %}
+
+            <!-- Form -->
+            <form method="post" class="space-y-5">
+                {% csrf_token %}
+                
+                <!-- Username Field -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-900 mb-2" for="{{ form.username.id_for_label }}">
+                        <i class="fas fa-user text-red-500 mr-2"></i>Identifiant
+                    </label>
+                    <input type="text" name="username" placeholder="votreidentifiant" required
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm">
+                    {% if form.username.errors %}
+                        <p class="mt-2 text-sm text-red-600">{{ form.username.errors|striptags }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Password Field -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-900 mb-2" for="{{ form.password.id_for_label }}">
+                        <i class="fas fa-key text-red-500 mr-2"></i>Mot de passe
+                    </label>
+                    <input type="password" name="password" placeholder="••••••••" required
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm">
+                    {% if form.password.errors %}
+                        <p class="mt-2 text-sm text-red-600">{{ form.password.errors|striptags }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Hidden next field -->
+                {% if next %}
+                    <input type="hidden" name="next" value="{{ next }}">
+                {% endif %}
+
+                <!-- Submit Button -->
+                <button type="submit" class="w-full btn btn-primary justify-center font-semibold">
+                    <i class="fas fa-sign-in-alt"></i> Se connecter
+                </button>
+            </form>
+
+            <!-- Footer -->
+            <div class="mt-6 pt-6 border-t border-gray-200 text-center">
+                <p class="text-sm text-gray-600">
+                    Vous n'avez pas accès? <a href="{% url 'product_list' %}" class="text-red-600 hover:text-red-700 font-semibold">Retour au catalogue</a>
+                </p>
             </div>
-            <div>
-                <label class="block text-sm font-medium text-zinc-700" for="{{ form.password.id_for_label }}">Mot de passe</label>
-                <div class="mt-2 form-field">{{ form.password }}</div>
-                {% if form.password.errors %}<p class="mt-2 text-sm text-red-600">{{ form.password.errors|striptags }}</p>{% endif %}
-            </div>
-            {% if next %}
-                <input type="hidden" name="next" value="{{ next }}">
-            {% endif %}
-            <button class="w-full rounded bg-zinc-950 px-4 py-3 text-sm font-semibold text-white hover:bg-zinc-800" type="submit">Se connecter</button>
-        </form>
+        </div>
+
+        <!-- Info -->
+        <div class="mt-8 p-4 rounded-lg bg-blue-50 border border-blue-200 text-center">
+            <p class="text-sm text-blue-700">
+                <i class="fas fa-info-circle mr-2"></i>
+                Connexion réservée aux administrateurs et vendeurs
+            </p>
+        </div>
     </div>
-</section>
+</div>
 {% endblock %}

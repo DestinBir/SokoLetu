@@ -3,43 +3,162 @@
 {% block title %}Proposer un produit - SokoLetu{% endblock %}
 
 {% block content %}
-<section class="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_360px] lg:px-8">
-    <div class="rounded border border-zinc-200 bg-white p-5 shadow-sm sm:p-6">
-        <p class="text-sm font-semibold uppercase tracking-wide text-emerald-700">Client vendeur</p>
-        <h1 class="mt-2 text-2xl font-semibold tracking-tight">Envoyer un produit avec 6 photos</h1>
-        <p class="mt-3 max-w-2xl text-sm leading-6 text-zinc-600">Remplissez le formulaire, ajoutez vos photos et la demande passera en attente de validation par la boutique ou la centrale.</p>
-
-        <form method="post" enctype="multipart/form-data" class="mt-6 space-y-5">
-            {% csrf_token %}
-            {% for field in form %}
-                <div>
-                    <label class="block text-sm font-medium text-zinc-700" for="{{ field.id_for_label }}">{{ field.label }}</label>
-                    <div class="mt-2 form-field">{{ field }}</div>
-                    {% if field.help_text %}
-                        <p class="mt-1 text-xs text-zinc-500">{{ field.help_text }}</p>
-                    {% endif %}
-                    {% if field.errors %}
-                        <p class="mt-2 text-sm text-red-600">{{ field.errors|striptags }}</p>
-                    {% endif %}
-                </div>
-            {% endfor %}
-            {% if form.non_field_errors %}
-                <p class="rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ form.non_field_errors|striptags }}</p>
-            {% endif %}
-            <button class="w-full rounded bg-zinc-950 px-4 py-3 text-sm font-semibold text-white hover:bg-zinc-800" type="submit">Envoyer la proposition</button>
-        </form>
-    </div>
-
-    <aside>
-        <div class="rounded border border-zinc-200 bg-white p-5 shadow-sm">
-            <p class="text-sm text-zinc-500">Ce que vous pouvez envoyer</p>
-            <ul class="mt-4 space-y-3 text-sm leading-6 text-zinc-600">
-                <li>Un nom clair et une description precise.</li>
-                <li>Jusqu'a 6 photos du produit.</li>
-                <li>Votre nom et votre telephone pour le suivi.</li>
-                <li>La boutique de rattachement si vous en avez une.</li>
-            </ul>
+<!-- Header -->
+<div class="bg-gradient-to-r from-gray-900 via-red-900 to-orange-900 text-white">
+    <div class="mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="flex items-center gap-3 mb-3">
+            <i class="fas fa-plus-circle text-2xl text-orange-400"></i>
+            <span class="text-sm font-bold uppercase tracking-wider text-orange-300">Proposer un produit</span>
         </div>
-    </aside>
-</section>
+        <h1 class="text-3xl font-bold">Partagez vos produits</h1>
+        <p class="text-gray-300 mt-2">Ajoutez vos annonces avec photos. L'administration validera avant la publication.</p>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Form -->
+        <div class="lg:col-span-2">
+            <div class="card">
+                <h2 class="text-2xl font-bold mb-6">Formulaire de proposition</h2>
+                
+                <form method="post" enctype="multipart/form-data" class="space-y-6">
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                        <div class="p-4 rounded-lg border border-red-200 bg-red-50">
+                            <p class="text-sm text-red-700">
+                                <i class="fas fa-exclamation-circle mr-2"></i>
+                                {{ form.non_field_errors|striptags }}
+                            </p>
+                        </div>
+                    {% endif %}
+
+                    {% for field in form %}
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-900 mb-2">
+                                {% if field.name == 'name' %}
+                                    <i class="fas fa-tag text-red-500 mr-2"></i>
+                                {% elif field.name == 'description' %}
+                                    <i class="fas fa-align-left text-red-500 mr-2"></i>
+                                {% elif field.name == 'price' %}
+                                    <i class="fas fa-dollar-sign text-red-500 mr-2"></i>
+                                {% elif field.name == 'currency' %}
+                                    <i class="fas fa-coins text-red-500 mr-2"></i>
+                                {% elif field.name == 'category' %}
+                                    <i class="fas fa-folder text-red-500 mr-2"></i>
+                                {% elif field.name == 'stock_quantity' %}
+                                    <i class="fas fa-box text-red-500 mr-2"></i>
+                                {% elif 'image' in field.name %}
+                                    <i class="fas fa-image text-red-500 mr-2"></i>
+                                {% elif field.name == 'submitted_by_name' %}
+                                    <i class="fas fa-user text-red-500 mr-2"></i>
+                                {% elif field.name == 'submitted_phone' %}
+                                    <i class="fas fa-phone text-red-500 mr-2"></i>
+                                {% else %}
+                                    <i class="fas fa-info-circle text-red-500 mr-2"></i>
+                                {% endif %}
+                                {{ field.label }}
+                            </label>
+
+                            {% if field.widget.input_type == 'textarea' %}
+                                <textarea name="{{ field.name }}" rows="5" placeholder="Décrivez votre produit..." 
+                                          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 text-sm"
+                                          {% if field.field.required %}required{% endif %}></textarea>
+                            {% elif field.widget.input_type == 'select' %}
+                                <select name="{{ field.name }}" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 text-sm" {% if field.field.required %}required{% endif %}>
+                                    <option value="">-- Sélectionnez une option --</option>
+                                    {% for value, label in field.field.choices %}
+                                        {% if value %}
+                                            <option value="{{ value }}">{{ label }}</option>
+                                        {% endif %}
+                                    {% endfor %}
+                                </select>
+                            {% elif field.widget.input_type == 'file' %}
+                                <input type="file" name="{{ field.name }}" accept="image/*" 
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 text-sm">
+                            {% elif field.widget.input_type == 'number' %}
+                                <input type="number" name="{{ field.name }}" placeholder="0"
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 text-sm"
+                                       {% if field.field.required %}required{% endif %}>
+                            {% else %}
+                                <input type="{{ field.widget.input_type }}" name="{{ field.name }}" placeholder="{{ field.label }}"
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 text-sm"
+                                       {% if field.field.required %}required{% endif %}>
+                            {% endif %}
+
+                            {% if field.help_text %}
+                                <p class="mt-2 text-xs text-gray-600">{{ field.help_text|safe }}</p>
+                            {% endif %}
+                            {% if field.errors %}
+                                <p class="mt-2 text-sm text-red-600">{{ field.errors|striptags }}</p>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="w-full btn btn-primary justify-center font-semibold mt-8">
+                        <i class="fas fa-paper-plane"></i> Envoyer la proposition
+                    </button>
+                </form>
+
+                <!-- Info Box -->
+                <div class="mt-8 p-4 rounded-lg bg-blue-50 border border-blue-200">
+                    <p class="text-sm text-blue-700">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        <strong>Processus:</strong> Votre produit passera en attente de validation. La boutique ou l'administration va le vérifier avant la publication.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Guidelines Sidebar -->
+        <aside>
+            <div class="card sticky top-24">
+                <h3 class="font-bold text-gray-900 mb-4 text-lg flex items-center gap-2">
+                    <i class="fas fa-checklist text-orange-500"></i>
+                    Directives
+                </h3>
+                
+                <div class="space-y-4">
+                    <div class="p-3 rounded-lg bg-orange-50 border border-orange-200">
+                        <p class="text-sm font-semibold text-orange-900 mb-2">
+                            <i class="fas fa-edit text-orange-600 mr-2"></i>Informations
+                        </p>
+                        <ul class="text-xs text-orange-800 space-y-1 list-inside list-disc">
+                            <li>Nom clair et précis</li>
+                            <li>Description détaillée</li>
+                            <li>Prix et devise</li>
+                            <li>Quantité disponible</li>
+                        </ul>
+                    </div>
+
+                    <div class="p-3 rounded-lg bg-blue-50 border border-blue-200">
+                        <p class="text-sm font-semibold text-blue-900 mb-2">
+                            <i class="fas fa-image text-blue-600 mr-2"></i>Photos
+                        </p>
+                        <ul class="text-xs text-blue-800 space-y-1 list-inside list-disc">
+                            <li>Jusqu'à 6 photos</li>
+                            <li>Qualité bonne</li>
+                            <li>Bien éclairées</li>
+                            <li>Format: JPG, PNG</li>
+                        </ul>
+                    </div>
+
+                    <div class="p-3 rounded-lg bg-green-50 border border-green-200">
+                        <p class="text-sm font-semibold text-green-900 mb-2">
+                            <i class="fas fa-phone text-green-600 mr-2"></i>Contact
+                        </p>
+                        <ul class="text-xs text-green-800 space-y-1 list-inside list-disc">
+                            <li>Votre nom complet</li>
+                            <li>Votre téléphone</li>
+                            <li>Pour les mises à jour</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
 {% endblock %}
