@@ -14,6 +14,12 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    # Domain-based apps
+    "sokoletu.apps.core",
+    "sokoletu.apps.catalog",
+    "sokoletu.apps.orders",
+    "sokoletu.apps.messaging",
+    # Legacy market app - updated to use new domain models
     "market",
 ]
 
