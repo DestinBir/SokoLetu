@@ -6,47 +6,123 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}SokoLetu{% endblock %}</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
 </head>
-<body class="bg-stone-50 text-zinc-950 antialiased">
-    <header class="border-b border-zinc-200 bg-white/90 backdrop-blur">
-        <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-            <a href="{% url 'product_list' %}" class="flex items-center gap-3">
-                <span class="grid h-10 w-10 place-items-center rounded bg-emerald-700 text-sm font-semibold text-white">SL</span>
-                <span>
-                    <span class="block text-base font-semibold tracking-tight">SokoLetu</span>
-                    <span class="block text-xs text-zinc-500">Marketplace locale</span>
-                </span>
-            </a>
-            <nav class="hidden items-center gap-6 text-sm font-medium text-zinc-600 sm:flex">
-                <a class="hover:text-zinc-950" href="{% url 'product_list' %}">Produits</a>
-                <a class="hover:text-zinc-950" href="{% url 'submit_product' %}">Proposer un produit</a>
-                {% if user.is_authenticated %}
-                    <a class="hover:text-zinc-950" href="{% url 'central_dashboard' %}">Gestion</a>
-                    <a class="hover:text-zinc-950" href="{% url 'logout' %}">Deconnexion</a>
-                {% else %}
-                    <a class="hover:text-zinc-950" href="{% url 'login' %}">Connexion</a>
-                {% endif %}
-            </nav>
+<body class="bg-gray-50 text-gray-900 antialiased">
+    <!-- Header -->
+    <header class="sticky top-0 z-50 bg-white shadow-sm border-b border-gray-200">
+        <div class="mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex items-center justify-between gap-4">
+                <!-- Logo -->
+                <a href="{% url 'product_list' %}" class="flex items-center gap-2 flex-shrink-0">
+                    <div class="flex items-center justify-center h-10 w-10 rounded-lg bg-gradient-to-br from-red-500 to-orange-600 text-white font-bold text-sm">
+                        <i class="fas fa-shopping-bag"></i>
+                    </div>
+                    <div>
+                        <div class="text-base font-bold text-gray-900">SokoLetu</div>
+                        <div class="text-xs text-gray-500">Marketplace</div>
+                    </div>
+                </a>
+
+                <!-- Search Bar - Center -->
+                <div class="hidden md:flex flex-1 max-w-md">
+                    <form action="{% url 'product_list' %}" method="get" class="w-full flex">
+                        <input type="text" name="q" placeholder="Rechercher des produits..." 
+                               class="flex-1 px-4 py-2 rounded-l-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-red-500 text-sm">
+                        <button type="submit" class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-r-lg transition font-medium">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Navigation -->
+                <nav class="hidden md:flex items-center gap-6">
+                    <a href="{% url 'product_list' %}" class="text-sm text-gray-600 hover:text-red-500 transition font-medium">
+                        <i class="fas fa-th"></i> Produits
+                    </a>
+                    <a href="{% url 'submit_product' %}" class="text-sm text-gray-600 hover:text-red-500 transition font-medium">
+                        <i class="fas fa-plus"></i> Proposer
+                    </a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'central_dashboard' %}" class="text-sm text-gray-600 hover:text-red-500 transition font-medium">
+                            <i class="fas fa-chart-line"></i> Gestion
+                        </a>
+                        <div class="flex items-center gap-3 pl-4 border-l border-gray-200">
+                            <span class="text-sm text-gray-600">{{ user.username }}</span>
+                            <a href="{% url 'logout' %}" class="px-3 py-1.5 bg-red-500 hover:bg-red-600 text-white rounded text-sm transition font-medium">
+                                Déconnexion
+                            </a>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded text-sm transition font-medium">
+                            Connexion
+                        </a>
+                    {% endif %}
+                </nav>
+
+                <!-- Mobile Menu Button -->
+                <button class="md:hidden text-gray-600 hover:text-gray-900">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
         </div>
     </header>
 
+    <!-- Messages -->
     {% if messages %}
-        <div class="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
+        <div class="mx-auto px-4 sm:px-6 lg:px-8 pt-4">
             {% for message in messages %}
-                <div class="rounded border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">{{ message }}</div>
+                <div class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 flex items-center gap-2">
+                    <i class="fas fa-check-circle text-green-600"></i>
+                    {{ message }}
+                    <button type="button" class="ml-auto text-green-600 hover:text-green-800">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
             {% endfor %}
         </div>
     {% endif %}
 
-    <main>
+    <!-- Main Content -->
+    <main class="min-h-screen">
         {% block content %}{% endblock %}
     </main>
 
-    <footer class="mt-16 border-t border-zinc-200 bg-white">
-        <div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-8 text-sm text-zinc-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-            <p>&copy; 2026 SokoLetu. Commande simple, livraison locale.</p>
-            <p>Cash ou Airtel Money a la livraison.</p>
+    <!-- Footer -->
+    <footer class="mt-20 bg-gray-900 text-gray-100 border-t border-gray-800">
+        <div class="mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="text-lg font-bold text-white mb-4">À propos</div>
+                    <p class="text-sm text-gray-400 leading-6">SokoLetu est une marketplace locale qui connecte les boutiques et les clients pour faciliter le commerce.</p>
+                </div>
+                <div>
+                    <div class="text-sm font-bold text-white mb-4">Marketplace</div>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="{% url 'product_list' %}" class="hover:text-white transition">Parcourir les produits</a></li>
+                        <li><a href="{% url 'submit_product' %}" class="hover:text-white transition">Proposer un produit</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <div class="text-sm font-bold text-white mb-4">Pour les vendeurs</div>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="{% url 'central_dashboard' %}" class="hover:text-white transition">Tableau de bord</a></li>
+                        <li><a href="#" class="hover:text-white transition">Support</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <div class="text-sm font-bold text-white mb-4">Paiement</div>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li>💵 Cash à la livraison</li>
+                        <li>📱 Airtel Money à la livraison</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row items-center justify-between">
+                <p class="text-sm text-gray-400">&copy; 2026 SokoLetu. Tous droits réservés.</p>
+                <p class="text-sm text-gray-400 mt-4 md:mt-0">Commande simple. Livraison locale. Confiance.</p>
+            </div>
         </div>
     </footer>
 </body>
