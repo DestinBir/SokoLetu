@@ -144,6 +144,7 @@ def submission_success(request, pk):
     return render(request, "market/submission_success.html", {"product": product})
 
 
+@login_required
 def create_order(request, pk):
     """Create a new order for a product"""
     product = get_object_or_404(
@@ -156,34 +157,25 @@ def create_order(request, pk):
     if request.method == "POST":
         form = OrderForm(request.POST)
         if form.is_valid():
-            with transaction.atomic():
-                product = Product.objects.select_for_update().get(pk=product.pk)
-                quantity = form.cleaned_data["quantity"]
+            try:
+                # ✅ FIXED: OrderService now handles stock management atomically
+                # All data validation and stock updates happen together
+                order = OrderService.create_order(
+                    product=product,
+                    full_name=form.cleaned_data["full_name"],
+                    phone=form.cleaned_data["phone"],
+                    address=form.cleaned_data["address"],
+                    quantity=form.cleaned_data["quantity"],
+                    payment_method=form.cleaned_data["payment_method"],
+                    notes=form.cleaned_data.get("notes", ""),
+                )
                 
-                try:
-                    # Use OrderService to create order with validation
-                    order = OrderService.create_order(
-                        product=product,
-                        full_name=form.cleaned_data["full_name"],
-                        phone=form.cleaned_data["phone"],
-                        address=form.cleaned_data["address"],
-                        quantity=quantity,
-                        payment_method=form.cleaned_data["payment_method"],
-                        notes=form.cleaned_data.get("notes", ""),
-                    )
-                    
-                    # Update stock
-                    product.stock_quantity -= quantity
-                    if product.stock_quantity == 0:
-                        product.is_available = False
-                    product.save(update_fields=["stock_quantity", "is_available"])
-                    
-                except ValueError as e:
-                    form.add_error(None, str(e))
-                    return render(request, "market/order_form.html", {"form": form, "product": product})
-                
-                messages.success(request, "Commande envoyee. La boutique peut maintenant discuter avec le client.")
+                messages.success(request, "Commande envoyée. La boutique peut maintenant discuter avec le client.")
                 return redirect("order_success", pk=order.pk)
+                
+            except ValueError as e:
+                form.add_error(None, str(e))
+                return render(request, "market/order_form.html", {"form": form, "product": product})
     else:
         form = OrderForm()
 

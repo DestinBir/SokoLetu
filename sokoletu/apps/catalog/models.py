@@ -94,7 +94,7 @@ class Product(models.Model):
         "statut",
         max_length=20,
         choices=STATUS_CHOICES,
-        default=STATUS_APPROVED,
+        default=STATUS_PENDING,  # ✅ FIXED: Products must be approved before publication
     )
     submitted_by_name = models.CharField("nom du client", max_length=160, blank=True)
     submitted_phone = models.CharField("telephone du client", max_length=40, blank=True)
