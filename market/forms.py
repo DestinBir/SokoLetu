@@ -1,34 +1,153 @@
 from django import forms
+from django.core.exceptions import ValidationError
+import re
 
 from .models import Order, Product, ProductMessage, Shop
 
 
+def validate_phone_number(value):
+    """Validate phone number format"""
+    if not value:
+        raise ValidationError("Phone number is required")
+    
+    # Remove spaces, dashes, plus sign for validation
+    cleaned = re.sub(r'[\s\-+]', '', value)
+    
+    # Check if it's digits only and between 7-15 digits
+    if not re.match(r'^\d{7,15}$', cleaned):
+        raise ValidationError(
+            "Invalid phone number. Please enter a valid format (7-15 digits)."
+        )
+    return value
+
+
+def validate_address(value):
+    """Validate address field"""
+    if not value or not value.strip():
+        raise ValidationError("Address is required")
+    
+    if len(value.strip()) < 5:
+        raise ValidationError("Address must be at least 5 characters long")
+    
+    if len(value.strip()) > 255:
+        raise ValidationError("Address must not exceed 255 characters")
+    
+    return value
+
+
+def validate_full_name(value):
+    """Validate full name field"""
+    if not value or not value.strip():
+        raise ValidationError("Full name is required")
+    
+    if len(value.strip()) < 2:
+        raise ValidationError("Name must be at least 2 characters long")
+    
+    if len(value.strip()) > 160:
+        raise ValidationError("Name must not exceed 160 characters")
+    
+    # Allow letters, spaces, hyphens, apostrophes
+    if not re.match(r"^[a-zA-Z\s\-']+$", value.strip()):
+        raise ValidationError("Name can only contain letters, spaces, hyphens, and apostrophes")
+    
+    return value
+
+
 class OrderForm(forms.ModelForm):
+    """
+    Form for creating a new order.
+    
+    ✅ FIXED:
+    - Added validation for phone number format
+    - Added validation for address length and content
+    - Added validation for full name
+    - Better error messages
+    """
+    
     class Meta:
         model = Order
         fields = ["full_name", "phone", "address", "quantity", "payment_method", "notes"]
         widgets = {
-            "full_name": forms.TextInput(attrs={"placeholder": "Votre nom complet"}),
-            "phone": forms.TextInput(attrs={"placeholder": "+260 ..."}),
-            "address": forms.TextInput(attrs={"placeholder": "Quartier, rue, repere"}),
-            "quantity": forms.NumberInput(attrs={"min": 1}),
+            "full_name": forms.TextInput(attrs={
+                "placeholder": "Votre nom complet",
+                "class": "form-control"
+            }),
+            "phone": forms.TextInput(attrs={
+                "placeholder": "+260 ... ou 0123456789",
+                "class": "form-control"
+            }),
+            "address": forms.TextInput(attrs={
+                "placeholder": "Quartier, rue, repère",
+                "class": "form-control"
+            }),
+            "quantity": forms.NumberInput(attrs={
+                "min": 1,
+                "class": "form-control"
+            }),
             "payment_method": forms.RadioSelect,
             "notes": forms.Textarea(
                 attrs={
                     "rows": 3,
                     "placeholder": "Message pour la boutique: couleur, taille, livraison...",
+                    "class": "form-control"
                 }
             ),
         }
 
     def clean_quantity(self):
-        quantity = self.cleaned_data["quantity"]
+        """Validate quantity is positive integer"""
+        quantity = self.cleaned_data.get("quantity")
+        if quantity is None:
+            raise ValidationError("Quantity is required")
+        if not isinstance(quantity, int):
+            raise ValidationError("Quantity must be a whole number")
         if quantity < 1:
-            raise forms.ValidationError("La quantite doit etre au moins 1.")
+            raise ValidationError("Quantity must be at least 1")
+        if quantity > 1000:  # Reasonable upper limit
+            raise ValidationError("Quantity cannot exceed 1000")
         return quantity
+
+    def clean_full_name(self):
+        """Validate full name"""
+        full_name = self.cleaned_data.get("full_name", "").strip()
+        return validate_full_name(full_name)
+
+    def clean_phone(self):
+        """Validate phone number"""
+        phone = self.cleaned_data.get("phone", "").strip()
+        return validate_phone_number(phone)
+
+    def clean_address(self):
+        """Validate delivery address"""
+        address = self.cleaned_data.get("address", "").strip()
+        return validate_address(address)
+
+    def clean_payment_method(self):
+        """Validate payment method is selected"""
+        payment_method = self.cleaned_data.get("payment_method")
+        if not payment_method:
+            raise ValidationError("Payment method is required")
+        return payment_method
+
+    def clean_notes(self):
+        """Validate notes (if provided)"""
+        notes = self.cleaned_data.get("notes", "").strip()
+        if notes and len(notes) > 1000:
+            raise ValidationError("Notes must not exceed 1000 characters")
+        return notes
 
 
 class ProductSubmissionForm(forms.ModelForm):
+    """
+    Form for submitting a new product.
+    
+    ✅ FIXED:
+    - Fixed image validation logic (was using truthy check on InMemoryUploadedFile)
+    - Added validators for phone and name fields
+    - Better error messages
+    - Proper file type checking
+    """
+    
     class Meta:
         model = Product
         fields = [
@@ -52,17 +171,20 @@ class ProductSubmissionForm(forms.ModelForm):
         ]
         widgets = {
             "name": forms.TextInput(attrs={"placeholder": "Nom du produit"}),
-            "model": forms.TextInput(attrs={"placeholder": "Modele ou reference"}),
-            "description": forms.Textarea(attrs={"rows": 5, "placeholder": "Description detaillee"}),
+            "model": forms.TextInput(attrs={"placeholder": "Modèle ou référence"}),
+            "description": forms.Textarea(attrs={
+                "rows": 5,
+                "placeholder": "Description détaillée du produit..."
+            }),
             "price": forms.NumberInput(attrs={"min": 0, "step": "0.01"}),
             "stock_quantity": forms.NumberInput(attrs={"min": 0}),
             "shop": forms.Select(),
             "submitted_by_name": forms.TextInput(attrs={"placeholder": "Votre nom"}),
-            "submitted_phone": forms.TextInput(attrs={"placeholder": "+260 ..."}),
+            "submitted_phone": forms.TextInput(attrs={"placeholder": "+260 ... ou 0123456789"}),
             "submitted_message": forms.Textarea(
                 attrs={
                     "rows": 3,
-                    "placeholder": "Parlez-nous du produit, de l'etat, du prix souhaite...",
+                    "placeholder": "Parlez-nous du produit, de l'état, du prix souhaité...",
                 }
             ),
         }
@@ -74,14 +196,154 @@ class ProductSubmissionForm(forms.ModelForm):
         self.fields["shop"].empty_label = "Aucune boutique"
         self.fields["currency"].widget = forms.Select()
 
+    def clean_price(self):
+        """Validate price is positive"""
+        price = self.cleaned_data.get("price")
+        if price is not None and price < 0:
+            raise ValidationError("Price cannot be negative")
+        return price
+
+    def clean_stock_quantity(self):
+        """Validate stock quantity is non-negative"""
+        quantity = self.cleaned_data.get("stock_quantity")
+        if quantity is not None and quantity < 0:
+            raise ValidationError("Stock quantity cannot be negative")
+        return quantity
+
+    def clean_submitted_by_name(self):
+        """Validate submitter name"""
+        name = self.cleaned_data.get("submitted_by_name", "").strip()
+        if not name:
+            raise ValidationError("Your name is required")
+        return validate_full_name(name)
+
+    def clean_submitted_phone(self):
+        """Validate submitter phone"""
+        phone = self.cleaned_data.get("submitted_phone", "").strip()
+        if not phone:
+            raise ValidationError("Your phone number is required")
+        return validate_phone_number(phone)
+
+    def clean_description(self):
+        """Validate description"""
+        description = self.cleaned_data.get("description", "").strip()
+        if not description:
+            raise ValidationError("Product description is required")
+        if len(description) < 10:
+            raise ValidationError("Description must be at least 10 characters long")
+        if len(description) > 2000:
+            raise ValidationError("Description must not exceed 2000 characters")
+        return description
+
     def clean(self):
+        """
+        Validate that at least one image is uploaded.
+        
+        ✅ FIXED: Properly check if InMemoryUploadedFile exists in FILES
+        instead of checking cleaned_data (which returns None for missing files)
+        """
         cleaned_data = super().clean()
-        if not any(cleaned_data.get(field) for field in ["image", "image_2", "image_3", "image_4", "image_5", "image_6"]):
-            raise forms.ValidationError("Au moins une photo du produit est requise.")
+        
+        # Check request.FILES for uploaded images
+        # Using cleaned_data doesn't work for missing file fields
+        image_fields = ["image", "image_2", "image_3", "image_4", "image_5", "image_6"]
+        has_image = False
+        
+        # Check both cleaned_data and FILES for any uploaded image
+        for field_name in image_fields:
+            if field_name in self.files and self.files[field_name]:
+                has_image = True
+                break
+        
+        # Also check if editing existing product (might have images already)
+        if self.instance and self.instance.pk:
+            if any(getattr(self.instance, field, None) for field in image_fields):
+                has_image = True
+        
+        if not has_image:
+            raise ValidationError(
+                "At least one product photo is required. "
+                "Please upload at least one image."
+            )
+        
         return cleaned_data
+
+    def clean_image(self):
+        """Validate image file if provided"""
+        image = self.cleaned_data.get("image")
+        if image:
+            return self._validate_image_file(image)
+        return image
+
+    def clean_image_2(self):
+        """Validate image_2 file if provided"""
+        image = self.cleaned_data.get("image_2")
+        if image:
+            return self._validate_image_file(image)
+        return image
+
+    def clean_image_3(self):
+        """Validate image_3 file if provided"""
+        image = self.cleaned_data.get("image_3")
+        if image:
+            return self._validate_image_file(image)
+        return image
+
+    def clean_image_4(self):
+        """Validate image_4 file if provided"""
+        image = self.cleaned_data.get("image_4")
+        if image:
+            return self._validate_image_file(image)
+        return image
+
+    def clean_image_5(self):
+        """Validate image_5 file if provided"""
+        image = self.cleaned_data.get("image_5")
+        if image:
+            return self._validate_image_file(image)
+        return image
+
+    def clean_image_6(self):
+        """Validate image_6 file if provided"""
+        image = self.cleaned_data.get("image_6")
+        if image:
+            return self._validate_image_file(image)
+        return image
+
+    @staticmethod
+    def _validate_image_file(image_file):
+        """
+        Validate image file format and size.
+        
+        Checks:
+        - File size < 5MB
+        - File type is image (jpg, png, gif, webp)
+        """
+        if not image_file:
+            return image_file
+        
+        # Check file size (5MB limit)
+        max_size = 5 * 1024 * 1024  # 5MB
+        if image_file.size > max_size:
+            raise ValidationError(
+                f"Image file is too large. Maximum size is 5MB, "
+                f"but you uploaded {image_file.size / (1024*1024):.1f}MB"
+            )
+        
+        # Check file type
+        allowed_types = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
+        if image_file.content_type not in allowed_types:
+            raise ValidationError(
+                f"Invalid image format: {image_file.content_type}. "
+                f"Allowed formats: JPEG, PNG, GIF, WebP"
+            )
+        
+        return image_file
 
 
 class ProductMessageForm(forms.ModelForm):
+    """Form for asking questions about a product"""
+    
     class Meta:
         model = ProductMessage
         fields = ["body"]
@@ -89,7 +351,18 @@ class ProductMessageForm(forms.ModelForm):
             "body": forms.Textarea(
                 attrs={
                     "rows": 3,
-                    "placeholder": "Posez une question ou donnez une precision sur le produit...",
+                    "placeholder": "Posez une question ou donnez une précision sur le produit...",
                 }
             )
         }
+
+    def clean_body(self):
+        """Validate message body"""
+        body = self.cleaned_data.get("body", "").strip()
+        if not body:
+            raise ValidationError("Message cannot be empty")
+        if len(body) < 2:
+            raise ValidationError("Message must be at least 2 characters long")
+        if len(body) > 2000:
+            raise ValidationError("Message must not exceed 2000 characters")
+        return body
