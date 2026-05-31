@@ -125,3 +125,64 @@ class Product(models.Model):
             {"label": "Photo 5", "image": self.image_5},
             {"label": "Photo 6", "image": self.image_6},
         ]
+
+
+class ProductImage(models.Model):
+    """
+    Product image gallery model.
+    
+    Replaces the 6 hardcoded image fields in Product with a flexible gallery system.
+    
+    ✅ IMPROVEMENTS:
+    - No hard limit on number of images
+    - Proper ordering with display_order
+    - Can mark primary image for display
+    - Each image is a separate database record
+    - More maintainable and scalable
+    """
+    
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name="gallery",
+        verbose_name="produit",
+    )
+    image = models.ImageField(
+        "image",
+        upload_to="products/gallery/",
+    )
+    display_order = models.PositiveIntegerField(
+        "ordre d'affichage",
+        default=0,
+        help_text="0 = première image (vue principale)"
+    )
+    is_primary = models.BooleanField(
+        "image principale",
+        default=False,
+        help_text="Cochée pour utiliser comme miniature du produit"
+    )
+    uploaded_at = models.DateTimeField(
+        "date d'upload",
+        auto_now_add=True,
+    )
+
+    class Meta:
+        ordering = ["display_order", "uploaded_at"]
+        verbose_name = "image de produit"
+        verbose_name_plural = "images de produit"
+        indexes = [
+            models.Index(fields=["product", "display_order"]),
+        ]
+
+    def __str__(self):
+        return f"Image {self.display_order} - {self.product.name}"
+
+    def save(self, *args, **kwargs):
+        """Ensure only one primary image per product"""
+        if self.is_primary:
+            # Unset primary flag on other images
+            ProductImage.objects.filter(
+                product=self.product,
+                is_primary=True
+            ).exclude(pk=self.pk).update(is_primary=False)
+        super().save(*args, **kwargs)
