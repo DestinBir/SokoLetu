@@ -4,79 +4,151 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}SokoLetu{% endblock %}</title>
+    <title>{% block title %}SokoLetu - Marketplace Africaine{% endblock %}</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom Theme -->
+    <link rel="stylesheet" href="{% static 'css/tailstore-theme.css' %}">
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    
+    <style>
+        * { font-family: 'Manrope', sans-serif; }
+    </style>
 </head>
-<body class="bg-gray-50 text-gray-900 antialiased">
-    <!-- Header -->
-    <header class="sticky top-0 z-50 bg-white shadow-sm border-b border-gray-200">
-        <div class="mx-auto px-4 sm:px-6 lg:px-8 py-3">
-            <div class="flex items-center justify-between gap-4">
-                <!-- Logo -->
-                <a href="{% url 'product_list' %}" class="flex items-center gap-2 flex-shrink-0">
-                    <div class="flex items-center justify-center h-10 w-10 rounded-lg bg-gradient-to-br from-red-500 to-orange-600 text-white font-bold text-sm">
-                        <i class="fas fa-shopping-bag"></i>
+<body class="bg-gray-50 text-gray-900">
+    <!-- Header Navigation -->
+    <header class="sticky top-0 z-50 bg-white shadow-md border-b-2 border-gray-200">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between gap-6">
+                
+                <!-- Logo & Brand -->
+                <a href="{% url 'product_list' %}" class="logo-brand">
+                    <div class="logo-icon">
+                        <i class="fas fa-store"></i>
                     </div>
                     <div>
-                        <div class="text-base font-bold text-gray-900">SokoLetu</div>
-                        <div class="text-xs text-gray-500">Marketplace</div>
+                        <span class="block text-lg font-bold">SokoLetu</span>
+                        <span class="block text-xs text-gray-500 font-medium">Marketplace</span>
                     </div>
                 </a>
 
-                <!-- Search Bar - Center -->
+                <!-- Search Bar - Hidden on Mobile -->
                 <div class="hidden md:flex flex-1 max-w-md">
-                    <form action="{% url 'product_list' %}" method="get" class="w-full flex">
-                        <input type="text" name="q" placeholder="Rechercher des produits..." 
-                               class="flex-1 px-4 py-2 rounded-l-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-red-500 text-sm">
-                        <button type="submit" class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-r-lg transition font-medium">
-                            <i class="fas fa-search"></i>
-                        </button>
+                    <form action="{% url 'product_list' %}" method="get" class="w-full relative">
+                        <div class="relative">
+                            <input type="text" name="q" placeholder="Rechercher des produits..." 
+                                   value="{{ request.GET.q }}"
+                                   class="w-full px-4 py-2.5 rounded-l-lg border-2 border-gray-300 focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100 text-sm transition">
+                            <button type="submit" class="absolute right-1 top-1/2 transform -translate-y-1/2 px-3 py-2 text-gray-500 hover:text-orange-500 transition">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
                     </form>
                 </div>
 
-                <!-- Navigation -->
-                <nav class="hidden md:flex items-center gap-6">
-                    <a href="{% url 'product_list' %}" class="text-sm text-gray-600 hover:text-red-500 transition font-medium">
-                        <i class="fas fa-th"></i> Produits
+                <!-- Navigation Menu - Hidden on Mobile -->
+                <nav class="hidden lg:flex items-center gap-8">
+                    <a href="{% url 'product_list' %}" class="flex items-center gap-2 text-gray-600 hover:text-orange-500 font-medium transition">
+                        <i class="fas fa-th-large"></i>
+                        <span>Parcourir</span>
                     </a>
-                    <a href="{% url 'submit_product' %}" class="text-sm text-gray-600 hover:text-red-500 transition font-medium">
-                        <i class="fas fa-plus"></i> Proposer
+                    <a href="{% url 'submit_product' %}" class="flex items-center gap-2 text-gray-600 hover:text-orange-500 font-medium transition">
+                        <i class="fas fa-upload"></i>
+                        <span>Vendre</span>
                     </a>
-                    {% if user.is_authenticated %}
-                        <a href="{% url 'central_dashboard' %}" class="text-sm text-gray-600 hover:text-red-500 transition font-medium">
-                            <i class="fas fa-chart-line"></i> Gestion
-                        </a>
-                        <div class="flex items-center gap-3 pl-4 border-l border-gray-200">
-                            <span class="text-sm text-gray-600">{{ user.username }}</span>
-                            <a href="{% url 'logout' %}" class="px-3 py-1.5 bg-red-500 hover:bg-red-600 text-white rounded text-sm transition font-medium">
-                                Déconnexion
-                            </a>
-                        </div>
-                    {% else %}
-                        <a href="{% url 'login' %}" class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded text-sm transition font-medium">
-                            Connexion
-                        </a>
-                    {% endif %}
                 </nav>
 
-                <!-- Mobile Menu Button -->
-                <button class="md:hidden text-gray-600 hover:text-gray-900">
-                    <i class="fas fa-bars text-xl"></i>
-                </button>
+                <!-- User Actions -->
+                <div class="flex items-center gap-4">
+                    {% if user.is_authenticated %}
+                        <div class="hidden md:flex items-center gap-3 px-3 py-2 rounded-lg bg-gray-100">
+                            <i class="fas fa-user-circle text-orange-500 text-lg"></i>
+                            <div class="flex flex-col">
+                                <span class="text-xs font-semibold text-gray-600">{{ user.first_name|default:user.username }}</span>
+                                <span class="text-xs text-gray-500">Connecté</span>
+                            </div>
+                        </div>
+                        <a href="{% url 'central_dashboard' %}" class="hidden md:flex items-center gap-2 btn btn-primary btn-sm">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Gestion</span>
+                        </a>
+                        <a href="{% url 'logout' %}" class="hidden md:block btn btn-outline btn-sm">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </a>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="hidden md:flex btn btn-primary btn-sm">
+                            <i class="fas fa-sign-in-alt"></i>
+                            <span>Connexion</span>
+                        </a>
+                    {% endif %}
+
+                    <!-- Mobile Menu Toggle -->
+                    <button class="lg:hidden text-gray-600 hover:text-orange-500 text-xl" id="mobile-menu-btn">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
             </div>
+
+            <!-- Mobile Search Bar -->
+            <div class="md:hidden mt-3 pt-3 border-t border-gray-200">
+                <form action="{% url 'product_list' %}" method="get" class="w-full flex gap-2">
+                    <input type="text" name="q" placeholder="Rechercher..." 
+                           class="flex-1 px-3 py-2 rounded-lg border-2 border-gray-300 focus:outline-none focus:border-orange-500 text-sm">
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Menu -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-gray-200 px-4 py-4">
+            <nav class="flex flex-col gap-3">
+                <a href="{% url 'product_list' %}" class="flex items-center gap-3 text-gray-600 hover:text-orange-500 font-medium py-2">
+                    <i class="fas fa-th-large"></i>
+                    Parcourir produits
+                </a>
+                <a href="{% url 'submit_product' %}" class="flex items-center gap-3 text-gray-600 hover:text-orange-500 font-medium py-2">
+                    <i class="fas fa-upload"></i>
+                    Proposer un produit
+                </a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'central_dashboard' %}" class="flex items-center gap-3 text-gray-600 hover:text-orange-500 font-medium py-2">
+                        <i class="fas fa-chart-line"></i>
+                        Gestion
+                    </a>
+                    <a href="{% url 'logout' %}" class="flex items-center gap-3 text-red-600 hover:text-red-700 font-medium py-2">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Déconnexion
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="flex items-center gap-3 text-orange-500 hover:text-orange-600 font-medium py-2">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Connexion
+                    </a>
+                {% endif %}
+            </nav>
         </div>
     </header>
 
-    <!-- Messages -->
+    <!-- Alert Messages -->
     {% if messages %}
-        <div class="mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+        <div class="container mx-auto px-4 py-4">
             {% for message in messages %}
-                <div class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 flex items-center gap-2">
-                    <i class="fas fa-check-circle text-green-600"></i>
-                    {{ message }}
-                    <button type="button" class="ml-auto text-green-600 hover:text-green-800">
+                <div class="alert alert-{{ message.tags|default:'info' }}">
+                    <i class="fas fa-info-circle alert-icon"></i>
+                    <span>{{ message }}</span>
+                    <button type="button" class="alert-close" onclick="this.parentElement.style.display='none';">
                         <i class="fas fa-times"></i>
                     </button>
                 </div>
@@ -90,40 +162,63 @@
     </main>
 
     <!-- Footer -->
-    <footer class="mt-20 bg-gray-900 text-gray-100 border-t border-gray-800">
+    <footer class="mt-20 bg-slate-900 text-gray-100 border-t-2 border-orange-500">
         <div class="mx-auto px-4 sm:px-6 lg:px-8 py-12">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
                 <div>
-                    <div class="text-lg font-bold text-white mb-4">À propos</div>
-                    <p class="text-sm text-gray-400 leading-6">SokoLetu est une marketplace locale qui connecte les boutiques et les clients pour faciliter le commerce.</p>
+                    <div class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                        <i class="fas fa-info-circle text-orange-500"></i>
+                        À propos
+                    </div>
+                    <p class="text-sm text-gray-400 leading-6">SokoLetu est une marketplace locale qui connecte les boutiques et les clients pour faciliter le commerce équitable.</p>
                 </div>
                 <div>
-                    <div class="text-sm font-bold text-white mb-4">Marketplace</div>
+                    <div class="text-sm font-bold text-white mb-4 flex items-center gap-2">
+                        <i class="fas fa-shopping-bag text-orange-500"></i>
+                        Marketplace
+                    </div>
                     <ul class="space-y-2 text-sm text-gray-400">
-                        <li><a href="{% url 'product_list' %}" class="hover:text-white transition">Parcourir les produits</a></li>
-                        <li><a href="{% url 'submit_product' %}" class="hover:text-white transition">Proposer un produit</a></li>
+                        <li><a href="{% url 'product_list' %}" class="hover:text-orange-500 transition flex items-center gap-2"><i class="fas fa-arrow-right text-xs"></i>Parcourir les produits</a></li>
+                        <li><a href="{% url 'submit_product' %}" class="hover:text-orange-500 transition flex items-center gap-2"><i class="fas fa-arrow-right text-xs"></i>Proposer un produit</a></li>
                     </ul>
                 </div>
                 <div>
-                    <div class="text-sm font-bold text-white mb-4">Pour les vendeurs</div>
+                    <div class="text-sm font-bold text-white mb-4 flex items-center gap-2">
+                        <i class="fas fa-chart-line text-orange-500"></i>
+                        Pour les vendeurs
+                    </div>
                     <ul class="space-y-2 text-sm text-gray-400">
-                        <li><a href="{% url 'central_dashboard' %}" class="hover:text-white transition">Tableau de bord</a></li>
-                        <li><a href="#" class="hover:text-white transition">Support</a></li>
+                        <li><a href="{% url 'central_dashboard' %}" class="hover:text-orange-500 transition flex items-center gap-2"><i class="fas fa-arrow-right text-xs"></i>Tableau de bord</a></li>
+                        <li><a href="#" class="hover:text-orange-500 transition flex items-center gap-2"><i class="fas fa-arrow-right text-xs"></i>Support</a></li>
                     </ul>
                 </div>
                 <div>
-                    <div class="text-sm font-bold text-white mb-4">Paiement</div>
+                    <div class="text-sm font-bold text-white mb-4 flex items-center gap-2">
+                        <i class="fas fa-credit-card text-orange-500"></i>
+                        Paiement
+                    </div>
                     <ul class="space-y-2 text-sm text-gray-400">
-                        <li>💵 Cash à la livraison</li>
-                        <li>📱 Airtel Money à la livraison</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-money-bill"></i>Cash à la livraison</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-mobile-alt"></i>Airtel Money à la livraison</li>
                     </ul>
                 </div>
             </div>
             <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row items-center justify-between">
                 <p class="text-sm text-gray-400">&copy; 2026 SokoLetu. Tous droits réservés.</p>
-                <p class="text-sm text-gray-400 mt-4 md:mt-0">Commande simple. Livraison locale. Confiance.</p>
+                <p class="text-sm text-gray-400 mt-4 md:mt-0 flex items-center gap-2">
+                    <i class="fas fa-check-circle text-orange-500"></i>
+                    Commande simple. Livraison locale. Confiance.
+                </p>
             </div>
         </div>
     </footer>
+
+    <!-- Mobile Menu Toggle Script -->
+    <script>
+        document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+    </script>
 </body>
 </html>

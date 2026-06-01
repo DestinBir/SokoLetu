@@ -4,241 +4,146 @@
 
 {% block content %}
 <!-- Breadcrumb -->
-<div class="mx-auto px-4 sm:px-6 lg:px-8 py-4">
+<div class="container mx-auto px-4 py-4">
     <div class="flex items-center gap-2 text-sm text-gray-600">
-        <a href="{% url 'product_list' %}" class="hover:text-red-600">Accueil</a>
-        <i class="fas fa-chevron-right text-gray-400"></i>
-        <a href="{% url 'product_list' %}?category={{ product.category.slug }}" class="hover:text-red-600">{{ product.category.name }}</a>
-        <i class="fas fa-chevron-right text-gray-400"></i>
-        <span class="text-gray-900 font-medium">{{ product.name|truncatewords:5 }}</span>
+        <a href="{% url 'product_list' %}" class="text-orange-500 hover:text-orange-600 font-medium">
+            <i class="fas fa-home"></i> Accueil
+        </a>
+        <span class="text-gray-400"><i class="fas fa-chevron-right"></i></span>
+        <a href="{% url 'product_list' %}?category={{ product.category.slug }}" class="text-orange-500 hover:text-orange-600 font-medium">
+            {{ product.category.name }}
+        </a>
+        <span class="text-gray-400"><i class="fas fa-chevron-right"></i></span>
+        <span class="text-gray-900 font-semibold truncate">{{ product.name }}</span>
     </div>
 </div>
 
 <!-- Product Section -->
-<div class="mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+<div class="container mx-auto px-4 py-8">
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <!-- Gallery Section -->
+        
+        <!-- Product Images -->
         <div class="lg:col-span-2">
-            <div class="card">
-                <!-- Main Image -->
-                <div class="relative overflow-hidden rounded-lg bg-gray-100 mb-4">
-                    <div class="aspect-square flex items-center justify-center">
-                        {% with gallery=product.gallery_images %}
-                            {% with hero=gallery|first %}
-                                {% if hero and hero.image %}
-                                    <img id="mainImage" class="w-full h-full object-cover" src="{{ hero.image.url }}" alt="{{ product.name }}">
-                                {% else %}
-                                    <i class="fas fa-image text-4xl text-gray-300"></i>
-                                {% endif %}
-                            {% endwith %}
-                        {% endwith %}
-                    </div>
-                </div>
-
-                <!-- Thumbnail Gallery -->
-                <div class="grid grid-cols-6 gap-2">
-                    {% for photo in product.gallery_images %}
-                        {% if photo.image %}
-                            <button class="gallery-thumb aspect-square rounded-lg border-2 border-gray-200 overflow-hidden hover:border-red-500 transition" onclick="document.getElementById('mainImage').src='{{ photo.image.url }}'">
-                                <img src="{{ photo.image.url }}" alt="Thumbnail" class="w-full h-full object-cover">
-                            </button>
-                        {% endif %}
-                    {% endfor %}
-                </div>
-            </div>
-        </div>
-
-        <!-- Sidebar Information -->
-        <aside class="lg:col-span-1">
-            <!-- Price Card -->
-            <div class="card sticky top-24 mb-6">
-                <div class="flex items-baseline justify-between mb-4">
-                    <span class="badge badge-primary">{{ product.category.name }}</span>
-                    <span class="text-2xl font-bold text-red-600">{{ product.price }}</span>
-                </div>
-                <p class="text-xs text-gray-600 mb-4 font-semibold">{{ product.currency }}</p>
-
-                <!-- Stock Status -->
-                <div class="mb-6 p-3 rounded-lg {% if product.stock_quantity > 0 %}bg-green-50 border border-green-200{% else %}bg-red-50 border border-red-200{% endif %}">
-                    <p class="text-xs font-bold uppercase tracking-wider {% if product.stock_quantity > 0 %}text-green-700{% else %}text-red-700{% endif %}">
-                        <i class="fas fa-box"></i> Disponibilité
-                    </p>
-                    <p class="text-sm font-bold mt-1 {% if product.stock_quantity > 0 %}text-green-700{% else %}text-red-700{% endif %}">
-                        {% if product.stock_quantity > 0 %}
-                            {{ product.stock_quantity }} en stock
-                        {% else %}
-                            Rupture de stock
-                        {% endif %}
-                    </p>
-                </div>
-
-                <!-- Shop Info -->
-                {% if product.shop %}
-                    <div class="mb-6 p-4 rounded-lg bg-orange-50 border border-orange-100">
-                        <p class="text-xs font-bold uppercase tracking-wider text-orange-700 mb-2">
-                            <i class="fas fa-store"></i> Vendeur
-                        </p>
-                        <p class="text-sm font-semibold text-gray-900">{{ product.shop.name }}</p>
-                        <div class="flex items-center gap-2 mt-3 text-xs text-gray-600">
-                            <i class="fas fa-star text-yellow-400"></i>
-                            <span>Boutique de confiance</span>
-                        </div>
-                    </div>
-                {% endif %}
-
-                <!-- Details -->
-                <div class="space-y-3 mb-6 p-4 bg-gray-50 rounded-lg">
-                    <div class="flex justify-between items-center text-sm">
-                        <span class="text-gray-600">Paiement</span>
-                        <span class="font-semibold text-gray-900">💵 À la livraison</span>
-                    </div>
-                    <div class="flex justify-between items-center text-sm">
-                        <span class="text-gray-600">Livraison</span>
-                        <span class="font-semibold text-gray-900">À confirmer</span>
-                    </div>
-                    {% if product.model %}
-                        <div class="flex justify-between items-center text-sm">
-                            <span class="text-gray-600">Modèle</span>
-                            <span class="font-semibold text-gray-900">{{ product.model }}</span>
-                        </div>
+            <div class="card overflow-hidden">
+                <div class="bg-gray-100 aspect-square flex items-center justify-center">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover">
+                    {% else %}
+                        <i class="fas fa-image text-6xl text-gray-300"></i>
                     {% endif %}
                 </div>
-
-                <!-- Action Buttons -->
-                <div class="space-y-2">
-                    <a href="{% url 'create_order' product.pk %}" class="btn btn-primary w-full justify-center">
-                        <i class="fas fa-shopping-cart"></i> Commander maintenant
-                    </a>
-                    <a href="{% url 'product_list' %}" class="btn btn-outline w-full justify-center">
-                        <i class="fas fa-arrow-left"></i> Continuer les achats
-                    </a>
-                </div>
             </div>
-        </aside>
-    </div>
-</div>
 
-<!-- Description Section -->
-<div class="mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div class="lg:col-span-2 card">
-            <h2 class="text-2xl font-bold mb-4">{{ product.name }}</h2>
-            <div class="prose prose-sm max-w-none">
-                <p class="text-gray-700 leading-relaxed text-lg">{{ product.description }}</p>
+            <!-- Product Description -->
+            <div class="card mt-6 p-6">
+                <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                    <i class="fas fa-info-circle text-orange-500"></i>
+                    Description
+                </h2>
+                <p class="text-gray-700 leading-relaxed whitespace-pre-wrap">{{ product.description }}</p>
             </div>
         </div>
 
-        <!-- Right Sidebar - Submit & Messages -->
-        <div class="space-y-6">
-            <!-- Submit Product CTA -->
-            <div class="card bg-gradient-to-br from-orange-50 to-red-50 border border-orange-100">
-                <div class="flex items-center gap-3 mb-3">
-                    <i class="fas fa-lightbulb text-2xl text-orange-500"></i>
-                    <h3 class="font-bold text-gray-900">Avez-vous un produit?</h3>
+        <!-- Product Info Sidebar -->
+        <div class="lg:col-span-1">
+            
+            <!-- Product Name & Price -->
+            <div class="card p-6 border-b-4 border-orange-500 mb-4">
+                <p class="text-sm font-semibold text-orange-500 uppercase tracking-wider mb-2">
+                    {{ product.category.name }}
+                </p>
+                <h1 class="text-3xl font-bold text-gray-900 mb-4">{{ product.name }}</h1>
+
+                <!-- Rating -->
+                <div class="flex items-center gap-2 mb-4">
+                    <span class="text-yellow-400">
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= product.rating|default:0 %}
+                                <i class="fas fa-star"></i>
+                            {% else %}
+                                <i class="far fa-star"></i>
+                            {% endif %}
+                        {% endfor %}
+                    </span>
+                    <span class="text-sm text-gray-600">({{ product.reviews_count|default:0 }} avis)</span>
                 </div>
-                <p class="text-sm text-gray-700 mb-4">Proposez vos produits avec photos. L'administration valide avant la publication.</p>
-                <a href="{% url 'submit_product' %}" class="btn btn-primary w-full justify-center">
-                    <i class="fas fa-plus"></i> Proposer
+
+                <!-- Price -->
+                <div class="mb-4">
+                    <p class="text-xs text-gray-500 mb-1">Prix</p>
+                    <p class="text-4xl font-bold text-orange-500">{{ product.price|floatformat:0 }} <span class="text-lg">FC</span></p>
+                </div>
+
+                <!-- Status -->
+                <div class="flex items-center gap-2 text-sm font-semibold">
+                    {% if product.stock > 0 %}
+                        <i class="fas fa-check-circle text-green-500"></i>
+                        <span>En stock ({{ product.stock }} articles)</span>
+                    {% else %}
+                        <i class="fas fa-times-circle text-red-500"></i>
+                        <span>Rupture de stock</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Shop Info -->
+            <div class="card p-6 mb-4">
+                <h3 class="font-bold text-gray-900 mb-4 flex items-center gap-2">
+                    <i class="fas fa-store text-orange-500"></i> Vendeur
+                </h3>
+                <div class="bg-gradient-to-br from-orange-50 to-yellow-50 p-4 rounded-lg mb-4">
+                    <p class="font-semibold text-gray-900">{{ product.shop.name }}</p>
+                    <p class="text-sm text-gray-600 mt-1">
+                        <i class="fas fa-map-marker-alt text-orange-500 mr-1"></i>
+                        Kinshasa, RDC
+                    </p>
+                </div>
+                <a href="#" class="w-full btn btn-outline text-center">
+                    <i class="fas fa-eye"></i> Voir plus de produits
                 </a>
             </div>
 
-            <!-- Contact Info -->
-            <div class="card">
-                <h3 class="font-bold text-gray-900 mb-3">
-                    <i class="fas fa-info-circle text-blue-500 mr-2"></i>Informations
-                </h3>
-                <div class="space-y-2 text-sm text-gray-700">
-                    {% if user.is_staff or user.is_superuser %}
-                        {% if product.shop and product.shop.phone %}
-                            <p><strong>Tél:</strong> {{ product.shop.phone }}</p>
-                        {% endif %}
-                        {% if product.shop and product.shop.address %}
-                            <p><strong>Adresse:</strong> {{ product.shop.address }}</p>
-                        {% endif %}
-                    {% else %}
-                        <p class="text-xs text-gray-600 italic">Informations vendeur réservées à l'administration.</p>
-                    {% endif %}
+            <!-- Purchase Section -->
+            {% if user.is_authenticated %}
+                <div class="card p-6 border-l-4 border-orange-500">
+                    <h3 class="font-bold text-gray-900 mb-4 flex items-center gap-2">
+                        <i class="fas fa-shopping-cart text-orange-500"></i> Commander
+                    </h3>
+                    <a href="{% url 'create_order' product.id %}" class="w-full btn btn-primary text-center">
+                        <i class="fas fa-check-circle"></i> Commander maintenant
+                    </a>
+                </div>
+            {% else %}
+                <div class="card p-6 bg-gradient-to-br from-gray-50 to-gray-100">
+                    <p class="text-sm text-gray-600 mb-4">
+                        <i class="fas fa-info-circle text-orange-500 mr-2"></i>
+                        Connectez-vous pour commander ce produit
+                    </p>
+                    <a href="{% url 'login' %}?next={% url 'product_detail' product.id %}" class="w-full btn btn-primary text-center">
+                        <i class="fas fa-sign-in-alt"></i> Se connecter
+                    </a>
+                </div>
+            {% endif %}
+
+            <!-- Share Product -->
+            <div class="card p-6 mt-4">
+                <p class="text-sm font-semibold text-gray-900 mb-3">
+                    <i class="fas fa-share-alt text-orange-500 mr-2"></i> Partager
+                </p>
+                <div class="flex gap-2">
+                    <button class="flex-1 btn btn-outline btn-sm text-center">
+                        <i class="fab fa-facebook"></i>
+                    </button>
+                    <button class="flex-1 btn btn-outline btn-sm text-center">
+                        <i class="fab fa-twitter"></i>
+                    </button>
+                    <button class="flex-1 btn btn-outline btn-sm text-center">
+                        <i class="fab fa-whatsapp"></i>
+                    </button>
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Messages Section -->
-<div class="mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-    <div class="card">
-        <h2 class="text-2xl font-bold mb-2">Discussions sur le produit</h2>
-        <p class="text-gray-600 mb-6">Posez vos questions, la boutique répondra ici.</p>
-
-        <!-- Message Form -->
-        <form method="post" class="mb-8 p-4 bg-gray-50 rounded-lg border border-gray-200">
-            {% csrf_token %}
-            <div class="form-group">
-                <label class="form-label">Votre message</label>
-                <div class="form-field">{{ message_form.body }}</div>
-                {% if message_form.body.errors %}
-                    <p class="mt-2 text-sm text-red-600">{{ message_form.body.errors|striptags }}</p>
-                {% endif %}
-            </div>
-            <button type="submit" class="btn btn-primary">
-                <i class="fas fa-paper-plane"></i> Envoyer
-            </button>
-        </form>
-
-        <!-- Messages List -->
-        {% if product_messages %}
-            <div class="space-y-4">
-                {% for message in product_messages %}
-                    <div class="p-4 rounded-lg {% if message.get_sender_display == 'Shop' %}bg-orange-50 border-l-4 border-orange-400{% else %}bg-blue-50 border-l-4 border-blue-400{% endif %}">
-                        <p class="text-xs font-bold uppercase tracking-wider {% if message.get_sender_display == 'Shop' %}text-orange-700{% else %}text-blue-700{% endif %} mb-2">
-                            <i class="fas {% if message.get_sender_display == 'Shop' %}fa-store{% else %}fa-user{% endif %} mr-1"></i>
-                            {{ message.get_sender_display }}
-                        </p>
-                        <p class="text-gray-700 text-sm leading-6">{{ message.body }}</p>
-                    </div>
-                {% endfor %}
-            </div>
-        {% else %}
-            <div class="p-8 text-center text-gray-500 bg-gray-50 rounded-lg">
-                <i class="fas fa-comments text-3xl mb-3 opacity-50"></i>
-                <p>Aucun message pour le moment</p>
-                <p class="text-sm mt-2">Soyez le premier à poser une question!</p>
-            </div>
-        {% endif %}
-    </div>
-</div>
-
-<!-- Related Products -->
-{% if related_products %}
-<div class="mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-    <h2 class="text-2xl font-bold mb-8">Produits similaires</h2>
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {% for prod in related_products %}
-            <a href="{% url 'product_detail' prod.pk %}" class="product-card">
-                <div class="relative overflow-hidden bg-gray-100 h-48">
-                    {% if prod.image %}
-                        <img src="{{ prod.image.url }}" alt="{{ prod.name }}" class="w-full h-full object-cover hover:scale-105 transition">
-                    {% else %}
-                        <div class="w-full h-full flex items-center justify-center text-gray-400">
-                            <i class="fas fa-image text-3xl"></i>
-                        </div>
-                    {% endif %}
-                </div>
-                <div class="product-content">
-                    <h3 class="product-name">{{ prod.name }}</h3>
-                    {% if prod.shop %}
-                        <div class="product-shop">
-                            <i class="fas fa-store text-orange-500"></i> {{ prod.shop.name }}
-                        </div>
-                    {% endif %}
-                    <div class="product-price">{{ prod.price }} {{ prod.currency }}</div>
-                    <div class="product-stock">
-                        <i class="fas fa-box text-green-500"></i> {{ prod.stock_quantity }} en stock
-                    </div>
-                </div>
-            </a>
-        {% endfor %}
-    </div>
-</div>
-{% endif %}
 {% endblock %}
