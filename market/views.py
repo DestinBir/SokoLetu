@@ -7,7 +7,7 @@ from django.db.models import Count, Q
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .forms import OrderForm, ProductMessageForm, ProductSubmissionForm
+from .forms import OrderForm, ProductMessageForm, ProductSubmissionForm, UserRegistrationForm
 from .models import Category, Order, OrderMessage, Product, ProductMessage, Shop
 
 # Import new domain services and selectors
@@ -15,6 +15,20 @@ from sokoletu.apps.catalog.selectors import ProductSelector
 from sokoletu.apps.orders.selectors import OrderSelector
 from sokoletu.apps.orders.services import OrderService
 from sokoletu.apps.pricing import PricingService
+
+
+def register(request):
+    """User registration/account creation"""
+    if request.method == 'POST':
+        form = UserRegistrationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            messages.success(request, f"Bienvenue {user.first_name}! Votre compte a été créé. Vous pouvez maintenant vous connecter.")
+            return redirect('login')
+    else:
+        form = UserRegistrationForm()
+    
+    return render(request, 'registration/register.html', {'form': form})
 
 
 def product_list(request):
@@ -249,3 +263,63 @@ def central_dashboard(request):
             "recent_orders": recent_orders,
         },
     )
+
+
+@login_required
+def view_cart(request):
+    """View user's shopping cart"""
+    from sokoletu.apps.orders.services import CartService
+    
+    cart_summary = CartService.get_cart_summary(request.user)
+    return render(request, 'market/cart.html', {'cart_summary': cart_summary})
+
+
+@login_required
+def add_to_cart(request, product_id):
+    """Add product to cart"""
+    from sokoletu.apps.orders.services import CartService
+    
+    try:
+        product = get_object_or_404(
+            Product.objects.select_related("category", "shop"),
+            pk=product_id,
+            status=Product.STATUS_APPROVED,
+            is_available=True,
+        )
+        quantity = int(request.POST.get('quantity', 1))
+        CartService.add_to_cart(request.user, product, quantity)
+        messages.success(request, f"'{product.name}' ajouté au panier!")
+        return redirect('view_cart')
+    except ValueError as e:
+        messages.error(request, str(e))
+        return redirect('product_detail', pk=product_id)
+
+
+@login_required
+def remove_from_cart(request, product_id):
+    """Remove product from cart"""
+    from sokoletu.apps.orders.services import CartService
+    
+    try:
+        product = Product.objects.get(pk=product_id)
+        CartService.remove_from_cart(request.user, product_id)
+        messages.success(request, f"'{product.name}' retiré du panier.")
+    except Exception:
+        messages.error(request, "Erreur lors de la suppression.")
+    
+    return redirect('view_cart')
+
+
+@login_required
+def update_cart_quantity(request, product_id):
+    """Update quantity of product in cart"""
+    from sokoletu.apps.orders.services import CartService
+    
+    try:
+        quantity = int(request.POST.get('quantity', 1))
+        CartService.update_cart_item_quantity(request.user, product_id, quantity)
+        messages.success(request, "Quantité mise à jour.")
+    except Exception:
+        messages.error(request, "Erreur lors de la mise à jour.")
+    
+    return redirect('view_cart')

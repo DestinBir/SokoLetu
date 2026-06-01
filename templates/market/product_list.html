@@ -3,20 +3,12 @@
 {% block title %}Nos Produits - SokoLetu Marketplace{% endblock %}
 
 {% block content %}
-<!-- Hero Section with Gradient -->
-<div class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 relative overflow-hidden">
-    <div class="absolute inset-0 opacity-10">
-        <div class="absolute inset-0 bg-gradient-to-r from-orange-500 via-transparent to-orange-500"></div>
-    </div>
-    
-    <div class="relative container mx-auto px-4 py-16 md:py-20">
+<!-- Hero Section -->
+<div class="bg-slate-900 text-white">
+    <div class="container mx-auto px-4 py-16 md:py-20">
         <div class="max-w-3xl">
-            <div class="inline-flex items-center gap-2 bg-orange-500/10 text-orange-500 px-4 py-2 rounded-full mb-4 font-semibold text-sm">
-                <i class="fas fa-sparkles"></i>
-                Découvrez notre sélection
-            </div>
-            <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">Marché Local Authentique</h1>
-            <p class="text-lg text-gray-300 mb-8">Achetez directement auprès de vendeurs de confiance. Livraison simple, commande facile, prix justes.</p>
+            <h1 class="text-4xl md:text-5xl font-bold mb-4">Nos Produits</h1>
+            <p class="text-lg text-gray-300 mb-8">Achetez directement auprès de vendeurs locaux de confiance. Livraison simple, commande facile, prix justes.</p>
             
             <div class="flex flex-wrap gap-3">
                 <a href="{% url 'submit_product' %}" class="btn btn-primary">

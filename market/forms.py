@@ -1,5 +1,6 @@
 from django import forms
 from django.core.exceptions import ValidationError
+from django.contrib.auth.models import User
 import re
 
 from .models import Order, Product, ProductMessage, Shop
@@ -366,3 +367,67 @@ class ProductMessageForm(forms.ModelForm):
         if len(body) > 2000:
             raise ValidationError("Message must not exceed 2000 characters")
         return body
+
+
+class UserRegistrationForm(forms.ModelForm):
+    """Form for user registration and account creation"""
+    
+    password1 = forms.CharField(
+        label="Password",
+        widget=forms.PasswordInput(attrs={"placeholder": "••••••••"})
+    )
+    password2 = forms.CharField(
+        label="Confirm Password",
+        widget=forms.PasswordInput(attrs={"placeholder": "••••••••"})
+    )
+    
+    class Meta:
+        model = User
+        fields = ['username', 'email', 'first_name', 'last_name']
+        widgets = {
+            'username': forms.TextInput(attrs={'placeholder': 'jean2024'}),
+            'email': forms.EmailInput(attrs={'placeholder': 'votre@email.com'}),
+            'first_name': forms.TextInput(attrs={'placeholder': 'Jean'}),
+            'last_name': forms.TextInput(attrs={'placeholder': 'Dupont'}),
+        }
+    
+    def clean_username(self):
+        """Validate username uniqueness"""
+        username = self.cleaned_data.get('username')
+        if User.objects.filter(username=username).exists():
+            raise ValidationError("This username is already taken. Please choose another one.")
+        if len(username) < 3:
+            raise ValidationError("Username must be at least 3 characters long")
+        if len(username) > 150:
+            raise ValidationError("Username must not exceed 150 characters")
+        return username
+    
+    def clean_email(self):
+        """Validate email uniqueness"""
+        email = self.cleaned_data.get('email')
+        if User.objects.filter(email=email).exists():
+            raise ValidationError("This email address is already registered. Please log in or use another email.")
+        return email
+    
+    def clean_password1(self):
+        """Validate password strength"""
+        password1 = self.cleaned_data.get('password1')
+        if len(password1) < 6:
+            raise ValidationError("Password must be at least 6 characters long")
+        return password1
+    
+    def clean_password2(self):
+        """Validate password confirmation"""
+        password1 = self.cleaned_data.get('password1')
+        password2 = self.cleaned_data.get('password2')
+        if password1 != password2:
+            raise ValidationError("Passwords do not match. Please try again.")
+        return password2
+    
+    def save(self, commit=True):
+        """Save user with password"""
+        user = super().save(commit=False)
+        user.set_password(self.cleaned_data['password1'])
+        if commit:
+            user.save()
+        return user

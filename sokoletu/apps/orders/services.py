@@ -262,3 +262,121 @@ class OrderService:
             "updated_at": order.updated_at.isoformat(),
             "notes": order.notes,
         }
+
+
+class CartService:
+    """Service for managing user shopping carts"""
+
+    @staticmethod
+    def get_or_create_cart(user):
+        """Get or create a cart for the given user"""
+        from .models import Cart
+        cart, created = Cart.objects.get_or_create(user=user)
+        return cart
+
+    @staticmethod
+    @transaction.atomic
+    def add_to_cart(user, product, quantity: int = 1):
+        """Add a product to user's cart"""
+        from .models import CartItem
+        
+        if quantity < 1:
+            raise ValueError("Quantity must be at least 1")
+
+        if not product.is_available or product.stock_quantity < quantity:
+            raise ValueError(f"Product not available in requested quantity")
+
+        cart = CartService.get_or_create_cart(user)
+
+        # Update existing cart item or create new one
+        cart_item, created = CartItem.objects.get_or_create(
+            cart=cart,
+            product=product,
+            defaults={"quantity": quantity}
+        )
+
+        if not created:
+            # Update quantity if item already exists
+            cart_item.quantity += quantity
+            if cart_item.quantity > product.stock_quantity:
+                cart_item.quantity = product.stock_quantity
+            cart_item.save()
+
+        return cart_item
+
+    @staticmethod
+    @transaction.atomic
+    def update_cart_item_quantity(user, product_id: int, quantity: int):
+        """Update quantity of a product in cart"""
+        from .models import CartItem
+        
+        if quantity < 0:
+            raise ValueError("Quantity cannot be negative")
+
+        cart = CartService.get_or_create_cart(user)
+        cart_item = CartItem.objects.get(cart=cart, product_id=product_id)
+
+        if quantity == 0:
+            cart_item.delete()
+            return None
+
+        product = cart_item.product
+        if quantity > product.stock_quantity:
+            quantity = product.stock_quantity
+
+        cart_item.quantity = quantity
+        cart_item.save()
+
+        return cart_item
+
+    @staticmethod
+    @transaction.atomic
+    def remove_from_cart(user, product_id: int) -> bool:
+        """Remove a product from user's cart"""
+        from .models import CartItem
+        
+        cart = CartService.get_or_create_cart(user)
+        cart_item = CartItem.objects.get(cart=cart, product_id=product_id)
+        cart_item.delete()
+        return True
+
+    @staticmethod
+    @transaction.atomic
+    def clear_cart(user) -> int:
+        """Clear all items from user's cart"""
+        cart = CartService.get_or_create_cart(user)
+        count = cart.items.count()
+        cart.items.all().delete()
+        return count
+
+    @staticmethod
+    def get_cart_summary(user) -> dict:
+        """Get cart summary with totals"""
+        from .models import Cart
+        
+        try:
+            cart = Cart.objects.prefetch_related('items__product').get(user=user)
+        except Cart.DoesNotExist:
+            return {
+                'items': [],
+                'item_count': 0,
+                'total': 0,
+                'empty': True
+            }
+
+        items = [
+            {
+                'id': item.id,
+                'product': item.product,
+                'quantity': item.quantity,
+                'subtotal': item.get_subtotal(),
+            }
+            for item in cart.items.all()
+        ]
+
+        return {
+            'items': items,
+            'item_count': cart.get_item_count(),
+            'total': cart.get_total(),
+            'empty': len(items) == 0
+        }

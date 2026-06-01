@@ -71,6 +71,16 @@
                 <!-- User Actions -->
                 <div class="flex items-center gap-4">
                     {% if user.is_authenticated %}
+                        <!-- Cart Link -->
+                        <a href="{% url 'view_cart' %}" class="relative text-gray-600 hover:text-orange-500 text-lg transition">
+                            <i class="fas fa-shopping-cart"></i>
+                            {% if user.cart.items.count > 0 %}
+                                <span class="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                                    {{ user.cart.items.count }}
+                                </span>
+                            {% endif %}
+                        </a>
+                        
                         <div class="hidden md:flex items-center gap-3 px-3 py-2 rounded-lg bg-gray-100">
                             <i class="fas fa-user-circle text-orange-500 text-lg"></i>
                             <div class="flex flex-col">
