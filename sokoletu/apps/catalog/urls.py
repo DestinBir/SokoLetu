@@ -11,6 +11,7 @@ from market import views
 
 urlpatterns = [
     path("", views.product_list, name="product_list"),
+    path("inscription/", views.register, name="register"),
     path(
         "connexion/",
         auth_views.LoginView.as_view(template_name="registration/login.html"),
@@ -29,4 +30,8 @@ urlpatterns = [
     path("boutiques/<slug:slug>/administration/", views.shop_dashboard, name="shop_dashboard"),
     path("gestion/", views.central_dashboard, name="central_dashboard"),
     path("administration/", views.central_dashboard, name="central_dashboard_legacy"),
+    path("panier/", views.view_cart, name="view_cart"),
+    path("panier/ajouter/<int:product_id>/", views.add_to_cart, name="add_to_cart"),
+    path("panier/retirer/<int:product_id>/", views.remove_from_cart, name="remove_from_cart"),
+    path("panier/mettre-a-jour/<int:product_id>/", views.update_cart_quantity, name="update_cart_quantity"),
 ]
