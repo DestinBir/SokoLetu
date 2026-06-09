@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr">
+{% load static %}
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}SokoLetu — Marché Local{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}SokoLetu, la marketplace locale pour découvrir et commander les meilleurs produits de vos boutiques préférées.{% endblock %}">
+
+  <!-- Google Fonts: Manrope -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#ff6b35',
+            'primary-dark': '#e55a25',
+            'gray-dark': '#111827',
+          },
+          fontFamily: {
+            sans: ['Manrope', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- SokoLetu Design System -->
+  <link rel="stylesheet" href="{% static 'css/sokoletu.css' %}">
+
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body class="bg-gray-50 font-sans text-gray-900">
+
+  <!-- ===== HEADER ===== -->
+  <header class="sk-header" x-data="{ mobileOpen: false, searchOpen: false }">
+    <div class="sk-header-inner">
+
+      <!-- Logo -->
+      <a href="{% url 'product_list' %}" class="sk-logo flex-shrink-0">
+        <div class="sk-logo-icon"><i class="fa-solid fa-store"></i></div>
+        <span>Soko<span class="accent">Letu</span></span>
+      </a>
+
+      <!-- Search bar (desktop) -->
+      <form method="GET" action="{% url 'product_list' %}" class="sk-search">
+        <input type="search" name="q" placeholder="Rechercher un produit…"
+               value="{{ request.GET.q|default:'' }}">
+        <button type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+      </form>
+
+      <!-- Desktop Nav -->
+      <nav class="sk-nav hidden lg:flex">
+        <a href="{% url 'product_list' %}" class="{% if request.resolver_match.url_name == 'product_list' %}active{% endif %}">
+          <i class="fa-solid fa-shop mr-1"></i>Catalogue
+        </a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'submit_product' %}">
+            <i class="fa-solid fa-plus mr-1"></i>Soumettre
+          </a>
+        {% endif %}
+        {% if user.is_staff %}
+          <a href="{% url 'central_dashboard' %}" class="{% if request.resolver_match.url_name == 'central_dashboard' %}active{% endif %}">
+            <i class="fa-solid fa-gauge mr-1"></i>Admin
+          </a>
+        {% endif %}
+      </nav>
+
+      <!-- Desktop Actions -->
+      <div class="sk-nav-actions hidden lg:flex">
+        {% if user.is_authenticated %}
+          <!-- Cart -->
+          <a href="{% url 'view_cart' %}" class="sk-cart-btn mr-1" title="Panier">
+            <i class="fa-solid fa-cart-shopping text-lg"></i>
+            <span class="sk-cart-count" id="cart-count-badge">
+              {% if cart_summary %}{{ cart_summary.total_items|default:0 }}{% else %}0{% endif %}
+            </span>
+          </a>
+          <!-- User menu -->
+          <div class="relative" x-data="{ userOpen: false }">
+            <button @click="userOpen = !userOpen"
+                    class="flex items-center gap-2 text-gray-300 hover:text-primary font-semibold text-sm transition-colors">
+              <i class="fa-solid fa-circle-user text-xl"></i>
+              <span class="max-w-[100px] truncate">{{ user.first_name|default:user.username }}</span>
+              <i class="fa-solid fa-chevron-down text-xs"></i>
+            </button>
+            <div x-show="userOpen" @click.outside="userOpen = false"
+                 x-transition:enter="transition ease-out duration-100"
+                 x-transition:enter-start="opacity-0 scale-95"
+                 x-transition:enter-end="opacity-100 scale-100"
+                 class="absolute right-0 top-full mt-2 w-48 bg-white rounded-xl shadow-lg py-2 z-50">
+              <div class="px-4 py-2 border-b border-gray-100">
+                <p class="font-semibold text-sm text-gray-900">{{ user.get_full_name|default:user.username }}</p>
+                <p class="text-xs text-gray-500">{{ user.email }}</p>
+              </div>
+              {% if user.is_staff %}
+                <a href="{% url 'central_dashboard' %}" class="flex items-center gap-2 px-4 py-2 text-sm hover:bg-orange-50 hover:text-primary transition-colors">
+                  <i class="fa-solid fa-gauge w-4"></i>Administration
+                </a>
+              {% endif %}
+              <a href="{% url 'submit_product' %}" class="flex items-center gap-2 px-4 py-2 text-sm hover:bg-orange-50 hover:text-primary transition-colors">
+                <i class="fa-solid fa-plus w-4"></i>Soumettre produit
+              </a>
+              <a href="{% url 'logout' %}" class="flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors">
+                <i class="fa-solid fa-right-from-bracket w-4"></i>Déconnexion
+              </a>
+            </div>
+          </div>
+        {% else %}
+          <a href="{% url 'login' %}" class="btn btn-outline border-gray-600 text-gray-300 hover:border-primary hover:text-primary btn-sm">
+            Connexion
+          </a>
+          <a href="{% url 'register' %}" class="btn btn-primary btn-sm">
+            S'inscrire
+          </a>
+        {% endif %}
+      </div>
+
+      <!-- Mobile Hamburger -->
+      <button @click="mobileOpen = !mobileOpen"
+              class="lg:hidden text-gray-300 hover:text-white focus:outline-none ml-2">
+        <i class="fa-solid fa-bars text-xl" x-show="!mobileOpen"></i>
+        <i class="fa-solid fa-xmark text-xl" x-show="mobileOpen"></i>
+      </button>
+
+    </div><!-- /header-inner -->
+
+    <!-- Mobile Menu -->
+    <nav class="sk-mobile-nav" :class="mobileOpen ? 'open' : ''" x-show="mobileOpen"
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0 -translate-y-2"
+         x-transition:enter-end="opacity-100 translate-y-0">
+      <form method="GET" action="{% url 'product_list' %}" class="flex mb-2">
+        <input type="search" name="q" placeholder="Rechercher…" value="{{ request.GET.q|default:'' }}"
+               class="flex-1 bg-gray-700 text-white rounded-l-full px-4 py-2 text-sm outline-none">
+        <button type="submit" class="bg-primary text-white rounded-r-full px-4"><i class="fa-solid fa-magnifying-glass"></i></button>
+      </form>
+      <a href="{% url 'product_list' %}"><i class="fa-solid fa-shop mr-2"></i>Catalogue</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'view_cart' %}"><i class="fa-solid fa-cart-shopping mr-2"></i>Panier</a>
+        <a href="{% url 'submit_product' %}"><i class="fa-solid fa-plus mr-2"></i>Soumettre un produit</a>
+        {% if user.is_staff %}
+          <a href="{% url 'central_dashboard' %}"><i class="fa-solid fa-gauge mr-2"></i>Administration</a>
+        {% endif %}
+        <a href="{% url 'logout' %}" class="text-red-400"><i class="fa-solid fa-right-from-bracket mr-2"></i>Déconnexion</a>
+      {% else %}
+        <a href="{% url 'login' %}"><i class="fa-solid fa-right-to-bracket mr-2"></i>Connexion</a>
+        <a href="{% url 'register' %}"><i class="fa-solid fa-user-plus mr-2"></i>S'inscrire</a>
+      {% endif %}
+    </nav>
+  </header>
+  <!-- ===== /HEADER ===== -->
+
+  <!-- Flash Messages -->
+  {% if messages %}
+    <div class="container pt-4">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}" role="alert">
+          <i class="fa-solid {% if message.tags == 'success' %}fa-circle-check{% elif message.tags == 'error' %}fa-circle-xmark{% elif message.tags == 'warning' %}fa-triangle-exclamation{% else %}fa-circle-info{% endif %}"></i>
+          <span>{{ message }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <!-- ===== /MAIN CONTENT ===== -->
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="sk-footer">
+    <div class="sk-footer-grid">
+      <!-- About -->
+      <div>
+        <h4 class="text-lg">
+          <span class="text-primary font-extrabold">Soko</span>Letu
+        </h4>
+        <p class="text-sm leading-relaxed">
+          La marketplace locale pour découvrir et commander les meilleurs produits de vos boutiques préférées.
+        </p>
+        <p class="text-xs mt-3 text-gray-600">🇿🇲 Fait avec ❤️ en Zambie</p>
+      </div>
+
+      <!-- Marketplace -->
+      <div>
+        <h4>Marketplace</h4>
+        <a href="{% url 'product_list' %}">Tous les produits</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'submit_product' %}">Soumettre un produit</a>
+          <a href="{% url 'view_cart' %}">Mon panier</a>
+        {% endif %}
+      </div>
+
+      <!-- Compte -->
+      <div>
+        <h4>Compte</h4>
+        {% if user.is_authenticated %}
+          <a href="{% url 'logout' %}">Déconnexion</a>
+          {% if user.is_staff %}
+            <a href="{% url 'central_dashboard' %}">Administration</a>
+          {% endif %}
+        {% else %}
+          <a href="{% url 'login' %}">Connexion</a>
+          <a href="{% url 'register' %}">Créer un compte</a>
+        {% endif %}
+      </div>
+
+      <!-- Paiements -->
+      <div>
+        <h4>Paiements acceptés</h4>
+        <div class="flex flex-wrap gap-2 mt-1">
+          <span class="badge badge-cyan">Mobile Money</span>
+          <span class="badge badge-success">Airtel Money</span>
+          <span class="badge badge-warning">MTN Money</span>
+          <span class="badge badge-primary">Espèces</span>
+        </div>
+        <p class="text-xs mt-4">Des questions ? Contactez votre boutique directement via la page produit.</p>
+      </div>
+    </div>
+
+    <div class="sk-footer-bottom">
+      <p>&copy; {% now "Y" %} SokoLetu. Tous droits réservés.</p>
+      <p>Marché local · Commerce équitable</p>
+    </div>
+  </footer>
+  <!-- ===== /FOOTER ===== -->
+
+  <!-- Alpine.js -->
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
