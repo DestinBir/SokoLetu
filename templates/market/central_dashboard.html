@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Administration centrale — SokoLetu{% endblock %}
+
+{% block content %}
+
+<!-- Hero Header -->
+<div class="hero-gradient">
+  <div class="container">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-3 mb-1">
+          <div class="w-12 h-12 bg-primary rounded-xl flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid fa-gauge text-white text-xl"></i>
+          </div>
+          <div>
+            <h1 class="text-2xl font-extrabold">Administration Centrale</h1>
+            <p class="text-orange-200 text-sm">Vue d'ensemble de la marketplace SokoLetu</p>
+          </div>
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <a href="/admin/" class="btn btn-white btn-sm" target="_blank">
+          <i class="fa-solid fa-screwdriver-wrench"></i> Django Admin
+        </a>
+        <a href="{% url 'product_list' %}" class="btn btn-primary btn-sm">
+          <i class="fa-solid fa-shop"></i> Catalogue
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Stats -->
+<section class="container py-8">
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <div class="stat-card">
+      <div class="stat-icon stat-icon-orange"><i class="fa-solid fa-store"></i></div>
+      <div>
+        <div class="stat-value">{{ shops|length }}</div>
+        <div class="stat-label">Boutiques actives</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon stat-icon-yellow"><i class="fa-solid fa-hourglass-half"></i></div>
+      <div>
+        <div class="stat-value">{{ pending_products|length }}</div>
+        <div class="stat-label">Produits en attente</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon stat-icon-cyan"><i class="fa-solid fa-clipboard-list"></i></div>
+      <div>
+        <div class="stat-value">{{ recent_orders|length }}</div>
+        <div class="stat-label">Commandes récentes</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon stat-icon-green"><i class="fa-solid fa-box-open"></i></div>
+      <div>
+        <div class="stat-value">
+          {% with total=0 %}
+            {% for shop in shops %}{{ shop.product_count }}{% endfor %}
+          {% endwith %}
+          {% for shop in shops %}{% if forloop.first %}{{ shop.product_count }}{% endif %}{% endfor %}
+        </div>
+        <div class="stat-label">Produits validés</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3-column grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- Boutiques -->
+    <div class="dash-section">
+      <h2><i class="fa-solid fa-store text-primary"></i>Boutiques</h2>
+      {% if shops %}
+        <div class="space-y-3">
+          {% for s in shops %}
+            <div class="flex items-center gap-3 p-3 rounded-xl {% if s.is_active %}bg-green-50 border border-green-200{% else %}bg-gray-50 border border-gray-200{% endif %}">
+              <div class="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0
+                {% if s.is_active %}bg-green-100{% else %}bg-gray-200{% endif %}">
+                <i class="fa-solid fa-store {% if s.is_active %}text-green-600{% else %}text-gray-400{% endif %}"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="font-semibold text-sm text-gray-900 truncate">{{ s.name }}</p>
+                <p class="text-xs text-gray-500">
+                  {{ s.product_count }} produit{{ s.product_count|pluralize }} ·
+                  {% if s.pending_count > 0 %}
+                    <span class="text-yellow-600 font-semibold">{{ s.pending_count }} en attente</span>
+                  {% else %}
+                    <span class="text-green-600">OK</span>
+                  {% endif %}
+                </p>
+              </div>
+              {% if s.is_active %}
+                <a href="{% url 'shop_dashboard' s.slug %}" title="Dashboard"
+                   class="w-7 h-7 bg-primary/10 hover:bg-primary text-primary hover:text-white rounded-full flex items-center justify-center transition-colors">
+                  <i class="fa-solid fa-arrow-right text-xs"></i>
+                </a>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="text-center py-8 text-gray-400">
+          <i class="fa-solid fa-store text-3xl mb-2 block"></i>
+          <p class="text-sm">Aucune boutique enregistrée.</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Pending Products -->
+    <div class="dash-section">
+      <h2>
+        <i class="fa-solid fa-hourglass-half text-yellow-500"></i>
+        Produits en attente
+        {% if pending_products %}
+          <span class="badge badge-warning ml-1">{{ pending_products|length }}</span>
+        {% endif %}
+      </h2>
+
+      {% if pending_products %}
+        <div class="space-y-3">
+          {% for p in pending_products %}
+            <div class="p-3 border border-yellow-200 bg-yellow-50 rounded-xl">
+              <div class="flex items-start gap-3">
+                {% if p.image %}
+                  <img src="{{ p.image.url }}" alt="{{ p.name }}"
+                       class="w-12 h-12 rounded-lg object-cover flex-shrink-0">
+                {% else %}
+                  <div class="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center flex-shrink-0">
+                    <i class="fa-solid fa-image text-gray-300"></i>
+                  </div>
+                {% endif %}
+                <div class="flex-1 min-w-0">
+                  <a href="{% url 'product_detail' p.pk %}" class="font-semibold text-sm text-gray-900 hover:text-primary truncate block">
+                    {{ p.name }}
+                  </a>
+                  <p class="text-xs text-gray-500">
+                    {% if p.shop %}{{ p.shop.name }} · {% endif %}{{ p.price }} {{ p.currency }}
+                  </p>
+                  {% if p.submitted_by_name %}
+                    <p class="text-xs text-gray-400 mt-0.5">
+                      <i class="fa-solid fa-user mr-1"></i>{{ p.submitted_by_name }}
+                    </p>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="text-center py-8 text-gray-400">
+          <i class="fa-solid fa-circle-check text-3xl mb-2 block text-green-400"></i>
+          <p class="text-sm text-green-600 font-semibold">Aucun produit en attente !</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="dash-section">
+      <h2><i class="fa-solid fa-clipboard-list text-cyan-500"></i>Commandes récentes</h2>
+      {% if recent_orders %}
+        <div class="space-y-3">
+          {% for o in recent_orders %}
+            <div class="p-3 border border-gray-100 bg-gray-50 rounded-xl">
+              <div class="flex justify-between items-start mb-1">
+                <p class="font-semibold text-sm text-gray-900 max-w-[120px] truncate">{{ o.full_name }}</p>
+                <span class="badge {% if o.status == 'pending' %}badge-warning{% elif o.status == 'confirmed' %}badge-success{% else %}badge-danger{% endif %}" style="font-size:.7rem;">
+                  {{ o.get_status_display }}
+                </span>
+              </div>
+              <p class="text-xs text-gray-500 truncate">{{ o.product.name }}</p>
+              <div class="flex justify-between items-center mt-2">
+                <span class="text-xs font-bold text-primary">{{ o.quantity }} × {{ o.product.price }} {{ o.product.currency }}</span>
+                {% if o.product.shop %}
+                  <span class="text-xs text-gray-400">{{ o.product.shop.name }}</span>
+                {% endif %}
+              </div>
+              <p class="text-xs text-gray-400 mt-1">
+                <i class="fa-solid fa-phone mr-1"></i>{{ o.phone }}
+              </p>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="text-center py-8 text-gray-400">
+          <i class="fa-solid fa-inbox text-3xl mb-2 block"></i>
+          <p class="text-sm">Aucune commande récente.</p>
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}

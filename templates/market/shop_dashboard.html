@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Tableau de bord — {{ shop.name }} — SokoLetu{% endblock %}
+
+{% block content %}
+
+<!-- Hero Header -->
+<div class="hero-gradient">
+  <div class="container">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-3 mb-2">
+          <div class="w-12 h-12 bg-primary rounded-xl flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid fa-store text-white text-xl"></i>
+          </div>
+          <div>
+            <h1 class="text-2xl font-extrabold">{{ shop.name }}</h1>
+            <div class="flex items-center gap-2 mt-0.5">
+              {% if shop.is_active %}
+                <span class="badge badge-success"><i class="fa-solid fa-circle text-xs"></i> Active</span>
+              {% else %}
+                <span class="badge badge-danger"><i class="fa-solid fa-circle text-xs"></i> Inactive</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        <p class="text-orange-200 text-sm">Tableau de bord boutique</p>
+      </div>
+      <div class="flex gap-2 flex-wrap">
+        <a href="{% url 'product_list' %}" class="btn btn-white btn-sm">
+          <i class="fa-solid fa-eye"></i> Voir le catalogue
+        </a>
+        <a href="{% url 'submit_product' %}" class="btn btn-primary btn-sm">
+          <i class="fa-solid fa-plus"></i> Nouveau produit
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Stats -->
+<section class="container py-8">
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <div class="stat-card">
+      <div class="stat-icon stat-icon-green"><i class="fa-solid fa-box-open"></i></div>
+      <div>
+        <div class="stat-value">{{ products.count }}</div>
+        <div class="stat-label">Produits totaux</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon stat-icon-yellow"><i class="fa-solid fa-hourglass-half"></i></div>
+      <div>
+        <div class="stat-value">{{ pending_products.count }}</div>
+        <div class="stat-label">En attente</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon stat-icon-cyan"><i class="fa-solid fa-clipboard-list"></i></div>
+      <div>
+        <div class="stat-value">{{ orders|length }}</div>
+        <div class="stat-label">Commandes récentes</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon stat-icon-orange"><i class="fa-solid fa-comments"></i></div>
+      <div>
+        <div class="stat-value">{{ conversations|length }}</div>
+        <div class="stat-label">Messages</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- Pending Products -->
+    <div class="lg:col-span-2">
+      {% if pending_products %}
+        <div class="dash-section">
+          <h2>
+            <i class="fa-solid fa-hourglass-half text-yellow-500"></i>
+            Produits en attente
+            <span class="badge badge-warning ml-1">{{ pending_products.count }}</span>
+          </h2>
+          <div class="space-y-3">
+            {% for p in pending_products %}
+              <div class="flex items-center gap-3 p-3 bg-yellow-50 rounded-xl border border-yellow-200">
+                {% if p.image %}
+                  <img src="{{ p.image.url }}" alt="{{ p.name }}"
+                       class="w-14 h-14 rounded-xl object-cover flex-shrink-0">
+                {% else %}
+                  <div class="w-14 h-14 rounded-xl bg-gray-100 flex items-center justify-center flex-shrink-0">
+                    <i class="fa-solid fa-image text-gray-300 text-lg"></i>
+                  </div>
+                {% endif %}
+                <div class="flex-1 min-w-0">
+                  <p class="font-semibold text-sm text-gray-900 truncate">{{ p.name }}</p>
+                  <p class="text-xs text-gray-500">{{ p.price }} {{ p.currency }} · {{ p.submitted_by_name }}</p>
+                  <div class="flex gap-1 mt-1">
+                    {% if p.category %}<span class="badge badge-cyan" style="font-size:.7rem;">{{ p.category.name }}</span>{% endif %}
+                    <span class="badge badge-warning" style="font-size:.7rem;"><i class="fa-solid fa-clock"></i> En attente</span>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- All products -->
+      <div class="dash-section">
+        <h2>
+          <i class="fa-solid fa-box text-primary"></i>
+          Tous les produits
+          <span class="badge badge-primary ml-1">{{ products.count }}</span>
+        </h2>
+
+        {% if products %}
+          <div class="overflow-x-auto">
+            <table class="sk-table">
+              <thead>
+                <tr>
+                  <th>Produit</th>
+                  <th>Prix</th>
+                  <th>Stock</th>
+                  <th>Statut</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for p in products %}
+                  <tr>
+                    <td>
+                      <div class="flex items-center gap-3">
+                        {% if p.image %}
+                          <img src="{{ p.image.url }}" alt="{{ p.name }}"
+                               class="w-10 h-10 rounded-lg object-cover flex-shrink-0">
+                        {% else %}
+                          <div class="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-image text-gray-300 text-sm"></i>
+                          </div>
+                        {% endif %}
+                        <div>
+                          <p class="font-semibold text-sm">{{ p.name|truncatechars:35 }}</p>
+                          {% if p.category %}<p class="text-xs text-gray-400">{{ p.category.name }}</p>{% endif %}
+                        </div>
+                      </div>
+                    </td>
+                    <td class="font-bold text-primary text-sm">{{ p.price }} {{ p.currency }}</td>
+                    <td class="text-sm">{{ p.stock_quantity }}</td>
+                    <td>
+                      {% if p.status == 'approved' %}
+                        <span class="badge badge-success">Approuvé</span>
+                      {% elif p.status == 'pending' %}
+                        <span class="badge badge-warning">En attente</span>
+                      {% else %}
+                        <span class="badge badge-danger">Rejeté</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="text-center py-8 text-gray-400">
+            <i class="fa-solid fa-box-open text-3xl mb-2 block"></i>
+            <p class="text-sm">Aucun produit dans cette boutique.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Right Column: Orders + Conversations -->
+    <div class="space-y-6">
+
+      <!-- Recent Orders -->
+      <div class="dash-section">
+        <h2><i class="fa-solid fa-clipboard-list text-cyan-500"></i>Commandes récentes</h2>
+        {% if orders %}
+          <div class="space-y-3">
+            {% for o in orders %}
+              <div class="p-3 rounded-xl border border-gray-100 bg-gray-50">
+                <div class="flex justify-between items-start mb-1">
+                  <p class="font-semibold text-sm text-gray-900 truncate max-w-[140px]">{{ o.full_name }}</p>
+                  <span class="badge {% if o.status == 'pending' %}badge-warning{% elif o.status == 'confirmed' %}badge-success{% else %}badge-danger{% endif %}" style="font-size:.7rem;">
+                    {{ o.get_status_display }}
+                  </span>
+                </div>
+                <p class="text-xs text-gray-500">{{ o.product.name|truncatechars:30 }}</p>
+                <p class="text-xs font-semibold text-primary mt-1">{{ o.quantity }} × {{ o.product.price }} {{ o.product.currency }}</p>
+                <p class="text-xs text-gray-400 mt-0.5">
+                  <i class="fa-solid fa-phone mr-1"></i>{{ o.phone }}
+                </p>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="text-center py-6 text-gray-400">
+            <i class="fa-solid fa-inbox text-2xl mb-2 block"></i>
+            <p class="text-sm">Aucune commande récente.</p>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Conversations / Q&A -->
+      <div class="dash-section">
+        <h2><i class="fa-solid fa-comments text-orange-500"></i>Discussions</h2>
+        {% if conversations %}
+          <div class="space-y-2">
+            {% for msg in conversations %}
+              <div class="p-3 rounded-xl border border-gray-100 bg-gray-50">
+                <div class="flex justify-between items-start mb-1">
+                  <p class="font-semibold text-xs text-gray-900">
+                    <a href="{% url 'product_detail' msg.product.pk %}" class="hover:text-primary">
+                      {{ msg.product.name|truncatechars:30 }}
+                    </a>
+                  </p>
+                  <span class="badge {% if msg.sender == 'shop' %}badge-primary{% else %}badge-cyan{% endif %}" style="font-size:.65rem;">
+                    {% if msg.sender == 'shop' %}Boutique{% else %}Client{% endif %}
+                  </span>
+                </div>
+                <p class="text-xs text-gray-600">{{ msg.body|truncatechars:60 }}</p>
+                <p class="text-xs text-gray-400 mt-1">{{ msg.created_at|date:"d/m H:i" }}</p>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="text-center py-6 text-gray-400">
+            <i class="fa-solid fa-comments text-2xl mb-2 block"></i>
+            <p class="text-sm">Aucune discussion pour l'instant.</p>
+          </div>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</section>
+
+{% endblock %}
