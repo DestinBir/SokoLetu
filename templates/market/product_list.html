@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Catalogue — SokoLetu{% endblock %}
+{% block meta_description %}Parcourez tous les produits disponibles sur SokoLetu. Filtrez par catégorie, boutique, prix et plus.{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="hero-gradient">
+  <div class="container">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+      <div>
+        <h1 class="text-3xl lg:text-4xl font-extrabold mb-2">
+          Découvrez nos produits
+        </h1>
+        <p class="text-orange-200 text-lg">Des boutiques locales sélectionnées pour vous</p>
+        <!-- Quick stats -->
+        <div class="flex flex-wrap gap-4 mt-5">
+          <div class="bg-white/10 backdrop-blur rounded-xl px-4 py-3 text-center">
+            <div class="text-2xl font-extrabold text-white">{{ products|length }}</div>
+            <div class="text-xs text-orange-200 font-semibold">Produits</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur rounded-xl px-4 py-3 text-center">
+            <div class="text-2xl font-extrabold text-white">{{ shops|length }}</div>
+            <div class="text-xs text-orange-200 font-semibold">Boutiques</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur rounded-xl px-4 py-3 text-center">
+            <div class="text-2xl font-extrabold text-white">100%</div>
+            <div class="text-xs text-orange-200 font-semibold">Local</div>
+          </div>
+        </div>
+      </div>
+      {% if user.is_authenticated %}
+        <div class="flex-shrink-0">
+          <a href="{% url 'submit_product' %}" class="btn btn-white btn-lg">
+            <i class="fa-solid fa-plus"></i> Proposer un produit
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- Main Content -->
+<section class="container py-8">
+  <div class="flex flex-col lg:flex-row gap-6">
+
+    <!-- ===== FILTER SIDEBAR ===== -->
+    <aside class="w-full lg:w-72 flex-shrink-0">
+      <div class="filter-sidebar">
+        <h3><i class="fa-solid fa-sliders mr-2 text-primary"></i>Filtres</h3>
+        <form method="GET" action="{% url 'product_list' %}" id="filter-form">
+          <!-- Search -->
+          <div class="filter-group">
+            <label for="q-input"><i class="fa-solid fa-magnifying-glass mr-1"></i>Recherche</label>
+            <input type="search" id="q-input" name="q" value="{{ filters.q }}"
+                   placeholder="Nom du produit…" class="form-control form-control-round">
+          </div>
+
+          <!-- Category -->
+          <div class="filter-group">
+            <label for="category-select"><i class="fa-solid fa-tag mr-1"></i>Catégorie</label>
+            <select id="category-select" name="category" class="form-control">
+              <option value="">Toutes les catégories</option>
+              {% for cat in categories %}
+                <option value="{{ cat.slug }}" {% if filters.category == cat.slug %}selected{% endif %}>
+                  {{ cat.name }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Shop -->
+          <div class="filter-group">
+            <label for="shop-select"><i class="fa-solid fa-store mr-1"></i>Boutique</label>
+            <select id="shop-select" name="shop" class="form-control">
+              <option value="">Toutes les boutiques</option>
+              {% for s in shops %}
+                <option value="{{ s.slug }}" {% if filters.shop == s.slug %}selected{% endif %}>
+                  {{ s.name }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Currency -->
+          <div class="filter-group">
+            <label for="currency-select"><i class="fa-solid fa-coins mr-1"></i>Devise</label>
+            <select id="currency-select" name="currency" class="form-control">
+              <option value="">Toutes les devises</option>
+              {% for code, label in currencies %}
+                <option value="{{ code }}" {% if filters.currency == code %}selected{% endif %}>
+                  {{ label }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Price Range -->
+          <div class="filter-group">
+            <label><i class="fa-solid fa-circle-dollar-sign mr-1"></i>Prix</label>
+            <div class="flex gap-2">
+              <input type="number" name="min_price" min="0" step="0.01"
+                     value="{{ filters.min_price }}" placeholder="Min"
+                     class="form-control w-1/2">
+              <input type="number" name="max_price" min="0" step="0.01"
+                     value="{{ filters.max_price }}" placeholder="Max"
+                     class="form-control w-1/2">
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full mt-2">
+            <i class="fa-solid fa-filter"></i> Appliquer
+          </button>
+
+          {% if filters.q or filters.category or filters.shop or filters.currency or filters.min_price or filters.max_price %}
+            <a href="{% url 'product_list' %}" class="btn btn-outline btn-full mt-2" style="font-size:.83rem;">
+              <i class="fa-solid fa-xmark"></i> Effacer les filtres
+            </a>
+          {% endif %}
+        </form>
+      </div>
+    </aside>
+
+    <!-- ===== PRODUCTS GRID ===== -->
+    <div class="flex-1 min-w-0">
+      <!-- Active filters summary -->
+      {% if filters.q or filters.category or filters.shop %}
+        <div class="flex flex-wrap items-center gap-2 mb-4 p-3 bg-orange-50 rounded-xl border border-orange-200">
+          <span class="text-sm font-semibold text-orange-700"><i class="fa-solid fa-filter mr-1"></i>Filtres actifs :</span>
+          {% if filters.q %}<span class="badge badge-primary">Recherche: {{ filters.q }}</span>{% endif %}
+          {% if filters.category %}<span class="badge badge-primary">Catégorie: {{ filters.category }}</span>{% endif %}
+          {% if filters.shop %}<span class="badge badge-primary">Boutique: {{ filters.shop }}</span>{% endif %}
+          {% if filters.min_price or filters.max_price %}
+            <span class="badge badge-primary">Prix: {{ filters.min_price|default:'0' }} – {{ filters.max_price|default:'∞' }}</span>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <div class="flex items-center justify-between mb-4">
+        <p class="text-sm text-gray-500 font-semibold">
+          <span class="text-gray-900 font-bold">{{ products|length }}</span> produit{{ products|length|pluralize }} trouvé{{ products|length|pluralize }}
+        </p>
+      </div>
+
+      {% if products %}
+        <div class="products-grid">
+          {% for product in products %}
+            <div class="product-card">
+              <!-- Image -->
+              <a href="{% url 'product_detail' product.pk %}" class="product-card-img block">
+                {% if product.image %}
+                  <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+                {% else %}
+                  <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-orange-50 to-gray-100" style="aspect-ratio:4/3">
+                    <i class="fa-solid fa-image text-4xl text-gray-300"></i>
+                  </div>
+                {% endif %}
+                <div class="new-badge">
+                  <span class="badge badge-primary">Nouveau</span>
+                </div>
+              </a>
+
+              <!-- Body -->
+              <div class="product-card-body">
+                <!-- Category badge -->
+                {% if product.category %}
+                  <span class="badge badge-cyan mb-2">{{ product.category.name }}</span>
+                {% endif %}
+
+                <a href="{% url 'product_detail' product.pk %}" class="product-card-name hover:text-primary transition-colors">
+                  {{ product.name }}
+                </a>
+
+                <p class="product-card-shop">
+                  <i class="fa-solid fa-store mr-1"></i>
+                  {% if product.shop %}{{ product.shop.name }}{% else %}—{% endif %}
+                </p>
+
+                <p class="product-card-price">
+                  {{ product.price }} {{ product.currency }}
+                </p>
+
+                <!-- Stock -->
+                {% if product.stock_quantity > 0 %}
+                  <span class="badge badge-success mb-3">
+                    <i class="fa-solid fa-circle-check"></i>
+                    En stock ({{ product.stock_quantity }})
+                  </span>
+                {% else %}
+                  <span class="badge badge-danger mb-3">
+                    <i class="fa-solid fa-circle-xmark"></i>Rupture
+                  </span>
+                {% endif %}
+
+                <div class="product-card-actions">
+                  <a href="{% url 'product_detail' product.pk %}" class="btn btn-outline btn-sm">
+                    <i class="fa-solid fa-eye"></i> Voir
+                  </a>
+                  {% if product.stock_quantity > 0 %}
+                    <a href="{% url 'create_order' product.pk %}" class="btn btn-primary btn-sm">
+                      <i class="fa-solid fa-cart-plus"></i> Commander
+                    </a>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+      {% else %}
+        <!-- Empty state -->
+        <div class="flex flex-col items-center justify-center py-20 text-center">
+          <div class="w-20 h-20 bg-orange-100 rounded-full flex items-center justify-center mb-4">
+            <i class="fa-solid fa-box-open text-3xl text-primary"></i>
+          </div>
+          <h2 class="text-xl font-bold text-gray-700 mb-2">Aucun produit trouvé</h2>
+          <p class="text-gray-500 max-w-md mb-6">
+            Aucun produit ne correspond à vos critères de recherche. Essayez d'élargir vos filtres.
+          </p>
+          <a href="{% url 'product_list' %}" class="btn btn-primary">
+            <i class="fa-solid fa-arrow-left"></i> Voir tous les produits
+          </a>
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,340 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ product.name }} — SokoLetu{% endblock %}
+{% block meta_description %}{{ product.description|truncatechars:160 }}{% endblock %}
+
+{% block extra_js %}
+<script>
+  function initGallery() {
+    return {
+      activeImg: '{{ product.image.url|default:"" }}',
+      setImg(url) { this.activeImg = url; }
+    }
+  }
+</script>
+{% endblock %}
+
+{% block content %}
+
+<!-- Breadcrumb -->
+<div class="bg-white border-b">
+  <div class="container py-3">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'product_list' %}">
+        <i class="fa-solid fa-house text-xs"></i> Catalogue
+      </a>
+      <span class="sep"><i class="fa-solid fa-chevron-right text-xs"></i></span>
+      {% if product.category %}
+        <a href="{% url 'product_list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a>
+        <span class="sep"><i class="fa-solid fa-chevron-right text-xs"></i></span>
+      {% endif %}
+      <span class="text-gray-900 font-semibold">{{ product.name|truncatechars:40 }}</span>
+    </nav>
+  </div>
+</div>
+
+<!-- Main Product Section -->
+<section class="container py-8">
+  <div class="flex flex-col lg:flex-row gap-8">
+
+    <!-- ===== LEFT: Image Gallery ===== -->
+    <div class="w-full lg:w-1/2" x-data="initGallery()">
+      <!-- Main image -->
+      <div class="gallery-main rounded-xl overflow-hidden shadow-md">
+        <template x-if="activeImg">
+          <img :src="activeImg" alt="{{ product.name }}" class="w-full h-full object-contain">
+        </template>
+        <template x-if="!activeImg">
+          <div class="w-full h-full flex items-center justify-center bg-gray-100" style="aspect-ratio:4/3">
+            <i class="fa-solid fa-image text-5xl text-gray-300"></i>
+          </div>
+        </template>
+      </div>
+
+      <!-- Thumbnails -->
+      <div class="gallery-thumbs mt-3">
+        {% if product.image %}
+          <div class="gallery-thumb active" @click="setImg('{{ product.image.url }}')"
+               :class="{ 'active': activeImg === '{{ product.image.url }}' }">
+            <img src="{{ product.image.url }}" alt="{{ product.name }} 1">
+          </div>
+        {% endif %}
+        {% if product.image_2 %}
+          <div class="gallery-thumb" @click="setImg('{{ product.image_2.url }}')"
+               :class="{ 'active': activeImg === '{{ product.image_2.url }}' }">
+            <img src="{{ product.image_2.url }}" alt="{{ product.name }} 2">
+          </div>
+        {% endif %}
+        {% if product.image_3 %}
+          <div class="gallery-thumb" @click="setImg('{{ product.image_3.url }}')"
+               :class="{ 'active': activeImg === '{{ product.image_3.url }}' }">
+            <img src="{{ product.image_3.url }}" alt="{{ product.name }} 3">
+          </div>
+        {% endif %}
+        {% if product.image_4 %}
+          <div class="gallery-thumb" @click="setImg('{{ product.image_4.url }}')"
+               :class="{ 'active': activeImg === '{{ product.image_4.url }}' }">
+            <img src="{{ product.image_4.url }}" alt="{{ product.name }} 4">
+          </div>
+        {% endif %}
+        {% if product.image_5 %}
+          <div class="gallery-thumb" @click="setImg('{{ product.image_5.url }}')"
+               :class="{ 'active': activeImg === '{{ product.image_5.url }}' }">
+            <img src="{{ product.image_5.url }}" alt="{{ product.name }} 5">
+          </div>
+        {% endif %}
+        {% if product.image_6 %}
+          <div class="gallery-thumb" @click="setImg('{{ product.image_6.url }}')"
+               :class="{ 'active': activeImg === '{{ product.image_6.url }}' }">
+            <img src="{{ product.image_6.url }}" alt="{{ product.name }} 6">
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- ===== RIGHT: Product Info + CTA ===== -->
+    <div class="w-full lg:w-1/2">
+      <div class="sticky top-24 space-y-4">
+
+        <!-- Name & Category -->
+        <div>
+          {% if product.category %}
+            <span class="badge badge-cyan mb-2">{{ product.category.name }}</span>
+          {% endif %}
+          {% if product.model %}
+            <span class="badge badge-dark mb-2 ml-1">Réf: {{ product.model }}</span>
+          {% endif %}
+          <h1 class="text-2xl lg:text-3xl font-extrabold text-gray-900 leading-tight mt-1">
+            {{ product.name }}
+          </h1>
+        </div>
+
+        <!-- Price Card -->
+        <div class="card">
+          <div class="card-body">
+            <div class="flex items-baseline gap-3 mb-3">
+              <span class="text-3xl font-extrabold text-primary">
+                {{ product.price }} {{ product.currency }}
+              </span>
+            </div>
+
+            <!-- Stock status -->
+            {% if product.stock_quantity > 0 %}
+              <div class="flex items-center gap-2 text-green-700 bg-green-50 rounded-lg px-4 py-2 mb-4">
+                <i class="fa-solid fa-circle-check text-green-500"></i>
+                <span class="font-semibold">En stock</span>
+                <span class="text-sm text-green-600">({{ product.stock_quantity }} disponibles)</span>
+              </div>
+            {% else %}
+              <div class="flex items-center gap-2 text-red-700 bg-red-50 rounded-lg px-4 py-2 mb-4">
+                <i class="fa-solid fa-circle-xmark text-red-500"></i>
+                <span class="font-semibold">Rupture de stock</span>
+              </div>
+            {% endif %}
+
+            <!-- CTAs -->
+            {% if product.stock_quantity > 0 %}
+              <a href="{% url 'create_order' product.pk %}" class="btn btn-primary btn-lg btn-full mb-2">
+                <i class="fa-solid fa-bag-shopping"></i> Commander maintenant
+              </a>
+              <form method="POST" action="{% url 'add_to_cart' product.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline btn-full">
+                  <i class="fa-solid fa-cart-plus"></i> Ajouter au panier
+                </button>
+              </form>
+            {% else %}
+              <button disabled class="btn btn-dark btn-lg btn-full opacity-50 cursor-not-allowed">
+                Indisponible
+              </button>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Shop Info -->
+        {% if product.shop %}
+          <div class="card">
+            <div class="card-body flex items-center gap-4">
+              <div class="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center flex-shrink-0">
+                <i class="fa-solid fa-store text-primary text-xl"></i>
+              </div>
+              <div class="flex-1">
+                <p class="font-bold text-gray-900">{{ product.shop.name }}</p>
+                <div class="flex items-center gap-1 mt-1">
+                  <i class="fa-solid fa-shield-halved text-green-500 text-xs"></i>
+                  <span class="text-xs text-gray-500 font-semibold">Boutique vérifiée</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+
+        <!-- Continue shopping -->
+        <a href="{% url 'product_list' %}" class="flex items-center gap-2 text-sm text-gray-500 hover:text-primary transition-colors">
+          <i class="fa-solid fa-arrow-left text-xs"></i> Continuer les achats
+        </a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Description + Messages + Related -->
+<section class="container pb-12">
+  <div class="flex flex-col lg:flex-row gap-8">
+
+    <!-- Description + Messages -->
+    <div class="w-full lg:w-2/3">
+
+      <!-- Description -->
+      <div class="card mb-6">
+        <div class="card-body">
+          <h2 class="text-lg font-bold mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-align-left text-primary"></i> Description du produit
+          </h2>
+          <p class="text-gray-700 leading-relaxed whitespace-pre-line">{{ product.description }}</p>
+        </div>
+      </div>
+
+      {% if user.is_staff %}
+        <!-- Admin contact info -->
+        {% if product.submitted_by_name %}
+          <div class="card mb-6 border-l-4 border-yellow-400">
+            <div class="card-body">
+              <h3 class="font-bold text-yellow-700 mb-2">
+                <i class="fa-solid fa-triangle-exclamation mr-1"></i>Info soumetteur (admin uniquement)
+              </h3>
+              <p class="text-sm"><strong>Nom :</strong> {{ product.submitted_by_name }}</p>
+              {% if product.submitted_phone %}
+                <p class="text-sm"><strong>Tél :</strong> {{ product.submitted_phone }}</p>
+              {% endif %}
+              {% if product.submitted_message %}
+                <p class="text-sm mt-2 text-gray-600 italic">{{ product.submitted_message }}</p>
+              {% endif %}
+            </div>
+          </div>
+        {% endif %}
+      {% endif %}
+
+      <!-- Messages / Q&A -->
+      <div class="card">
+        <div class="card-body">
+          <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-comments text-primary"></i>
+            Questions & Réponses
+            {% if product_messages %}
+              <span class="badge badge-primary">{{ product_messages|length }}</span>
+            {% endif %}
+          </h2>
+
+          <!-- Messages thread -->
+          <div class="msg-thread mb-6 space-y-3">
+            {% if product_messages %}
+              {% for msg in product_messages %}
+                <div>
+                  <div class="msg-bubble {% if msg.sender == 'shop' %}msg-shop{% else %}msg-client{% endif %}">
+                    {{ msg.body }}
+                  </div>
+                  <p class="text-xs text-gray-400 mt-1 {% if msg.sender == 'shop' %}ml-2{% else %}text-right mr-2{% endif %}">
+                    {% if msg.sender == 'shop' %}
+                      <i class="fa-solid fa-store mr-1"></i>Boutique
+                    {% else %}
+                      <i class="fa-solid fa-user mr-1"></i>Client
+                    {% endif %}
+                    · {{ msg.created_at|date:"d/m/Y H:i" }}
+                  </p>
+                </div>
+              {% endfor %}
+            {% else %}
+              <div class="text-center py-8 text-gray-400">
+                <i class="fa-regular fa-comments text-3xl mb-2 block"></i>
+                <p class="text-sm">Aucune question pour l'instant. Soyez le premier à poser une question !</p>
+              </div>
+            {% endif %}
+          </div>
+
+          <!-- Message form -->
+          <div class="border-t pt-4">
+            <h3 class="font-semibold text-sm text-gray-700 mb-3">
+              <i class="fa-solid fa-pencil mr-1 text-primary"></i>Poser une question à la boutique
+            </h3>
+            <form method="POST" action="{% url 'product_detail' product.pk %}">
+              {% csrf_token %}
+              <div class="form-group">
+                <textarea id="id_body" name="body" rows="3"
+                          placeholder="Posez une question ou donnez une précision…"
+                          class="form-control {% if message_form.body.errors %}border-red-400{% endif %}">{% if message_form.body.value %}{{ message_form.body.value }}{% endif %}</textarea>
+                {% if message_form.body.errors %}
+                  {% for err in message_form.body.errors %}
+                    <p class="form-error">{{ err }}</p>
+                  {% endfor %}
+                {% endif %}
+              </div>
+              <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-paper-plane"></i> Envoyer
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar: Soumettre CTA -->
+    <div class="w-full lg:w-1/3">
+      {% if user.is_authenticated %}
+        <div class="card bg-gradient-to-br from-orange-50 to-amber-50 border border-orange-200">
+          <div class="card-body text-center">
+            <div class="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
+              <i class="fa-solid fa-store text-2xl text-primary"></i>
+            </div>
+            <h3 class="font-bold text-gray-900 mb-2">Vous avez un produit à vendre ?</h3>
+            <p class="text-sm text-gray-600 mb-4">Soumettez-le à nos boutiques partenaires.</p>
+            <a href="{% url 'submit_product' %}" class="btn btn-primary btn-full">
+              <i class="fa-solid fa-plus"></i> Soumettre un produit
+            </a>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+</section>
+
+<!-- Related Products -->
+{% if related_products %}
+  <section class="bg-gray-100 py-10">
+    <div class="container">
+      <h2 class="text-xl font-bold mb-6 flex items-center gap-2">
+        <i class="fa-solid fa-layer-group text-primary"></i>Produits similaires
+      </h2>
+      <div class="products-grid">
+        {% for rp in related_products %}
+          <div class="product-card">
+            <a href="{% url 'product_detail' rp.pk %}" class="product-card-img block">
+              {% if rp.image %}
+                <img src="{{ rp.image.url }}" alt="{{ rp.name }}" loading="lazy">
+              {% else %}
+                <div class="w-full h-full flex items-center justify-center bg-gray-100" style="aspect-ratio:4/3">
+                  <i class="fa-solid fa-image text-3xl text-gray-300"></i>
+                </div>
+              {% endif %}
+            </a>
+            <div class="product-card-body">
+              {% if rp.category %}<span class="badge badge-cyan mb-2">{{ rp.category.name }}</span>{% endif %}
+              <a href="{% url 'product_detail' rp.pk %}" class="product-card-name hover:text-primary">{{ rp.name }}</a>
+              <p class="product-card-price">{{ rp.price }} {{ rp.currency }}</p>
+              <div class="product-card-actions">
+                <a href="{% url 'product_detail' rp.pk %}" class="btn btn-primary btn-sm btn-full">
+                  <i class="fa-solid fa-eye"></i> Voir
+                </a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endif %}
+
+{% endblock %}
