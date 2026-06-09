@@ -254,6 +254,8 @@ def central_dashboard(request):
     # Use OrderSelector for recent orders
     recent_orders = OrderSelector.get_orders_by_status(Order.STATUS_PENDING)[:10]
     
+    total_validated_products = Product.objects.filter(status=Product.STATUS_APPROVED).count()
+    
     return render(
         request,
         "market/central_dashboard.html",
@@ -261,6 +263,7 @@ def central_dashboard(request):
             "shops": shops,
             "pending_products": pending_products,
             "recent_orders": recent_orders,
+            "total_validated_products": total_validated_products,
         },
     )
 

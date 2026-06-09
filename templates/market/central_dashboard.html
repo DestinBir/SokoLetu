@@ -59,12 +59,7 @@
     <div class="stat-card">
       <div class="stat-icon stat-icon-green"><i class="fa-solid fa-box-open"></i></div>
       <div>
-        <div class="stat-value">
-          {% with total=0 %}
-            {% for shop in shops %}{{ shop.product_count }}{% endfor %}
-          {% endwith %}
-          {% for shop in shops %}{% if forloop.first %}{{ shop.product_count }}{% endif %}{% endfor %}
-        </div>
+        <div class="stat-value">{{ total_validated_products }}</div>
         <div class="stat-label">Produits validés</div>
       </div>
     </div>
