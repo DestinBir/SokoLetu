@@ -4,11 +4,15 @@
 
 Complete redesign of the SokoLetu marketplace interface to match Alibaba's modern, professional aesthetic. The redesign focuses on improved user experience, visual hierarchy, and brand consistency across all pages.
 
+Based on the tailwindcss framework, this redesign is a complete overhaul of the SokoLetu marketplace interface.
+
+Use the 'tailstore4-main' theme as a reference for the design system.
+
 ## Key Changes
 
 ### 1. **Color Scheme Transformation**
 - **Old:** Emerald green (`#047857`) / Zinc colors
-- **New:** Red/Orange gradient (`#ff6b35` primary, `#f77f00` secondary)
+- **New:** Red(`#ff6b35`)
 - **Rationale:** Alibaba-inspired brand colors, more energetic and commercially appealing
 - **Supporting Colors:**
   - Success: Cyan (`#06b6d4`)
