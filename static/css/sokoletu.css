@@ -1,11 +1,3 @@
-/* ============================================================
-   SokoLetu — Design System
-   Primary: #ff6b35 (orange-red, Alibaba-inspired)
-   Font: Manrope (Google Fonts)
-   Built to layer on top of Tailwind CDN
-   ============================================================ */
-
-/* ---------- CSS Custom Properties ---------- */
 :root {
   --color-primary:   #ff6b35;
   --color-primary-d: #e55a25;  /* darker hover */
@@ -232,7 +224,7 @@ img { max-width: 100%; display: block; }
 
 /* ---------- Hero Sections ---------- */
 .hero-gradient {
-  background: #9a3412;
+  background: #e55a25;
   color: #fff; padding: 3rem 1.25rem;
 }
 .hero-gradient-soft {
