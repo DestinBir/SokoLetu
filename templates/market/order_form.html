@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Commander — {{ product.name }} — SokoLetu{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="page-header">
+  <div class="container">
+    <nav class="breadcrumb mb-2">
+      <a href="{% url 'product_list' %}">Catalogue</a>
+      <span class="sep"><i class="fa-solid fa-chevron-right text-xs"></i></span>
+      <a href="{% url 'product_detail' product.pk %}">{{ product.name|truncatechars:30 }}</a>
+      <span class="sep"><i class="fa-solid fa-chevron-right text-xs"></i></span>
+      <span class="text-white font-semibold">Commander</span>
+    </nav>
+    <h1 class="text-2xl font-extrabold">
+      <i class="fa-solid fa-bag-shopping text-primary mr-2"></i>Passer commande
+    </h1>
+  </div>
+</div>
+
+<section class="container py-8">
+  <div class="flex flex-col lg:flex-row gap-8">
+
+    <!-- ===== ORDER FORM ===== -->
+    <div class="flex-1">
+      <form method="POST" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          {% for err in form.non_field_errors %}
+            <div class="alert alert-error mb-4">
+              <i class="fa-solid fa-circle-xmark"></i>
+              <span>{{ err }}</span>
+            </div>
+          {% endfor %}
+        {% endif %}
+
+        <div class="card mb-6">
+          <div class="card-body">
+            <h2 class="text-base font-bold text-gray-800 mb-4 flex items-center gap-2">
+              <span class="w-7 h-7 bg-primary rounded-full flex items-center justify-center text-white text-xs font-bold">1</span>
+              Informations de livraison
+            </h2>
+
+            <div class="flex flex-col sm:flex-row gap-4">
+              <div class="form-group flex-1">
+                <label class="form-label" for="{{ form.full_name.id_for_label }}">
+                  <i class="fa-solid fa-user mr-1 text-primary"></i>Nom complet *
+                </label>
+                <input type="text" id="{{ form.full_name.id_for_label }}" name="full_name"
+                       value="{{ form.full_name.value|default:'' }}"
+                       placeholder="Jean Dupont"
+                       class="form-control {% if form.full_name.errors %}border-red-400{% endif %}">
+                {% for err in form.full_name.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
+              </div>
+
+              <div class="form-group flex-1">
+                <label class="form-label" for="{{ form.phone.id_for_label }}">
+                  <i class="fa-solid fa-phone mr-1 text-primary"></i>Téléphone *
+                </label>
+                <input type="tel" id="{{ form.phone.id_for_label }}" name="phone"
+                       value="{{ form.phone.value|default:'' }}"
+                       placeholder="+260 977 123 456"
+                       class="form-control {% if form.phone.errors %}border-red-400{% endif %}">
+                {% for err in form.phone.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="{{ form.address.id_for_label }}">
+                <i class="fa-solid fa-location-dot mr-1 text-primary"></i>Adresse de livraison *
+              </label>
+              <input type="text" id="{{ form.address.id_for_label }}" name="address"
+                     value="{{ form.address.value|default:'' }}"
+                     placeholder="Quartier, rue, repère…"
+                     class="form-control {% if form.address.errors %}border-red-400{% endif %}">
+              {% for err in form.address.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
+            </div>
+
+            <div class="form-group" style="max-width: 180px;">
+              <label class="form-label" for="{{ form.quantity.id_for_label }}">
+                <i class="fa-solid fa-hashtag mr-1 text-primary"></i>Quantité *
+              </label>
+              <input type="number" id="{{ form.quantity.id_for_label }}" name="quantity"
+                     value="{{ form.quantity.value|default:1 }}"
+                     min="1" max="{{ product.stock_quantity }}"
+                     class="form-control {% if form.quantity.errors %}border-red-400{% endif %}">
+              <p class="text-xs text-gray-500 mt-1">Max: {{ product.stock_quantity }}</p>
+              {% for err in form.quantity.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment Method -->
+        <div class="card mb-6">
+          <div class="card-body">
+            <h2 class="text-base font-bold text-gray-800 mb-4 flex items-center gap-2">
+              <span class="w-7 h-7 bg-primary rounded-full flex items-center justify-center text-white text-xs font-bold">2</span>
+              Mode de paiement *
+            </h2>
+
+            {% if form.payment_method.errors %}
+              <div class="alert alert-error mb-3">
+                {% for err in form.payment_method.errors %}<span>{{ err }}</span>{% endfor %}
+              </div>
+            {% endif %}
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="payment-options">
+              {% for choice_val, choice_label in form.fields.payment_method.choices %}
+                <label class="flex items-center gap-3 p-3 border-2 rounded-xl cursor-pointer transition-all hover:border-primary
+                              {% if form.payment_method.value == choice_val %}border-primary bg-orange-50{% else %}border-gray-200{% endif %}">
+                  <input type="radio" name="payment_method" value="{{ choice_val }}"
+                         {% if form.payment_method.value == choice_val %}checked{% endif %}
+                         class="sr-only"
+                         onchange="updatePayment(this)">
+                  <i class="fa-solid
+                    {% if 'mobile' in choice_label|lower %}fa-mobile-screen-button
+                    {% elif 'airtel' in choice_label|lower %}fa-sim-card
+                    {% elif 'espèces' in choice_label|lower or 'cash' in choice_label|lower %}fa-money-bill-wave
+                    {% else %}fa-credit-card{% endif %}
+                    text-primary text-lg"></i>
+                  <span class="font-semibold text-sm text-gray-700">{{ choice_label }}</span>
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="card mb-6">
+          <div class="card-body">
+            <h2 class="text-base font-bold text-gray-800 mb-4 flex items-center gap-2">
+              <span class="w-7 h-7 bg-primary rounded-full flex items-center justify-center text-white text-xs font-bold">3</span>
+              Notes pour la boutique
+              <span class="badge badge-dark ml-1" style="font-size:.7rem;">Optionnel</span>
+            </h2>
+            <textarea id="{{ form.notes.id_for_label }}" name="notes" rows="3"
+                      placeholder="Couleur souhaitée, instructions de livraison, questions…"
+                      class="form-control">{{ form.notes.value|default:'' }}</textarea>
+            {% for err in form.notes.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg">
+          <i class="fa-solid fa-check"></i> Confirmer la commande
+        </button>
+        <a href="{% url 'product_detail' product.pk %}" class="btn btn-outline btn-lg ml-2">Annuler</a>
+      </form>
+    </div>
+
+    <!-- ===== PRODUCT SUMMARY CARD ===== -->
+    <aside class="w-full lg:w-80 flex-shrink-0">
+      <div class="card sticky top-24">
+        <div class="card-body">
+          <h3 class="font-bold text-gray-800 mb-4">
+            <i class="fa-solid fa-receipt text-primary mr-2"></i>Récapitulatif
+          </h3>
+
+          <!-- Product -->
+          <div class="flex gap-3 mb-4 pb-4 border-b border-gray-100">
+            {% if product.image %}
+              <img src="{{ product.image.url }}" alt="{{ product.name }}"
+                   class="w-16 h-16 rounded-xl object-cover flex-shrink-0">
+            {% else %}
+              <div class="w-16 h-16 rounded-xl bg-gray-100 flex items-center justify-center flex-shrink-0">
+                <i class="fa-solid fa-image text-gray-300 text-xl"></i>
+              </div>
+            {% endif %}
+            <div>
+              <p class="font-bold text-sm text-gray-900">{{ product.name }}</p>
+              {% if product.category %}
+                <span class="badge badge-cyan mt-1">{{ product.category.name }}</span>
+              {% endif %}
+              {% if product.shop %}
+                <p class="text-xs text-gray-500 mt-1">
+                  <i class="fa-solid fa-store mr-1"></i>{{ product.shop.name }}
+                </p>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Price per unit -->
+          <div class="flex justify-between text-sm mb-2">
+            <span class="text-gray-500">Prix unitaire</span>
+            <span class="font-bold text-primary">{{ product.price }} {{ product.currency }}</span>
+          </div>
+          <div class="flex justify-between text-sm mb-4 pb-4 border-b border-gray-100">
+            <span class="text-gray-500">Stock disponible</span>
+            <span class="font-semibold">{{ product.stock_quantity }}</span>
+          </div>
+
+          <!-- Stock remaining -->
+          <div class="flex items-center gap-2 text-xs bg-green-50 text-green-700 rounded-lg p-2">
+            <i class="fa-solid fa-circle-check text-green-500"></i>
+            <span>{{ product.stock_quantity }} unité{{ product.stock_quantity|pluralize }} disponible{{ product.stock_quantity|pluralize }}</span>
+          </div>
+
+          <div class="mt-4 text-xs text-gray-400 flex items-start gap-2">
+            <i class="fa-solid fa-shield-halved text-gray-400 mt-0.5"></i>
+            <span>Votre commande sera gérée directement par la boutique.</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function updatePayment(radio) {
+    document.querySelectorAll('#payment-options label').forEach(lbl => {
+      lbl.classList.remove('border-primary', 'bg-orange-50');
+      lbl.classList.add('border-gray-200');
+    });
+    radio.closest('label').classList.add('border-primary', 'bg-orange-50');
+    radio.closest('label').classList.remove('border-gray-200');
+  }
+</script>
+{% endblock %}

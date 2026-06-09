@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Commande confirmée — SokoLetu{% endblock %}
+
+{% block content %}
+
+<section class="container py-16">
+  <div class="max-w-2xl mx-auto">
+
+    <!-- Success Header -->
+    <div class="text-center mb-8">
+      <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+        <i class="fa-solid fa-circle-check text-4xl text-green-500"></i>
+      </div>
+      <h1 class="text-2xl font-extrabold text-gray-900 mb-1">Commande confirmée !</h1>
+      <p class="text-gray-500">Merci pour votre commande. La boutique a été notifiée.</p>
+    </div>
+
+    <!-- Order Summary Card -->
+    <div class="card mb-6">
+      <div class="card-body">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-bold text-gray-800 flex items-center gap-2">
+            <i class="fa-solid fa-receipt text-primary"></i> Détails de la commande
+          </h2>
+          <span class="badge badge-warning">
+            <i class="fa-solid fa-clock"></i> {{ order.get_status_display }}
+          </span>
+        </div>
+
+        <!-- Product -->
+        <div class="flex gap-4 items-start pb-4 mb-4 border-b border-gray-100">
+          {% if order.product.image %}
+            <img src="{{ order.product.image.url }}" alt="{{ order.product.name }}"
+                 class="w-16 h-16 rounded-xl object-cover flex-shrink-0">
+          {% else %}
+            <div class="w-16 h-16 rounded-xl bg-gray-100 flex items-center justify-center flex-shrink-0">
+              <i class="fa-solid fa-image text-gray-300 text-xl"></i>
+            </div>
+          {% endif %}
+          <div>
+            <p class="font-bold text-gray-900">{{ order.product.name }}</p>
+            {% if order.product.shop %}
+              <p class="text-sm text-gray-500 mt-0.5">
+                <i class="fa-solid fa-store mr-1"></i>{{ order.product.shop.name }}
+              </p>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Order Details Grid -->
+        <div class="grid grid-cols-2 gap-4 text-sm">
+          <div>
+            <p class="text-gray-400 font-semibold text-xs uppercase tracking-wider mb-1">Client</p>
+            <p class="font-semibold text-gray-900">{{ order.full_name }}</p>
+          </div>
+          <div>
+            <p class="text-gray-400 font-semibold text-xs uppercase tracking-wider mb-1">Téléphone</p>
+            <p class="font-semibold text-gray-900">{{ order.phone }}</p>
+          </div>
+          <div>
+            <p class="text-gray-400 font-semibold text-xs uppercase tracking-wider mb-1">Adresse</p>
+            <p class="font-semibold text-gray-900">{{ order.address }}</p>
+          </div>
+          <div>
+            <p class="text-gray-400 font-semibold text-xs uppercase tracking-wider mb-1">Paiement</p>
+            <p class="font-semibold text-gray-900">{{ order.get_payment_method_display }}</p>
+          </div>
+          <div>
+            <p class="text-gray-400 font-semibold text-xs uppercase tracking-wider mb-1">Quantité</p>
+            <p class="font-semibold text-gray-900">{{ order.quantity }}</p>
+          </div>
+          <div>
+            <p class="text-gray-400 font-semibold text-xs uppercase tracking-wider mb-1">Total estimé</p>
+            <p class="font-bold text-primary text-lg">
+              {{ order.total_price }} {{ order.product.currency }}
+            </p>
+          </div>
+        </div>
+
+        {% if order.notes %}
+          <div class="mt-4 pt-4 border-t border-gray-100">
+            <p class="text-gray-400 font-semibold text-xs uppercase tracking-wider mb-1">Notes</p>
+            <p class="text-sm text-gray-700 italic">{{ order.notes }}</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- What's next -->
+    <div class="bg-blue-50 rounded-xl border border-blue-200 p-5 mb-8">
+      <h3 class="font-bold text-blue-800 mb-3">
+        <i class="fa-solid fa-list-check mr-2"></i>Que se passe-t-il ensuite ?
+      </h3>
+      <ol class="space-y-2 text-sm text-blue-700">
+        <li class="flex gap-2">
+          <span class="font-bold flex-shrink-0">1.</span>
+          <span>La boutique examine votre commande et vous contacte au <strong>{{ order.phone }}</strong>.</span>
+        </li>
+        <li class="flex gap-2">
+          <span class="font-bold flex-shrink-0">2.</span>
+          <span>Vous convenez des modalités de livraison et de paiement.</span>
+        </li>
+        <li class="flex gap-2">
+          <span class="font-bold flex-shrink-0">3.</span>
+          <span>Recevez votre produit et profitez !</span>
+        </li>
+      </ol>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex flex-col sm:flex-row gap-3 justify-center">
+      <a href="{% url 'product_list' %}" class="btn btn-primary btn-lg">
+        <i class="fa-solid fa-shop"></i> Continuer les achats
+      </a>
+      <a href="{% url 'product_detail' order.product.pk %}" class="btn btn-outline btn-lg">
+        <i class="fa-solid fa-arrow-left"></i> Retour au produit
+      </a>
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}
