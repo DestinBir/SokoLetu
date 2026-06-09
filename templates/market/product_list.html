@@ -6,14 +6,15 @@
 
 {% block content %}
 
-<!-- Hero Section -->
-<section class="hero-gradient">
-  <div class="container">
-    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+<!-- Hero Section with background image -->
+<section class="relative overflow-hidden" style="background: linear-gradient(135deg, rgba(229,90,37,.92) 0%, rgba(255,107,53,.88) 100%), url('{% static "images/banner1.jpg" %}') center / cover no-repeat;">
+  <div class="container relative z-10">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 py-12">
       <div>
-        <h1 class="text-3xl lg:text-4xl font-extrabold mb-2">
+        <h1 class="text-3xl lg:text-4xl font-extrabold mb-2 text-white">
           Découvrez nos produits
         </h1>
+        <p class="text-orange-100 text-sm">Parcourez, filtrez et trouvez le produit qu'il vous faut</p>
       </div>
       {% if user.is_authenticated %}
         <div class="flex-shrink-0">
@@ -39,13 +40,14 @@
           <div class="filter-group">
             <label for="q-input"><i class="fa-solid fa-magnifying-glass mr-1"></i>Recherche</label>
             <input type="search" id="q-input" name="q" value="{{ filters.q }}"
-                   placeholder="Nom du produit…" class="form-control form-control-round">
+                   placeholder="Nom du produit…" class="form-control form-control-round"
+                   data-auto-submit>
           </div>
 
           <!-- Category -->
           <div class="filter-group">
             <label for="category-select"><i class="fa-solid fa-tag mr-1"></i>Catégorie</label>
-            <select id="category-select" name="category" class="form-control">
+            <select id="category-select" name="category" class="form-control" data-auto-submit>
               <option value="">Toutes les catégories</option>
               {% for cat in categories %}
                 <option value="{{ cat.slug }}" {% if filters.category == cat.slug %}selected{% endif %}>
@@ -58,7 +60,7 @@
           <!-- Shop -->
           <div class="filter-group">
             <label for="shop-select"><i class="fa-solid fa-store mr-1"></i>Boutique</label>
-            <select id="shop-select" name="shop" class="form-control">
+            <select id="shop-select" name="shop" class="form-control" data-auto-submit>
               <option value="">Toutes les boutiques</option>
               {% for s in shops %}
                 <option value="{{ s.slug }}" {% if filters.shop == s.slug %}selected{% endif %}>
@@ -71,7 +73,7 @@
           <!-- Currency -->
           <div class="filter-group">
             <label for="currency-select"><i class="fa-solid fa-coins mr-1"></i>Devise</label>
-            <select id="currency-select" name="currency" class="form-control">
+            <select id="currency-select" name="currency" class="form-control" data-auto-submit>
               <option value="">Toutes les devises</option>
               {% for code, label in currencies %}
                 <option value="{{ code }}" {% if filters.currency == code %}selected{% endif %}>
@@ -87,16 +89,12 @@
             <div class="flex gap-2">
               <input type="number" name="min_price" min="0" step="0.01"
                      value="{{ filters.min_price }}" placeholder="Min"
-                     class="form-control w-1/2">
+                     class="form-control w-1/2" data-auto-submit-delay>
               <input type="number" name="max_price" min="0" step="0.01"
                      value="{{ filters.max_price }}" placeholder="Max"
-                     class="form-control w-1/2">
+                     class="form-control w-1/2" data-auto-submit-delay>
             </div>
           </div>
-
-          <button type="submit" class="btn btn-primary btn-full mt-2">
-            <i class="fa-solid fa-filter"></i> Appliquer
-          </button>
 
           {% if filters.q or filters.category or filters.shop or filters.currency or filters.min_price or filters.max_price %}
             <a href="{% url 'product_list' %}" class="btn btn-outline btn-full mt-2" style="font-size:.83rem;">
@@ -213,4 +211,34 @@
   </div>
 </section>
 
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function() {
+    var form = document.getElementById('filter-form');
+    if (!form) return;
+    var debounceTimers = {};
+
+    form.querySelectorAll('[data-auto-submit]').forEach(function(el) {
+      el.addEventListener('change', function() { form.submit(); });
+    });
+
+    form.querySelectorAll('[data-auto-submit-delay]').forEach(function(el) {
+      var name = el.name;
+      el.addEventListener('input', function() {
+        clearTimeout(debounceTimers[name]);
+        debounceTimers[name] = setTimeout(function() { form.submit(); }, 600);
+      });
+    });
+
+    var searchInput = document.getElementById('q-input');
+    if (searchInput) {
+      searchInput.addEventListener('input', function() {
+        clearTimeout(debounceTimers.q);
+        debounceTimers.q = setTimeout(function() { form.submit(); }, 600);
+      });
+    }
+  })();
+</script>
 {% endblock %}
