@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Mon panier — SokoLetu{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+  <div class="container">
+    <h1 class="text-2xl font-extrabold">
+      <i class="fa-solid fa-cart-shopping text-primary mr-2"></i>Mon Panier
+    </h1>
+  </div>
+</div>
+
+<section class="container py-8">
+
+  {% if cart_summary and cart_summary.items %}
+    <div class="flex flex-col lg:flex-row gap-8">
+
+      <!-- Cart Items -->
+      <div class="flex-1">
+        <div class="card">
+          <div class="card-body p-0">
+            <div class="overflow-x-auto">
+              <table class="cart-table w-full">
+                <thead>
+                  <tr>
+                    <th class="p-4">Produit</th>
+                    <th class="p-4 text-center">Prix</th>
+                    <th class="p-4 text-center">Quantité</th>
+                    <th class="p-4 text-center">Total</th>
+                    <th class="p-4"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for item in cart_summary.items %}
+                    <tr class="border-b border-gray-100 last:border-0">
+                      <!-- Product -->
+                      <td class="p-4">
+                        <div class="flex items-center gap-4">
+                          {% if item.product.image %}
+                            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}"
+                                 class="w-16 h-16 rounded-xl object-cover flex-shrink-0">
+                          {% else %}
+                            <div class="w-16 h-16 rounded-xl bg-gray-100 flex items-center justify-center flex-shrink-0">
+                              <i class="fa-solid fa-image text-gray-300 text-lg"></i>
+                            </div>
+                          {% endif %}
+                          <div>
+                            <a href="{% url 'product_detail' item.product.pk %}"
+                               class="font-bold text-gray-900 hover:text-primary transition-colors">
+                              {{ item.product.name }}
+                            </a>
+                            {% if item.product.shop %}
+                              <p class="text-xs text-gray-500 mt-0.5">
+                                <i class="fa-solid fa-store mr-1"></i>{{ item.product.shop.name }}
+                              </p>
+                            {% endif %}
+                            {% if item.product.category %}
+                              <span class="badge badge-cyan mt-1" style="font-size:.7rem;">{{ item.product.category.name }}</span>
+                            {% endif %}
+                          </div>
+                        </div>
+                      </td>
+
+                      <!-- Unit Price -->
+                      <td class="p-4 text-center">
+                        <span class="font-bold text-primary">{{ item.product.price }} {{ item.product.currency }}</span>
+                      </td>
+
+                      <!-- Quantity -->
+                      <td class="p-4 text-center">
+                        <form method="POST" action="{% url 'update_cart_quantity' item.product.pk %}" class="flex items-center gap-2 justify-center">
+                          {% csrf_token %}
+                          <input type="number" name="quantity" value="{{ item.quantity }}"
+                                 min="1" max="{{ item.product.stock_quantity }}"
+                                 class="cart-qty"
+                                 onchange="this.form.submit()">
+                        </form>
+                      </td>
+
+                      <!-- Line Total -->
+                      <td class="p-4 text-center">
+                        <span class="font-bold text-gray-900">
+                          {{ item.line_total }} {{ item.product.currency }}
+                        </span>
+                      </td>
+
+                      <!-- Remove -->
+                      <td class="p-4 text-center">
+                        <form method="POST" action="{% url 'remove_from_cart' item.product.pk %}">
+                          {% csrf_token %}
+                          <button type="submit"
+                                  class="w-8 h-8 rounded-full bg-red-50 hover:bg-red-100 text-red-500 flex items-center justify-center transition-colors"
+                                  title="Retirer du panier">
+                            <i class="fa-solid fa-xmark text-sm"></i>
+                          </button>
+                        </form>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Continue shopping -->
+        <div class="mt-4">
+          <a href="{% url 'product_list' %}" class="flex items-center gap-2 text-sm text-gray-500 hover:text-primary transition-colors">
+            <i class="fa-solid fa-arrow-left text-xs"></i> Continuer les achats
+          </a>
+        </div>
+      </div>
+
+      <!-- Order Summary -->
+      <aside class="w-full lg:w-80 flex-shrink-0">
+        <div class="card sticky top-24">
+          <div class="card-body">
+            <h2 class="font-bold text-gray-800 mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-receipt text-primary"></i>Récapitulatif
+            </h2>
+
+            <div class="space-y-3 mb-4 pb-4 border-b border-gray-100">
+              <div class="flex justify-between text-sm">
+                <span class="text-gray-500">Articles ({{ cart_summary.total_items }})</span>
+                <span class="font-semibold">{{ cart_summary.total_price }}</span>
+              </div>
+              <div class="flex justify-between text-sm">
+                <span class="text-gray-500">Livraison</span>
+                <span class="font-semibold text-green-600">Selon boutique</span>
+              </div>
+            </div>
+
+            <div class="flex justify-between mb-6">
+              <span class="font-bold text-gray-900">Total estimé</span>
+              <span class="font-extrabold text-primary text-xl">{{ cart_summary.total_price }}</span>
+            </div>
+
+            <!-- The cart groups by shop/product, so we direct to order page for each item -->
+            <p class="text-xs text-gray-400 mb-4">
+              <i class="fa-solid fa-circle-info mr-1"></i>
+              Passez commande séparément pour chaque produit via sa page de détail.
+            </p>
+
+            <a href="{% url 'product_list' %}" class="btn btn-primary btn-full mb-2">
+              <i class="fa-solid fa-shop"></i> Voir le catalogue
+            </a>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+
+  {% else %}
+    <!-- Empty Cart -->
+    <div class="flex flex-col items-center justify-center py-20 text-center">
+      <div class="w-20 h-20 bg-orange-100 rounded-full flex items-center justify-center mb-4">
+        <i class="fa-solid fa-cart-shopping text-3xl text-primary"></i>
+      </div>
+      <h2 class="text-xl font-bold text-gray-700 mb-2">Votre panier est vide</h2>
+      <p class="text-gray-500 max-w-md mb-6">
+        Vous n'avez pas encore ajouté de produits à votre panier. Parcourez notre catalogue pour trouver ce qu'il vous faut !
+      </p>
+      <a href="{% url 'product_list' %}" class="btn btn-primary btn-lg">
+        <i class="fa-solid fa-shop"></i> Voir le catalogue
+      </a>
+    </div>
+  {% endif %}
+
+</section>
+
+{% endblock %}

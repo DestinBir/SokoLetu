@@ -14,22 +14,6 @@
         <h1 class="text-3xl lg:text-4xl font-extrabold mb-2">
           Découvrez nos produits
         </h1>
-        <p class="text-orange-200 text-lg">Des boutiques locales sélectionnées pour vous</p>
-        <!-- Quick stats -->
-        <div class="flex flex-wrap gap-4 mt-5">
-          <div class="bg-white/10 backdrop-blur rounded-xl px-4 py-3 text-center">
-            <div class="text-2xl font-extrabold text-white">{{ products|length }}</div>
-            <div class="text-xs text-orange-200 font-semibold">Produits</div>
-          </div>
-          <div class="bg-white/10 backdrop-blur rounded-xl px-4 py-3 text-center">
-            <div class="text-2xl font-extrabold text-white">{{ shops|length }}</div>
-            <div class="text-xs text-orange-200 font-semibold">Boutiques</div>
-          </div>
-          <div class="bg-white/10 backdrop-blur rounded-xl px-4 py-3 text-center">
-            <div class="text-2xl font-extrabold text-white">100%</div>
-            <div class="text-xs text-orange-200 font-semibold">Local</div>
-          </div>
-        </div>
       </div>
       {% if user.is_authenticated %}
         <div class="flex-shrink-0">

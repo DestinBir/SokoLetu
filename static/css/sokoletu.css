@@ -232,11 +232,11 @@ img { max-width: 100%; display: block; }
 
 /* ---------- Hero Sections ---------- */
 .hero-gradient {
-  background: linear-gradient(135deg, #111827 0%, #7f1d1d 50%, #9a3412 100%);
+  background: #9a3412;
   color: #fff; padding: 3rem 1.25rem;
 }
 .hero-gradient-soft {
-  background: linear-gradient(135deg, #fff7ed 0%, #fef3c7 100%);
+  background: #fef3c7;
   padding: 2rem 1.25rem;
 }
 
