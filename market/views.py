@@ -3,18 +3,72 @@ from decimal import Decimal, InvalidOperation
 from django.core.exceptions import PermissionDenied
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
-from django.db.models import Count, Q
-from django.db import transaction
+from django.db.models import Count, DecimalField, ExpressionWrapper, F, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 from .forms import OrderForm, ProductMessageForm, ProductSubmissionForm, UserRegistrationForm
 from .models import Category, Order, OrderMessage, Product, ProductMessage, Shop
+from sokoletu.apps.messaging.models import Notification
 
 # Import new domain services and selectors
 from sokoletu.apps.catalog.selectors import ProductSelector
 from sokoletu.apps.orders.selectors import OrderSelector
 from sokoletu.apps.orders.services import OrderService
-from sokoletu.apps.pricing import PricingService
+
+
+def _notify_staff(title, body="", notification_type=Notification.TYPE_SYSTEM, action_url=""):
+    Notification.objects.create(
+        title=title,
+        body=body,
+        notification_type=notification_type,
+        action_url=action_url,
+    )
+
+
+def _notify_user(user, title, body="", notification_type=Notification.TYPE_SYSTEM, action_url=""):
+    if user:
+        Notification.objects.create(
+            recipient=user,
+            title=title,
+            body=body,
+            notification_type=notification_type,
+            action_url=action_url,
+        )
+
+
+def _notifications_for_user(user):
+    if user.is_staff:
+        return Notification.objects.filter(Q(recipient=user) | Q(recipient__isnull=True))
+    return Notification.objects.filter(recipient=user)
+
+
+@login_required
+def dashboard_home(request):
+    """Personal dashboard landing page outside Django admin."""
+    user_shops = Shop.objects.filter(owner=request.user).order_by("name")
+    notifications = _notifications_for_user(request.user)[:6]
+    unread_notifications = _notifications_for_user(request.user).filter(is_read=False).count()
+
+    context = {
+        "user_shops": user_shops,
+        "notifications": notifications,
+        "unread_notifications": unread_notifications,
+        "stats": {
+            "shops": user_shops.count(),
+            "products": Product.objects.filter(shop__in=user_shops).count(),
+            "orders": Order.objects.filter(product__shop__in=user_shops).count(),
+            "pending_products": Product.objects.filter(
+                Q(shop__in=user_shops) | Q(status=Product.STATUS_PENDING),
+                status=Product.STATUS_PENDING,
+            ).count()
+            if request.user.is_staff
+            else Product.objects.filter(shop__in=user_shops, status=Product.STATUS_PENDING).count(),
+        },
+    }
+    return render(request, "market/dashboard.html", context)
 
 
 def register(request):
@@ -114,6 +168,21 @@ def product_detail(request, pk):
             message.product = product
             message.sender = ProductMessage.SENDER_CLIENT
             message.save()
+            action_url = reverse("product_detail", kwargs={"pk": product.pk})
+            if product.shop:
+                _notify_user(
+                    product.shop.owner,
+                    f"Nouveau message sur {product.name}",
+                    message.body[:180],
+                    Notification.TYPE_MESSAGE,
+                    action_url,
+                )
+            _notify_staff(
+                f"Nouveau message client: {product.name}",
+                message.body[:180],
+                Notification.TYPE_MESSAGE,
+                action_url,
+            )
             messages.success(request, "Votre message a ete envoye a la boutique.")
             return redirect("product_detail", pk=product.pk)
     else:
@@ -145,6 +214,21 @@ def submit_product(request):
             product.status = Product.STATUS_PENDING
             product.is_available = False
             product.save()
+            action_url = reverse("central_dashboard")
+            _notify_staff(
+                f"Nouveau produit a verifier: {product.name}",
+                f"Soumis par {product.submitted_by_name or 'un client'} pour {product.price} {product.currency}.",
+                Notification.TYPE_PRODUCT,
+                action_url,
+            )
+            if product.shop:
+                _notify_user(
+                    product.shop.owner,
+                    f"Produit recu: {product.name}",
+                    "Le produit est en attente de validation avant publication.",
+                    Notification.TYPE_PRODUCT,
+                    reverse("shop_dashboard", kwargs={"slug": product.shop.slug}),
+                )
             messages.success(request, "Votre produit a ete recu. La boutique va le verifier avant publication.")
             return redirect("submission_success", pk=product.pk)
     else:
@@ -183,6 +267,22 @@ def create_order(request, pk):
                     payment_method=form.cleaned_data["payment_method"],
                     notes=form.cleaned_data.get("notes", ""),
                 )
+                action_url = reverse("central_dashboard")
+                if order.product.shop:
+                    action_url = reverse("shop_dashboard", kwargs={"slug": order.product.shop.slug})
+                    _notify_user(
+                        order.product.shop.owner,
+                        f"Nouvelle commande #{order.pk}",
+                        f"{order.full_name} a commande {order.quantity} x {order.product.name}.",
+                        Notification.TYPE_ORDER,
+                        action_url,
+                    )
+                _notify_staff(
+                    f"Nouvelle commande #{order.pk}",
+                    f"{order.full_name} - {order.product.name} ({order.quantity}).",
+                    Notification.TYPE_ORDER,
+                    reverse("central_dashboard"),
+                )
                 
                 messages.success(request, "Commande envoyée. La boutique peut maintenant discuter avec le client.")
                 return redirect("order_success", pk=order.pk)
@@ -213,15 +313,27 @@ def shop_dashboard(request, slug):
     
     products = shop.products.select_related("category").order_by("-submitted_at", "-created_at")
     pending_products = products.filter(status=Product.STATUS_PENDING)
+    approved_products = products.filter(status=Product.STATUS_APPROVED)
+    low_stock_products = products.filter(stock_quantity__lte=5)
     
     # Use OrderSelector for efficient queries
-    orders = OrderSelector.get_seller_orders(shop)[:12]
+    orders_qs = OrderSelector.get_seller_orders(shop)
+    orders = orders_qs[:12]
+    order_status_counts = orders_qs.values("status").annotate(total=Count("id"))
+    revenue_total = (
+        orders_qs.exclude(status__in=[Order.STATUS_CANCELLED, Order.STATUS_REFUNDED])
+        .annotate(line_total=ExpressionWrapper(F("quantity") * F("product__price"), output_field=DecimalField(max_digits=14, decimal_places=2)))
+        .aggregate(total=Sum("line_total"))["total"]
+        or 0
+    )
     
     conversations = (
         ProductMessage.objects.select_related("product", "product__category")
         .filter(product__shop=shop)
         .order_by("-created_at")[:12]
     )
+    notifications = _notifications_for_user(request.user)[:8]
+    unread_notifications = _notifications_for_user(request.user).filter(is_read=False).count()
     return render(
         request,
         "market/shop_dashboard.html",
@@ -229,8 +341,15 @@ def shop_dashboard(request, slug):
             "shop": shop,
             "products": products,
             "pending_products": pending_products,
+            "approved_products": approved_products,
+            "low_stock_products": low_stock_products,
             "orders": orders,
+            "order_status_counts": order_status_counts,
+            "order_status_choices": Order.STATUS_CHOICES,
+            "revenue_total": revenue_total,
             "conversations": conversations,
+            "notifications": notifications,
+            "unread_notifications": unread_notifications,
         },
     )
 
@@ -252,9 +371,29 @@ def central_dashboard(request):
     )
     
     # Use OrderSelector for recent orders
-    recent_orders = OrderSelector.get_orders_by_status(Order.STATUS_PENDING)[:10]
+    recent_orders = Order.objects.select_related("product", "product__shop").order_by("-created_at")[:12]
+    pending_orders_count = Order.objects.filter(status=Order.STATUS_PENDING).count()
+    total_orders = Order.objects.count()
+    low_stock_products = (
+        Product.objects.select_related("shop", "category")
+        .filter(status=Product.STATUS_APPROVED, stock_quantity__lte=5)
+        .order_by("stock_quantity", "name")[:8]
+    )
+    recent_messages = (
+        ProductMessage.objects.select_related("product", "product__shop")
+        .order_by("-created_at")[:8]
+    )
     
     total_validated_products = Product.objects.filter(status=Product.STATUS_APPROVED).count()
+    total_products = Product.objects.count()
+    total_revenue = (
+        Order.objects.exclude(status__in=[Order.STATUS_CANCELLED, Order.STATUS_REFUNDED])
+        .annotate(line_total=ExpressionWrapper(F("quantity") * F("product__price"), output_field=DecimalField(max_digits=14, decimal_places=2)))
+        .aggregate(total=Sum("line_total"))["total"]
+        or 0
+    )
+    notifications = _notifications_for_user(request.user)[:10]
+    unread_notifications = _notifications_for_user(request.user).filter(is_read=False).count()
     
     return render(
         request,
@@ -263,9 +402,109 @@ def central_dashboard(request):
             "shops": shops,
             "pending_products": pending_products,
             "recent_orders": recent_orders,
+            "order_status_choices": Order.STATUS_CHOICES,
+            "pending_orders_count": pending_orders_count,
+            "total_orders": total_orders,
+            "total_products": total_products,
+            "total_revenue": total_revenue,
+            "low_stock_products": low_stock_products,
+            "recent_messages": recent_messages,
             "total_validated_products": total_validated_products,
+            "notifications": notifications,
+            "unread_notifications": unread_notifications,
         },
     )
+
+
+@login_required
+@user_passes_test(lambda user: user.is_staff)
+@require_POST
+def moderate_product(request, pk):
+    product = get_object_or_404(Product.objects.select_related("shop", "shop__owner"), pk=pk)
+    action = request.POST.get("action")
+
+    if action == "approve":
+        product.status = Product.STATUS_APPROVED
+        product.is_available = product.stock_quantity > 0
+        message = f"{product.name} est maintenant publie dans le catalogue."
+    elif action == "reject":
+        product.status = Product.STATUS_REJECTED
+        product.is_available = False
+        message = f"{product.name} a ete rejete et ne sera pas publie."
+    else:
+        messages.error(request, "Action de moderation inconnue.")
+        return redirect("central_dashboard")
+
+    product.save(update_fields=["status", "is_available"])
+    if product.shop:
+        _notify_user(
+            product.shop.owner,
+            f"Moderation produit: {product.name}",
+            message,
+            Notification.TYPE_PRODUCT,
+            reverse("shop_dashboard", kwargs={"slug": product.shop.slug}),
+        )
+    messages.success(request, message)
+    return redirect(request.POST.get("next") or "central_dashboard")
+
+
+@login_required
+@require_POST
+def update_order_status(request, pk):
+    order = get_object_or_404(Order.objects.select_related("product", "product__shop", "product__shop__owner"), pk=pk)
+    if not request.user.is_staff and (not order.product.shop or request.user != order.product.shop.owner):
+        raise PermissionDenied
+
+    new_status = request.POST.get("status")
+    dashboard_url = "central_dashboard"
+    if order.product.shop and not request.user.is_staff:
+        dashboard_url = reverse("shop_dashboard", kwargs={"slug": order.product.shop.slug})
+
+    try:
+        new_status_label = dict(Order.STATUS_CHOICES).get(new_status, new_status)
+        OrderService.update_order_status(
+            order,
+            new_status,
+            f"Statut mis a jour: {new_status_label}",
+        )
+    except Exception as exc:
+        messages.error(request, str(exc))
+        return redirect(request.POST.get("next") or dashboard_url)
+
+    if order.product.shop:
+        _notify_user(
+            order.product.shop.owner,
+            f"Commande #{order.pk} mise a jour",
+            f"Nouveau statut: {order.get_status_display()}",
+            Notification.TYPE_ORDER,
+            reverse("shop_dashboard", kwargs={"slug": order.product.shop.slug}),
+        )
+    _notify_staff(
+        f"Commande #{order.pk} mise a jour",
+        f"{order.product.name}: {order.get_status_display()}",
+        Notification.TYPE_ORDER,
+        reverse("central_dashboard"),
+    )
+    messages.success(request, f"Commande #{order.pk} mise a jour.")
+    return redirect(request.POST.get("next") or dashboard_url)
+
+
+@login_required
+@require_POST
+def mark_notification_read(request, pk):
+    notification = get_object_or_404(_notifications_for_user(request.user), pk=pk)
+    notification.mark_read()
+    return redirect(request.POST.get("next") or "central_dashboard")
+
+
+@login_required
+@require_POST
+def mark_all_notifications_read(request):
+    _notifications_for_user(request.user).filter(is_read=False).update(
+        is_read=True,
+        read_at=timezone.now(),
+    )
+    return redirect(request.POST.get("next") or "central_dashboard")
 
 
 @login_required

@@ -70,8 +70,8 @@
           </a>
         {% endif %}
         {% if user.is_staff %}
-          <a href="{% url 'central_dashboard' %}" class="{% if request.resolver_match.url_name == 'central_dashboard' %}active{% endif %}">
-            <i class="fa-solid fa-gauge mr-1"></i>Admin
+          <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' or request.resolver_match.url_name == 'central_dashboard' %}active{% endif %}">
+            <i class="fa-solid fa-gauge mr-1"></i>Dashboard
           </a>
         {% endif %}
       </nav>
@@ -104,8 +104,8 @@
                 <p class="text-xs text-gray-500">{{ user.email }}</p>
               </div>
               {% if user.is_staff %}
-                <a href="{% url 'central_dashboard' %}" class="flex items-center gap-2 px-4 py-2 text-sm hover:bg-orange-50 hover:text-primary transition-colors">
-                  <i class="fa-solid fa-gauge w-4"></i>Administration
+                <a href="{% url 'dashboard' %}" class="flex items-center gap-2 px-4 py-2 text-sm hover:bg-orange-50 hover:text-primary transition-colors">
+                  <i class="fa-solid fa-gauge w-4"></i>Dashboard
                 </a>
               {% endif %}
               <a href="{% url 'submit_product' %}" class="flex items-center gap-2 px-4 py-2 text-sm hover:bg-orange-50 hover:text-primary transition-colors">
@@ -150,7 +150,7 @@
         <a href="{% url 'view_cart' %}"><i class="fa-solid fa-cart-shopping mr-2"></i>Panier</a>
         <a href="{% url 'submit_product' %}"><i class="fa-solid fa-plus mr-2"></i>Soumettre un produit</a>
         {% if user.is_staff %}
-          <a href="{% url 'central_dashboard' %}"><i class="fa-solid fa-gauge mr-2"></i>Administration</a>
+          <a href="{% url 'dashboard' %}"><i class="fa-solid fa-gauge mr-2"></i>Dashboard</a>
         {% endif %}
         <a href="{% url 'logout' %}" class="text-red-400"><i class="fa-solid fa-right-from-bracket mr-2"></i>Déconnexion</a>
       {% else %}
@@ -209,7 +209,7 @@
         {% if user.is_authenticated %}
           <a href="{% url 'logout' %}">Déconnexion</a>
           {% if user.is_staff %}
-            <a href="{% url 'central_dashboard' %}">Administration</a>
+            <a href="{% url 'dashboard' %}">Dashboard</a>
           {% endif %}
         {% else %}
           <a href="{% url 'login' %}">Connexion</a>
