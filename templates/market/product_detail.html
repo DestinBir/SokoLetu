@@ -5,7 +5,6 @@
 {% block meta_description %}{{ product.description|truncatechars:160 }}{% endblock %}
 
 {% block extra_js %}
-{% if product.image %}
 <script>
   function initGallery() {
     return {
@@ -14,7 +13,6 @@
     }
   }
 </script>
-{% endif %}
 {% endblock %}
 
 {% block content %}
@@ -41,21 +39,33 @@
   <div class="flex flex-col lg:flex-row gap-8">
 
     <!-- ===== LEFT: Image Gallery ===== -->
-    {% if product.image %}
     <div class="w-full lg:w-1/2" x-data="initGallery()">
       <!-- Main image -->
-      <div class="gallery-main rounded-xl overflow-hidden shadow-md">
-        <template x-if="activeImg">
-          <img :src="activeImg" alt="{{ product.name }}" class="w-full h-full object-contain">
-        </template>
-        <template x-if="!activeImg">
-          <div class="w-full h-full flex items-center justify-center bg-gray-100" style="aspect-ratio:4/3">
-            <i class="fa-solid fa-image text-5xl text-gray-300"></i>
+      <div class="gallery-main rounded-xl overflow-hidden shadow-md bg-gray-100">
+        {% if product.image %}
+          <template x-if="activeImg">
+            <img :src="activeImg" alt="{{ product.name }}" class="w-full h-full object-contain">
+          </template>
+          <template x-if="!activeImg">
+            <div class="w-full h-full flex items-center justify-center" style="aspect-ratio:4/3">
+              <img src="{% static 'images/single-product/1.jpg' %}" alt="{{ product.name }}"
+                   class="w-full h-full object-cover opacity-30">
+            </div>
+          </template>
+        {% else %}
+          <div class="w-full h-full flex items-center justify-center" style="aspect-ratio:4/3">
+            <img src="{% static 'images/single-product/1.jpg' %}" alt="{{ product.name }}"
+                 class="w-full h-full object-cover opacity-30">
+            <div class="absolute flex flex-col items-center text-gray-400">
+              <i class="fa-solid fa-image text-5xl text-gray-300 mb-2"></i>
+              <span class="text-sm font-medium">Aucune image disponible</span>
+            </div>
           </div>
-        </template>
+        {% endif %}
       </div>
 
       <!-- Thumbnails -->
+      {% if product.image %}
       <div class="gallery-thumbs mt-3">
         {% if product.image %}
           <div class="gallery-thumb active" @click="setImg('{{ product.image.url }}')"
@@ -94,8 +104,8 @@
           </div>
         {% endif %}
       </div>
+      {% endif %}
     </div>
-    {% endif %}
 
     <!-- ===== RIGHT: Product Info + CTA ===== -->
     <div class="w-full lg:w-1/2">
