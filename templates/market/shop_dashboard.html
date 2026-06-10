@@ -2,6 +2,7 @@
 {% load static %}
 
 {% block title %}Dashboard - {{ shop.name }} - SokoLetu{% endblock %}
+{% block meta_description %}Tableau de bord de la boutique {{ shop.name }} sur SokoLetu : produits, commandes et statistiques.{% endblock %}
 
 {% block content %}
 <section class="bg-slate-950 text-white">
@@ -54,31 +55,25 @@
         <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
           <div>
             <h2 class="text-lg font-extrabold text-slate-950">Commandes</h2>
-            <p class="text-sm text-slate-500">Avancement et suivi client.</p>
+            <p class="text-sm text-slate-500">Lecture seule: l'administration valide et gere les livraisons.</p>
           </div>
           <span class="rounded-full bg-slate-100 px-3 py-1 text-sm font-bold text-slate-700">{{ orders|length }}</span>
         </div>
         <div class="divide-y divide-slate-100">
           {% for o in orders %}
-            <div class="grid gap-4 px-5 py-4 lg:grid-cols-[1fr_auto] lg:items-center">
+            <div class="px-5 py-4">
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
                   <p class="font-extrabold text-slate-950">#{{ o.pk }} · {{ o.full_name }}</p>
                   <span class="rounded-full bg-slate-100 px-2 py-1 text-xs font-bold text-slate-700">{{ o.get_status_display }}</span>
+                  {% if o.delivery %}
+                    <span class="rounded-full bg-orange-100 px-2 py-1 text-xs font-bold text-orange-700">{{ o.delivery.get_status_display }}</span>
+                  {% endif %}
                 </div>
-                <p class="mt-1 text-sm text-slate-600">{{ o.quantity }} x {{ o.product.name }} · {{ o.product.price }} {{ o.product.currency }}</p>
-                <p class="mt-1 text-xs text-slate-400">{{ o.phone }} · {{ o.created_at|date:"d/m/Y H:i" }}</p>
+                <p class="mt-1 text-sm text-slate-600">{{ o.quantity }} x {{ o.product.name }} · Total {{ o.total_amount }} {{ o.product.currency }}</p>
+                <p class="mt-1 text-xs text-slate-400">{{ o.phone }} · {{ o.address }} · {{ o.created_at|date:"d/m/Y H:i" }}</p>
+                <p class="mt-2 text-xs text-slate-500">Livraison {{ o.delivery_fee }} · Sous-total {{ o.subtotal_amount }}</p>
               </div>
-              <form method="post" action="{% url 'update_order_status' o.pk %}" class="flex gap-2">
-                {% csrf_token %}
-                <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                <select name="status" class="rounded-md border-slate-300 text-sm">
-                  {% for value,label in order_status_choices %}
-                    <option value="{{ value }}" {% if value == o.status %}selected{% endif %}>{{ label }}</option>
-                  {% endfor %}
-                </select>
-                <button class="rounded-md bg-slate-950 px-3 py-2 text-sm font-bold text-white hover:bg-slate-800" type="submit">Mettre a jour</button>
-              </form>
             </div>
           {% empty %}
             <div class="px-5 py-10 text-center text-slate-500">Aucune commande pour cette boutique.</div>
@@ -130,42 +125,7 @@
     </div>
 
     <aside class="space-y-6">
-      <div class="rounded-lg border border-slate-200 bg-white shadow-sm">
-        <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-          <div>
-            <h2 class="text-lg font-extrabold text-slate-950">Notifications</h2>
-            <p class="text-sm text-slate-500">{{ unread_notifications }} non lue{{ unread_notifications|pluralize }}</p>
-          </div>
-          <form method="post" action="{% url 'mark_all_notifications_read' %}">
-            {% csrf_token %}
-            <input type="hidden" name="next" value="{{ request.get_full_path }}">
-            <button class="text-xs font-bold text-orange-600 hover:text-orange-800" type="submit">Tout lire</button>
-          </form>
-        </div>
-        <div class="divide-y divide-slate-100">
-          {% for n in notifications %}
-            <div class="px-5 py-4 {% if not n.is_read %}bg-orange-50/60{% endif %}">
-              <div class="flex items-start gap-3">
-                <span class="mt-1 rounded-md bg-slate-950 px-2 py-1 text-xs text-white"><i class="fa-solid fa-bell"></i></span>
-                <div class="min-w-0 flex-1">
-                  {% if n.action_url %}<a href="{{ n.action_url }}" class="font-bold text-slate-950 hover:text-orange-600">{{ n.title }}</a>{% else %}<p class="font-bold text-slate-950">{{ n.title }}</p>{% endif %}
-                  <p class="mt-1 text-sm text-slate-500">{{ n.body|truncatechars:100 }}</p>
-                  <p class="mt-1 text-xs text-slate-400">{{ n.created_at|date:"d/m/Y H:i" }}</p>
-                </div>
-                {% if not n.is_read %}
-                  <form method="post" action="{% url 'mark_notification_read' n.pk %}">
-                    {% csrf_token %}
-                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                    <button class="text-slate-400 hover:text-emerald-600" type="submit"><i class="fa-solid fa-check"></i></button>
-                  </form>
-                {% endif %}
-              </div>
-            </div>
-          {% empty %}
-            <div class="px-5 py-8 text-center text-slate-500">Aucune notification.</div>
-          {% endfor %}
-        </div>
-      </div>
+      {% include "market/_notifications.html" %}
 
       <div class="rounded-lg border border-slate-200 bg-white shadow-sm">
         <div class="border-b border-slate-200 px-5 py-4"><h2 class="text-lg font-extrabold text-slate-950">Discussions produit</h2></div>
