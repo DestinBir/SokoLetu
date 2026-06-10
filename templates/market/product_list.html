@@ -86,6 +86,9 @@
            x-transition:leave-start="opacity-100 translate-y-0"
            x-transition:leave-end="opacity-0 -translate-y-2">
         <h3><i class="fa-solid fa-sliders mr-2 text-primary"></i>Filtres</h3>
+        <div id="filter-spinner" class="hidden text-center py-2">
+          <i class="fa-solid fa-spinner fa-spin text-primary text-lg"></i>
+        </div>
         <form method="GET" action="{% url 'product_list' %}" id="filter-form">
           <!-- Search -->
           <div class="filter-group">
@@ -316,16 +319,26 @@
     var form = document.getElementById('filter-form');
     if (!form) return;
     var debounceTimers = {};
+    var spinner = document.getElementById('filter-spinner');
+
+    form.addEventListener('submit', function() {
+      if (spinner) spinner.classList.remove('hidden');
+    });
+
+    function submitForm() {
+      if (spinner) spinner.classList.remove('hidden');
+      form.submit();
+    }
 
     form.querySelectorAll('[data-auto-submit]').forEach(function(el) {
-      el.addEventListener('change', function() { form.submit(); });
+      el.addEventListener('change', submitForm);
     });
 
     form.querySelectorAll('[data-auto-submit-delay]').forEach(function(el) {
       var name = el.name;
       el.addEventListener('input', function() {
         clearTimeout(debounceTimers[name]);
-        debounceTimers[name] = setTimeout(function() { form.submit(); }, 600);
+        debounceTimers[name] = setTimeout(submitForm, 600);
       });
     });
 
@@ -333,7 +346,7 @@
     if (searchInput) {
       searchInput.addEventListener('input', function() {
         clearTimeout(debounceTimers.q);
-        debounceTimers.q = setTimeout(function() { form.submit(); }, 600);
+        debounceTimers.q = setTimeout(submitForm, 600);
       });
     }
   })();
