@@ -4,27 +4,29 @@
 {% block title %}Créer un compte - SokoLetu{% endblock %}
 {% block meta_description %}Créez votre compte SokoLetu pour commander des produits et gérer vos boutiques.{% endblock %}
 
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+
 {% block content %}
 
-<section class="min-h-screen py-12 flex items-center bg-gradient-to-br from-gray-50 to-orange-50">
+<section class="min-h-screen py-12 flex items-center relative"
+         style="background: #1a1a2e; background-image: radial-gradient(circle at 25% 25%, rgba(255,107,53,.05) 0%, transparent 50%), radial-gradient(circle at 75% 75%, rgba(255,107,53,.08) 0%, transparent 50%), repeating-linear-gradient(45deg, transparent, transparent 20px, rgba(255,255,255,.012) 20px, rgba(255,255,255,.012) 21px);">
   <div class="container">
     <div class="max-w-lg mx-auto">
 
       <!-- Logo -->
       <div class="text-center mb-8">
-        <a href="{% url 'product_list' %}" class="inline-flex items-center gap-2 text-2xl font-extrabold text-gray-900">
-          <div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center">
-            <i class="fa-solid fa-store text-white text-lg"></i>
-          </div>
-          Soko<span class="text-primary">Letu</span>
+        <a href="{% url 'product_list' %}" class="inline-flex items-center gap-3 text-2xl font-extrabold text-white">
+          <img src="{% static 'images/logo.png' %}" alt="SokoLetu" class="h-14 w-auto">
+          <span>Soko<span class="text-primary">Letu</span></span>
         </a>
-        <h1 class="text-xl font-bold text-gray-900 mt-3">Créer un compte</h1>
-        <p class="text-gray-500 text-sm mt-1">Rejoignez la marketplace locale</p>
+        <h1 class="text-xl font-bold text-white mt-3">Créer un compte</h1>
+        <p class="text-gray-400 text-sm mt-1">Rejoignez la marketplace locale</p>
       </div>
 
       <!-- Register Card -->
-      <div class="card">
-        <div class="card-body">
+      <div class="rounded-2xl p-8" style="background: rgba(255,255,255,.08); backdrop-filter: blur(12px);">
+        <div>
 
           {% if form.non_field_errors %}
             {% for err in form.non_field_errors %}
@@ -41,67 +43,67 @@
             <!-- First + Last Name -->
             <div class="flex flex-col sm:flex-row gap-4">
               <div class="form-group flex-1">
-                <label class="form-label" for="{{ form.first_name.id_for_label }}">Prénom</label>
+                <label class="form-label text-white" for="{{ form.first_name.id_for_label }}">Prénom</label>
                 <input type="text" id="{{ form.first_name.id_for_label }}" name="first_name"
                        value="{{ form.first_name.value|default:'' }}"
                        placeholder="Jean"
-                       class="form-control form-control-round {% if form.first_name.errors %}border-red-400{% endif %}">
-                {% for err in form.first_name.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
+                       class="form-control form-control-round bg-white/10 text-white border-white/20 placeholder-white/40 {% if form.first_name.errors %}border-red-400{% endif %}">
+                {% for err in form.first_name.errors %}<p class="form-error text-red-300">{{ err }}</p>{% endfor %}
               </div>
               <div class="form-group flex-1">
-                <label class="form-label" for="{{ form.last_name.id_for_label }}">Nom</label>
+                <label class="form-label text-white" for="{{ form.last_name.id_for_label }}">Nom</label>
                 <input type="text" id="{{ form.last_name.id_for_label }}" name="last_name"
                        value="{{ form.last_name.value|default:'' }}"
                        placeholder="Dupont"
-                       class="form-control form-control-round {% if form.last_name.errors %}border-red-400{% endif %}">
-                {% for err in form.last_name.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
+                       class="form-control form-control-round bg-white/10 text-white border-white/20 placeholder-white/40 {% if form.last_name.errors %}border-red-400{% endif %}">
+                {% for err in form.last_name.errors %}<p class="form-error text-red-300">{{ err }}</p>{% endfor %}
               </div>
             </div>
 
             <!-- Username -->
             <div class="form-group">
-              <label class="form-label" for="{{ form.username.id_for_label }}">
+              <label class="form-label text-white" for="{{ form.username.id_for_label }}">
                 <i class="fa-solid fa-at mr-1 text-primary"></i>Nom d'utilisateur *
               </label>
               <input type="text" id="{{ form.username.id_for_label }}" name="username"
                      value="{{ form.username.value|default:'' }}"
                      placeholder="jean2024"
-                     class="form-control form-control-round {% if form.username.errors %}border-red-400{% endif %}">
-              {% for err in form.username.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
+                     class="form-control form-control-round bg-white/10 text-white border-white/20 placeholder-white/40 {% if form.username.errors %}border-red-400{% endif %}">
+              {% for err in form.username.errors %}<p class="form-error text-red-300">{{ err }}</p>{% endfor %}
             </div>
 
             <!-- Email -->
             <div class="form-group">
-              <label class="form-label" for="{{ form.email.id_for_label }}">
+              <label class="form-label text-white" for="{{ form.email.id_for_label }}">
                 <i class="fa-solid fa-envelope mr-1 text-primary"></i>Adresse e-mail *
               </label>
               <input type="email" id="{{ form.email.id_for_label }}" name="email"
                      value="{{ form.email.value|default:'' }}"
                      placeholder="votre@email.com"
-                     class="form-control form-control-round {% if form.email.errors %}border-red-400{% endif %}">
-              {% for err in form.email.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
+                     class="form-control form-control-round bg-white/10 text-white border-white/20 placeholder-white/40 {% if form.email.errors %}border-red-400{% endif %}">
+              {% for err in form.email.errors %}<p class="form-error text-red-300">{{ err }}</p>{% endfor %}
             </div>
 
             <!-- Password -->
             <div class="form-group">
-              <label class="form-label" for="{{ form.password1.id_for_label }}">
+              <label class="form-label text-white" for="{{ form.password1.id_for_label }}">
                 <i class="fa-solid fa-lock mr-1 text-primary"></i>Mot de passe *
               </label>
               <input type="password" id="{{ form.password1.id_for_label }}" name="password1"
                      placeholder="••••••••"
-                     class="form-control form-control-round {% if form.password1.errors %}border-red-400{% endif %}">
-              {% for err in form.password1.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
+                     class="form-control form-control-round bg-white/10 text-white border-white/20 placeholder-white/40 {% if form.password1.errors %}border-red-400{% endif %}">
+              {% for err in form.password1.errors %}<p class="form-error text-red-300">{{ err }}</p>{% endfor %}
             </div>
 
             <!-- Password Confirm -->
             <div class="form-group">
-              <label class="form-label" for="{{ form.password2.id_for_label }}">
+              <label class="form-label text-white" for="{{ form.password2.id_for_label }}">
                 <i class="fa-solid fa-lock mr-1 text-primary"></i>Confirmer le mot de passe *
               </label>
               <input type="password" id="{{ form.password2.id_for_label }}" name="password2"
                      placeholder="••••••••"
-                     class="form-control form-control-round {% if form.password2.errors %}border-red-400{% endif %}">
-              {% for err in form.password2.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
+                     class="form-control form-control-round bg-white/10 text-white border-white/20 placeholder-white/40 {% if form.password2.errors %}border-red-400{% endif %}">
+              {% for err in form.password2.errors %}<p class="form-error text-red-300">{{ err }}</p>{% endfor %}
             </div>
 
             <button type="submit" class="btn btn-primary btn-lg btn-full mt-2">
@@ -109,7 +111,7 @@
             </button>
           </form>
 
-          <p class="text-center text-sm text-gray-500 mt-5">
+          <p class="text-center text-sm text-white/70 mt-5">
             Déjà un compte ?
             <a href="{% url 'login' %}" class="text-primary font-semibold hover:underline">Se connecter</a>
           </p>
