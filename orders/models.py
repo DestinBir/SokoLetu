@@ -1,6 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
-from sokoletu.apps.catalog.models import Product
+from catalog.models import Product
 
 
 class Order(models.Model):
@@ -26,7 +26,7 @@ class Order(models.Model):
 
     STATUS_CHOICES = [
         (STATUS_PENDING, "En attente"),
-        (STATUS_VALIDATED, "Validee"),
+        (STATUS_VALIDATED, "Validee par admin"),
         (STATUS_SELLER_CONFIRMED, "Confirmee par vendeur"),
         (STATUS_PREPARING, "En preparation"),
         (STATUS_SHIPPING, "En livraison"),
@@ -59,6 +59,30 @@ class Order(models.Model):
         default=STATUS_PENDING,
     )
     notes = models.TextField("notes", blank=True)
+    subtotal_amount = models.DecimalField(
+        "sous-total",
+        max_digits=12,
+        decimal_places=2,
+        default=0,
+    )
+    delivery_fee = models.DecimalField(
+        "frais de livraison",
+        max_digits=12,
+        decimal_places=2,
+        default=0,
+    )
+    platform_commission = models.DecimalField(
+        "commission plateforme",
+        max_digits=12,
+        decimal_places=2,
+        default=0,
+    )
+    total_amount = models.DecimalField(
+        "total a payer",
+        max_digits=12,
+        decimal_places=2,
+        default=0,
+    )
     created_at = models.DateTimeField("date de commande", auto_now_add=True)
     updated_at = models.DateTimeField("date de mise a jour", auto_now=True)
 
@@ -69,6 +93,54 @@ class Order(models.Model):
 
     def __str__(self):
         return f"{self.full_name} - {self.product.name}"
+
+
+class Delivery(models.Model):
+    """Admin-managed delivery workflow for an order."""
+
+    STATUS_NOT_STARTED = "not_started"
+    STATUS_SCHEDULED = "scheduled"
+    STATUS_IN_PROGRESS = "in_progress"
+    STATUS_DELIVERED = "delivered"
+    STATUS_FAILED = "failed"
+    STATUS_CHOICES = [
+        (STATUS_NOT_STARTED, "Non demarree"),
+        (STATUS_SCHEDULED, "Planifiee"),
+        (STATUS_IN_PROGRESS, "En cours"),
+        (STATUS_DELIVERED, "Livree"),
+        (STATUS_FAILED, "Echec livraison"),
+    ]
+
+    order = models.OneToOneField(
+        Order,
+        on_delete=models.CASCADE,
+        related_name="delivery",
+        verbose_name="commande",
+    )
+    pickup_address = models.CharField("adresse de retrait", max_length=255, blank=True)
+    delivery_address = models.CharField("adresse de livraison", max_length=255)
+    description = models.TextField(
+        "description livraison",
+        blank=True,
+        help_text="Instructions, reperes, contact, contexte de livraison.",
+    )
+    status = models.CharField(
+        "statut livraison",
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default=STATUS_NOT_STARTED,
+    )
+    assigned_to = models.CharField("livreur ou responsable", max_length=160, blank=True)
+    created_at = models.DateTimeField("date de creation", auto_now_add=True)
+    updated_at = models.DateTimeField("date de mise a jour", auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at"]
+        verbose_name = "livraison"
+        verbose_name_plural = "livraisons"
+
+    def __str__(self):
+        return f"Livraison commande #{self.order_id}"
 
 
 class OrderMessage(models.Model):

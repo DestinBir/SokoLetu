@@ -25,7 +25,9 @@ class PricingService:
     def __init__(
         self,
         platform_margin_percent: Decimal = Decimal("10"),
-        logistics_fee: Decimal = Decimal("500"),
+        logistics_fee: Decimal | None = None,
+        delivery_fee_percent: Decimal = Decimal("10"),
+        min_delivery_fee: Decimal = Decimal("1"),
         min_margin_percent: Decimal = Decimal("5"),
     ):
         """
@@ -33,12 +35,22 @@ class PricingService:
         
         Args:
             platform_margin_percent: Platform commission percentage (0-100)
-            logistics_fee: Fixed logistics fee per order
+            logistics_fee: Optional fixed legacy logistics fee per order
+            delivery_fee_percent: Delivery percentage applied to order subtotal
+            min_delivery_fee: Minimum delivery fee when the percentage is below it
             min_margin_percent: Minimum acceptable margin percentage
         """
         self.platform_margin_percent = Decimal(str(platform_margin_percent))
-        self.logistics_fee = Decimal(str(logistics_fee))
+        self.logistics_fee = Decimal(str(logistics_fee)) if logistics_fee is not None else None
+        self.delivery_fee_percent = Decimal(str(delivery_fee_percent))
+        self.min_delivery_fee = Decimal(str(min_delivery_fee))
         self.min_margin_percent = Decimal(str(min_margin_percent))
+
+    def calculate_delivery_fee(self, subtotal: Decimal) -> Decimal:
+        """Calculate delivery fee as 10% of subtotal with a minimum of 1."""
+        subtotal = Decimal(str(subtotal))
+        percentage_fee = subtotal * self.delivery_fee_percent / Decimal("100")
+        return max(percentage_fee, self.min_delivery_fee)
 
     def calculate_product_total(
         self,
@@ -76,14 +88,19 @@ class PricingService:
             subtotal_after_discount * self.platform_margin_percent / 100
         )
         
+        delivery_fee = self.logistics_fee
+        if delivery_fee is None:
+            delivery_fee = self.calculate_delivery_fee(subtotal_after_discount)
+
         # Total customer pays
-        total = subtotal_after_discount + self.logistics_fee + platform_commission
+        total = subtotal_after_discount + delivery_fee + platform_commission
         
         return {
             "subtotal": subtotal,
             "discount": discount,
             "subtotal_after_discount": subtotal_after_discount,
-            "logistics_fee": self.logistics_fee,
+            "logistics_fee": delivery_fee,
+            "delivery_fee": delivery_fee,
             "platform_commission": platform_commission,
             "total": total,
         }

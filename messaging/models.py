@@ -2,7 +2,7 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
-from sokoletu.apps.catalog.models import Product
+from catalog.models import Product
 
 
 class ProductMessage(models.Model):

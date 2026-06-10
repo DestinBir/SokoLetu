@@ -1,11 +1,6 @@
 from django.urls import path
 from django.contrib.auth import views as auth_views
 
-# Temporarily importing from market.views until refactored
-# TODO: Refactor to use views from catalog app
-import sys
-import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../../..'))
 from market import views
 
 
@@ -28,10 +23,13 @@ urlpatterns = [
     path("produits/<int:pk>/commander/", views.create_order, name="create_order"),
     path("commande/<int:pk>/succes/", views.order_success, name="order_success"),
     path("commandes/<int:pk>/statut/", views.update_order_status, name="update_order_status"),
+    path("commandes/<int:pk>/messages/", views.add_order_message, name="add_order_message"),
+    path("livraisons/<int:pk>/", views.update_delivery, name="update_delivery"),
     path("boutiques/<slug:slug>/administration/", views.shop_dashboard, name="shop_dashboard"),
     path("dashboard/", views.dashboard_home, name="dashboard"),
     path("gestion/", views.central_dashboard, name="central_dashboard"),
     path("administration/", views.central_dashboard, name="central_dashboard_legacy"),
+    path("gestion/produits/nouveau/", views.admin_add_product, name="admin_add_product"),
     path("gestion/produits/<int:pk>/moderation/", views.moderate_product, name="moderate_product"),
     path("notifications/<int:pk>/lue/", views.mark_notification_read, name="mark_notification_read"),
     path("notifications/toutes-lues/", views.mark_all_notifications_read, name="mark_all_notifications_read"),

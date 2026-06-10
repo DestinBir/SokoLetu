@@ -21,7 +21,7 @@ class OrderSelector:
         """
         return (
             Order.objects.filter(id=order_id)
-            .select_related("product", "product__shop", "product__category")
+            .select_related("product", "product__shop", "product__category", "delivery")
             .prefetch_related("messages")
             .first()
         )
@@ -36,7 +36,7 @@ class OrderSelector:
         """
         return (
             Order.objects.filter(status=Order.STATUS_PENDING)
-            .select_related("product", "product__shop")
+            .select_related("product", "product__shop", "delivery")
             .order_by("-created_at")
         )
 
@@ -53,7 +53,7 @@ class OrderSelector:
         """
         return (
             Order.objects.filter(product__shop=shop)
-            .select_related("product", "product__category")
+            .select_related("product", "product__category", "delivery")
             .prefetch_related("messages")
             .order_by("-created_at")
         )
@@ -71,7 +71,7 @@ class OrderSelector:
         """
         return (
             Order.objects.filter(status=status)
-            .select_related("product", "product__shop")
+            .select_related("product", "product__shop", "delivery")
             .order_by("-created_at")
         )
 

@@ -3,7 +3,7 @@ Tests for PricingService
 """
 from decimal import Decimal
 from django.test import TestCase
-from sokoletu.apps.pricing import PricingService
+from pricing import PricingService
 
 
 class PricingServiceTestCase(TestCase):

@@ -22,11 +22,11 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     # Domain-based apps
-    "sokoletu.apps.core",
-    "sokoletu.apps.catalog",
-    "sokoletu.apps.pricing",
-    "sokoletu.apps.orders",
-    "sokoletu.apps.messaging",
+    "core",
+    "catalog",
+    "pricing",
+    "orders",
+    "messaging",
     # Legacy market app - updated to use new domain models
     "market",
 ]
@@ -125,13 +125,13 @@ LOGGING = {
     },
     "loggers": {
         # Log order operations
-        "sokoletu.apps.orders.services": {
+        "orders.services": {
             "handlers": ["console", "file", "orders_file"],
             "level": "INFO",
             "propagate": False,
         },
         # Log pricing calculations
-        "sokoletu.apps.pricing.services": {
+        "pricing.services": {
             "handlers": ["console", "file", "pricing_file"],
             "level": "INFO",
             "propagate": False,

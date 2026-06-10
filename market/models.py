@@ -1,7 +1,7 @@
 # Re-export models from new domain apps for backwards compatibility
-from sokoletu.apps.catalog.models import Category, Shop, Product
-from sokoletu.apps.orders.models import Order, OrderMessage
-from sokoletu.apps.messaging.models import ProductMessage
+from catalog.models import Category, Shop, Product
+from orders.models import Delivery, Order, OrderMessage
+from messaging.models import ProductMessage
 
 __all__ = [
     "Category",
@@ -9,5 +9,6 @@ __all__ = [
     "Product",
     "Order",
     "OrderMessage",
+    "Delivery",
     "ProductMessage",
 ]

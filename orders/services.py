@@ -10,7 +10,7 @@ import logging
 from datetime import datetime
 from django.db import transaction
 from django.core.exceptions import ValidationError
-from .models import Order, OrderMessage
+from .models import Delivery, Order, OrderMessage
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +27,7 @@ class OrderService:
     # This ensures orders follow the correct lifecycle
     VALID_TRANSITIONS = {
         Order.STATUS_PENDING: [Order.STATUS_VALIDATED, Order.STATUS_CANCELLED],
-        Order.STATUS_VALIDATED: [Order.STATUS_SELLER_CONFIRMED, Order.STATUS_CANCELLED],
+        Order.STATUS_VALIDATED: [Order.STATUS_PREPARING, Order.STATUS_CANCELLED],
         Order.STATUS_SELLER_CONFIRMED: [Order.STATUS_PREPARING, Order.STATUS_CANCELLED],
         Order.STATUS_PREPARING: [Order.STATUS_SHIPPING, Order.STATUS_CANCELLED],
         Order.STATUS_SHIPPING: [Order.STATUS_DELIVERED],
@@ -74,7 +74,7 @@ class OrderService:
             ValidationError: If data validation fails (phone, address, etc)
         """
         # ✅ CRITICAL FIX: Use select_for_update to prevent race conditions
-        from sokoletu.apps.catalog.models import Product
+        from catalog.models import Product
         product = Product.objects.select_for_update().get(pk=product.pk)
         
         # Validate quantity
@@ -97,6 +97,10 @@ class OrderService:
             raise ValueError("Address is required")
         if not payment_method:
             raise ValueError("Payment method is required")
+
+        from pricing import PricingService
+
+        pricing = PricingService().calculate_product_total(product.price, quantity)
         
         # Create order and decrement stock ATOMICALLY (all or nothing)
         order = Order.objects.create(
@@ -108,6 +112,17 @@ class OrderService:
             payment_method=payment_method,
             notes=notes.strip() if notes else "",
             status=Order.STATUS_PENDING,
+            subtotal_amount=pricing["subtotal"],
+            delivery_fee=pricing["delivery_fee"],
+            platform_commission=pricing["platform_commission"],
+            total_amount=pricing["total"],
+        )
+
+        Delivery.objects.create(
+            order=order,
+            pickup_address=product.shop.address if product.shop else "",
+            delivery_address=address.strip(),
+            description=notes.strip() if notes else "",
         )
         
         # Decrement stock immediately after order creation
@@ -165,6 +180,21 @@ class OrderService:
         old_status = order.status
         order.status = new_status
         order.save(update_fields=["status", "updated_at"])
+
+        if hasattr(order, "delivery"):
+            delivery_status = None
+            if new_status == Order.STATUS_PREPARING:
+                delivery_status = Delivery.STATUS_SCHEDULED
+            elif new_status == Order.STATUS_SHIPPING:
+                delivery_status = Delivery.STATUS_IN_PROGRESS
+            elif new_status in [Order.STATUS_DELIVERED, Order.STATUS_COMPLETED]:
+                delivery_status = Delivery.STATUS_DELIVERED
+            elif new_status == Order.STATUS_CANCELLED:
+                delivery_status = Delivery.STATUS_FAILED
+
+            if delivery_status:
+                order.delivery.status = delivery_status
+                order.delivery.save(update_fields=["status", "updated_at"])
         
         # Log status change
         logger.info(
@@ -228,7 +258,7 @@ class OrderService:
         Returns:
             Dictionary with complete order information
         """
-        from sokoletu.apps.pricing import PricingService
+        from pricing import PricingService
         
         pricing = PricingService()
         pricing_breakdown = pricing.calculate_product_total(
