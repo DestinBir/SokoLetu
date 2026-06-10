@@ -369,6 +369,75 @@ class ProductMessageForm(forms.ModelForm):
         return body
 
 
+class AdminProductForm(forms.ModelForm):
+    """
+    Simplified product form for admins.
+    - No submitter info required
+    - Product is auto-approved
+    - Shop is optional
+    """
+
+    class Meta:
+        model = Product
+        fields = [
+            "name",
+            "model",
+            "description",
+            "price",
+            "currency",
+            "stock_quantity",
+            "category",
+            "shop",
+            "image",
+            "image_2",
+            "image_3",
+            "image_4",
+            "image_5",
+            "image_6",
+        ]
+        widgets = {
+            "name": forms.TextInput(attrs={"placeholder": "Nom du produit"}),
+            "model": forms.TextInput(attrs={"placeholder": "Modèle ou référence"}),
+            "description": forms.Textarea(attrs={
+                "rows": 4,
+                "placeholder": "Description détaillée du produit..."
+            }),
+            "price": forms.NumberInput(attrs={"min": 0, "step": "0.01"}),
+            "stock_quantity": forms.NumberInput(attrs={"min": 0}),
+            "shop": forms.Select(),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["shop"].queryset = Shop.objects.filter(is_active=True)
+        self.fields["shop"].required = False
+        self.fields["shop"].empty_label = "Aucune boutique (produit SokoLetu)"
+        self.fields["currency"].widget = forms.Select()
+        self.fields["description"].required = False
+
+    def clean_price(self):
+        price = self.cleaned_data.get("price")
+        if price is not None and price < 0:
+            raise ValidationError("Price cannot be negative")
+        return price
+
+    def clean_stock_quantity(self):
+        quantity = self.cleaned_data.get("stock_quantity")
+        if quantity is not None and quantity < 0:
+            raise ValidationError("Stock quantity cannot be negative")
+        return quantity
+
+    def clean_description(self):
+        description = self.cleaned_data.get("description", "").strip()
+        if not description:
+            raise ValidationError("Product description is required")
+        if len(description) < 10:
+            raise ValidationError("Description must be at least 10 characters long")
+        if len(description) > 2000:
+            raise ValidationError("Description must not exceed 2000 characters")
+        return description
+
+
 class UserRegistrationForm(forms.ModelForm):
     """Form for user registration and account creation"""
     

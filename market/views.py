@@ -9,15 +9,15 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from .forms import OrderForm, ProductMessageForm, ProductSubmissionForm, UserRegistrationForm
-from .models import Category, Order, OrderMessage, Product, ProductMessage, Shop
-from sokoletu.apps.messaging.models import Notification
+from .forms import AdminProductForm, OrderForm, ProductMessageForm, ProductSubmissionForm, UserRegistrationForm
+from .models import Category, Delivery, Order, OrderMessage, Product, ProductMessage, Shop
+from messaging.models import Notification
 
 # Import new domain services and selectors
-from sokoletu.apps.catalog.selectors import ProductSelector
-from sokoletu.apps.orders.selectors import OrderSelector
-from sokoletu.apps.orders.services import OrderService
+from catalog.selectors import ProductSelector
+from orders.selectors import OrderSelector
 
+from orders.services import OrderService
 
 def _notify_staff(title, body="", notification_type=Notification.TYPE_SYSTEM, action_url=""):
     Notification.objects.create(
@@ -237,6 +237,32 @@ def submit_product(request):
     return render(request, "market/product_submit.html", {"form": form})
 
 
+@login_required
+@user_passes_test(lambda user: user.is_staff)
+def admin_add_product(request):
+    if request.method == "POST":
+        form = AdminProductForm(request.POST, request.FILES)
+        if form.is_valid():
+            product = form.save(commit=False)
+            product.status = Product.STATUS_APPROVED
+            product.is_available = product.stock_quantity > 0
+            product.submitted_by_name = request.user.get_full_name() or request.user.username
+            product.submitted_phone = request.user.email
+            product.save()
+            _notify_staff(
+                f"Produit publie par {request.user.username}: {product.name}",
+                f"{product.price} {product.currency} - {'Aucune boutique' if not product.shop else product.shop.name}",
+                Notification.TYPE_PRODUCT,
+                reverse("product_detail", kwargs={"pk": product.pk}),
+            )
+            messages.success(request, f'Produit "{product.name}" publie avec succes dans le catalogue.')
+            return redirect(request.POST.get("next") or "central_dashboard")
+    else:
+        form = AdminProductForm()
+
+    return render(request, "market/admin_product_form.html", {"form": form})
+
+
 def submission_success(request, pk):
     product = get_object_or_404(Product.objects.select_related("category", "shop"), pk=pk)
     return render(request, "market/submission_success.html", {"product": product})
@@ -252,6 +278,9 @@ def create_order(request, pk):
         is_available=True,
         stock_quantity__gt=0,
     )
+    from pricing import PricingService
+    pricing_preview = PricingService().calculate_product_total(product.price, 1)
+
     if request.method == "POST":
         form = OrderForm(request.POST)
         if form.is_valid():
@@ -279,7 +308,7 @@ def create_order(request, pk):
                     )
                 _notify_staff(
                     f"Nouvelle commande #{order.pk}",
-                    f"{order.full_name} - {order.product.name} ({order.quantity}).",
+                    f"{order.full_name} - {order.product.name} ({order.quantity}). Total: {order.total_amount} {order.product.currency}.",
                     Notification.TYPE_ORDER,
                     reverse("central_dashboard"),
                 )
@@ -289,11 +318,19 @@ def create_order(request, pk):
                 
             except ValueError as e:
                 form.add_error(None, str(e))
-                return render(request, "market/order_form.html", {"form": form, "product": product})
+                return render(
+                    request,
+                    "market/order_form.html",
+                    {"form": form, "product": product, "pricing_preview": pricing_preview},
+                )
     else:
         form = OrderForm()
 
-    return render(request, "market/order_form.html", {"form": form, "product": product})
+    return render(
+        request,
+        "market/order_form.html",
+        {"form": form, "product": product, "pricing_preview": pricing_preview},
+    )
 
 
 def order_success(request, pk):
@@ -371,7 +408,11 @@ def central_dashboard(request):
     )
     
     # Use OrderSelector for recent orders
-    recent_orders = Order.objects.select_related("product", "product__shop").order_by("-created_at")[:12]
+    recent_orders = (
+        Order.objects.select_related("product", "product__shop", "delivery")
+        .prefetch_related("messages")
+        .order_by("-created_at")[:12]
+    )
     pending_orders_count = Order.objects.filter(status=Order.STATUS_PENDING).count()
     total_orders = Order.objects.count()
     low_stock_products = (
@@ -382,6 +423,11 @@ def central_dashboard(request):
     recent_messages = (
         ProductMessage.objects.select_related("product", "product__shop")
         .order_by("-created_at")[:8]
+    )
+    deliveries = (
+        Delivery.objects.select_related("order", "order__product", "order__product__shop")
+        .exclude(status=Delivery.STATUS_DELIVERED)
+        .order_by("-updated_at")[:10]
     )
     
     total_validated_products = Product.objects.filter(status=Product.STATUS_APPROVED).count()
@@ -409,6 +455,8 @@ def central_dashboard(request):
             "total_revenue": total_revenue,
             "low_stock_products": low_stock_products,
             "recent_messages": recent_messages,
+            "deliveries": deliveries,
+            "delivery_status_choices": Delivery.STATUS_CHOICES,
             "total_validated_products": total_validated_products,
             "notifications": notifications,
             "unread_notifications": unread_notifications,
@@ -452,7 +500,7 @@ def moderate_product(request, pk):
 @require_POST
 def update_order_status(request, pk):
     order = get_object_or_404(Order.objects.select_related("product", "product__shop", "product__shop__owner"), pk=pk)
-    if not request.user.is_staff and (not order.product.shop or request.user != order.product.shop.owner):
+    if not request.user.is_staff:
         raise PermissionDenied
 
     new_status = request.POST.get("status")
@@ -490,6 +538,66 @@ def update_order_status(request, pk):
 
 
 @login_required
+@user_passes_test(lambda user: user.is_staff)
+@require_POST
+def update_delivery(request, pk):
+    delivery = get_object_or_404(
+        Delivery.objects.select_related("order", "order__product", "order__product__shop"),
+        pk=pk,
+    )
+    status = request.POST.get("status", delivery.status)
+    if status not in dict(Delivery.STATUS_CHOICES):
+        messages.error(request, "Statut de livraison inconnu.")
+        return redirect(request.POST.get("next") or "central_dashboard")
+
+    delivery.status = status
+    delivery.pickup_address = request.POST.get("pickup_address", "").strip()
+    delivery.delivery_address = request.POST.get("delivery_address", "").strip()
+    delivery.description = request.POST.get("description", "").strip()
+    delivery.assigned_to = request.POST.get("assigned_to", "").strip()
+    delivery.save()
+
+    OrderMessage.objects.create(
+        order=delivery.order,
+        sender=OrderMessage.SENDER_LOGISTICS,
+        body=f"Livraison mise a jour: {delivery.get_status_display()}. {delivery.description}".strip(),
+    )
+    _notify_staff(
+        f"Livraison commande #{delivery.order_id}",
+        f"{delivery.get_status_display()} - {delivery.delivery_address}",
+        Notification.TYPE_ORDER,
+        reverse("central_dashboard"),
+    )
+    messages.success(request, f"Livraison de la commande #{delivery.order_id} mise a jour.")
+    return redirect(request.POST.get("next") or "central_dashboard")
+
+
+@login_required
+@user_passes_test(lambda user: user.is_staff)
+@require_POST
+def add_order_message(request, pk):
+    order = get_object_or_404(Order.objects.select_related("product"), pk=pk)
+    body = request.POST.get("body", "").strip()
+    if not body:
+        messages.error(request, "Le message interne ne peut pas etre vide.")
+        return redirect(request.POST.get("next") or "central_dashboard")
+
+    OrderMessage.objects.create(
+        order=order,
+        sender=OrderMessage.SENDER_SUPPORT,
+        body=body,
+    )
+    _notify_staff(
+        f"Message interne commande #{order.pk}",
+        body[:180],
+        Notification.TYPE_MESSAGE,
+        reverse("central_dashboard"),
+    )
+    messages.success(request, f"Message ajoute a la commande #{order.pk}.")
+    return redirect(request.POST.get("next") or "central_dashboard")
+
+
+@login_required
 @require_POST
 def mark_notification_read(request, pk):
     notification = get_object_or_404(_notifications_for_user(request.user), pk=pk)
@@ -510,7 +618,7 @@ def mark_all_notifications_read(request):
 @login_required
 def view_cart(request):
     """View user's shopping cart"""
-    from sokoletu.apps.orders.services import CartService
+    from orders.services import CartService
     
     cart_summary = CartService.get_cart_summary(request.user)
     return render(request, 'market/cart.html', {'cart_summary': cart_summary})
@@ -519,7 +627,7 @@ def view_cart(request):
 @login_required
 def add_to_cart(request, product_id):
     """Add product to cart"""
-    from sokoletu.apps.orders.services import CartService
+    from orders.services import CartService
     
     try:
         product = get_object_or_404(
@@ -540,7 +648,7 @@ def add_to_cart(request, product_id):
 @login_required
 def remove_from_cart(request, product_id):
     """Remove product from cart"""
-    from sokoletu.apps.orders.services import CartService
+    from orders.services import CartService
     
     try:
         product = Product.objects.get(pk=product_id)
@@ -555,7 +663,7 @@ def remove_from_cart(request, product_id):
 @login_required
 def update_cart_quantity(request, product_id):
     """Update quantity of product in cart"""
-    from sokoletu.apps.orders.services import CartService
+    from orders.services import CartService
     
     try:
         quantity = int(request.POST.get('quantity', 1))

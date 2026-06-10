@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Ajouter un produit - Administration SokoLetu{% endblock %}
+{% block meta_description %}Publier un produit directement dans le catalogue SokoLetu sans passer par une boutique.{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="container">
+    <nav class="breadcrumb mb-2">
+      <a href="{% url 'central_dashboard' %}">Operations</a>
+      <span class="sep"><i class="fa-solid fa-chevron-right text-xs"></i></span>
+      <span class="text-white font-semibold">Ajouter un produit</span>
+    </nav>
+    <h1 class="text-2xl lg:text-3xl font-extrabold">
+      <i class="fa-solid fa-plus-circle text-primary mr-2"></i>Ajouter un produit
+    </h1>
+    <p class="text-gray-400 text-sm">Publication directe dans le catalogue SokoLetu</p>
+  </div>
+</div>
+
+<section class="container py-8">
+  <div class="flex flex-col lg:flex-row gap-8">
+
+    <div class="flex-1">
+      <form method="POST" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          {% for err in form.non_field_errors %}
+            <div class="alert alert-error mb-4">
+              <i class="fa-solid fa-circle-xmark"></i>
+              <span>{{ err }}</span>
+            </div>
+          {% endfor %}
+        {% endif %}
+
+        <input type="hidden" name="next" value="{{ request.GET.next|default:'' }}">
+
+        <div class="card mb-6">
+          <div class="card-body">
+            <h2 class="text-base font-bold text-gray-800 mb-4 flex items-center gap-2">
+              <span class="w-7 h-7 bg-primary rounded-full flex items-center justify-center text-white text-xs font-bold">1</span>
+              Informations du produit
+            </h2>
+
+            <div class="form-group">
+              <label class="form-label" for="{{ form.name.id_for_label }}">Nom du produit *</label>
+              <input type="text" id="{{ form.name.id_for_label }}" name="name"
+                     value="{{ form.name.value|default:'' }}"
+                     placeholder="Ex: Chemise en coton blanc taille L"
+                     class="form-control {% if form.name.errors %}border-red-400{% endif %}">
+              {% for err in form.name.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="{{ form.model.id_for_label }}">Modèle / Référence</label>
+              <input type="text" id="{{ form.model.id_for_label }}" name="model"
+                     value="{{ form.model.value|default:'' }}"
+                     placeholder="Ex: MOD-2024-XL"
+                     class="form-control {% if form.model.errors %}border-red-400{% endif %}">
+              {% for err in form.model.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="{{ form.description.id_for_label }}">Description *</label>
+              <textarea id="{{ form.description.id_for_label }}" name="description" rows="4"
+                        placeholder="Decrivez le produit en detail : matiere, etat, dimensions, couleurs disponibles…"
+                        class="form-control {% if form.description.errors %}border-red-400{% endif %}">{{ form.description.value|default:'' }}</textarea>
+              {% for err in form.description.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-4">
+              <div class="form-group flex-1">
+                <label class="form-label" for="{{ form.price.id_for_label }}">Prix *</label>
+                <input type="number" id="{{ form.price.id_for_label }}" name="price"
+                       value="{{ form.price.value|default:'' }}" min="0" step="0.01"
+                       class="form-control {% if form.price.errors %}border-red-400{% endif %}">
+                {% for err in form.price.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
+              </div>
+              <div class="form-group flex-1">
+                <label class="form-label" for="{{ form.currency.id_for_label }}">Devise *</label>
+                {{ form.currency }}
+                {% for err in form.currency.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-4">
+              <div class="form-group flex-1">
+                <label class="form-label" for="{{ form.stock_quantity.id_for_label }}">Quantite en stock *</label>
+                <input type="number" id="{{ form.stock_quantity.id_for_label }}" name="stock_quantity"
+                       value="{{ form.stock_quantity.value|default:1 }}" min="0"
+                       class="form-control {% if form.stock_quantity.errors %}border-red-400{% endif %}">
+                {% for err in form.stock_quantity.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
+              </div>
+              <div class="form-group flex-1">
+                <label class="form-label" for="{{ form.category.id_for_label }}">Categorie *</label>
+                {{ form.category }}
+                {% for err in form.category.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="{{ form.shop.id_for_label }}">Boutique</label>
+              {{ form.shop }}
+              <p class="text-xs text-gray-500 mt-1">Optionnel — le produit sera publie sans boutique si non selectionne.</p>
+              {% for err in form.shop.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <div class="card mb-6">
+          <div class="card-body">
+            <h2 class="text-base font-bold text-gray-800 mb-4 flex items-center gap-2">
+              <span class="w-7 h-7 bg-primary rounded-full flex items-center justify-center text-white text-xs font-bold">2</span>
+              Photos du produit
+            </h2>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+              <div class="form-group">
+                <label class="form-label" for="{{ form.image.id_for_label }}">Photo principale</label>
+                <input type="file" id="{{ form.image.id_for_label }}" name="image" accept="image/*"
+                       class="form-control p-2 text-sm {% if form.image.errors %}border-red-400{% endif %}">
+                {% for err in form.image.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="id_image_2">Photo 2</label>
+                <input type="file" id="id_image_2" name="image_2" accept="image/*" class="form-control p-2 text-sm">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="id_image_3">Photo 3</label>
+                <input type="file" id="id_image_3" name="image_3" accept="image/*" class="form-control p-2 text-sm">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="id_image_4">Photo 4</label>
+                <input type="file" id="id_image_4" name="image_4" accept="image/*" class="form-control p-2 text-sm">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="id_image_5">Photo 5</label>
+                <input type="file" id="id_image_5" name="image_5" accept="image/*" class="form-control p-2 text-sm">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="id_image_6">Photo 6</label>
+                <input type="file" id="id_image_6" name="image_6" accept="image/*" class="form-control p-2 text-sm">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-green-50 border border-green-200 rounded-xl p-4 mb-6 flex items-start gap-3">
+          <i class="fa-solid fa-circle-check text-green-500 mt-0.5"></i>
+          <div class="text-sm text-green-800">
+            <p class="font-semibold">Publication instantanee</p>
+            <p>Ce produit sera directement visible dans le catalogue apres validation, sans passer par une file d'attente de moderation.</p>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg">
+          <i class="fa-solid fa-check"></i> Publier le produit
+        </button>
+        <a href="{% url 'central_dashboard' %}" class="btn btn-outline btn-lg ml-2">Annuler</a>
+      </form>
+    </div>
+
+    <aside class="w-full lg:w-72 flex-shrink-0">
+      <div class="filter-sidebar">
+        <h3><i class="fa-solid fa-gauge-high text-primary mr-2"></i>Administration</h3>
+        <ul class="space-y-3 text-sm text-gray-600">
+          <li class="flex gap-2">
+            <i class="fa-solid fa-store text-primary mt-0.5 flex-shrink-0"></i>
+            <span>Le champ boutique est <strong>optionnel</strong> — le produit sera visible sans etre lie a une boutique.</span>
+          </li>
+          <li class="flex gap-2">
+            <i class="fa-solid fa-bolt text-primary mt-0.5 flex-shrink-0"></i>
+            <span>Le produit est <strong>automatiquement approuve</strong> et visible dans le catalogue.</span>
+          </li>
+          <li class="flex gap-2">
+            <i class="fa-solid fa-image text-primary mt-0.5 flex-shrink-0"></i>
+            <span>Ajoutez au moins une photo pour un meilleur affichage.</span>
+          </li>
+        </ul>
+        <div class="mt-6 flex gap-2">
+          <a href="{% url 'central_dashboard' %}" class="btn btn-outline btn-full text-sm">
+            <i class="fa-solid fa-arrow-left"></i> Dashboard
+          </a>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.querySelectorAll('select').forEach(function(el) {
+    if (!el.classList.contains('form-control')) {
+      el.classList.add('form-control');
+    }
+  });
+</script>
+{% endblock %}
