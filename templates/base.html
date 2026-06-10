@@ -254,6 +254,21 @@
   <!-- ===== /FOOTER ===== -->
   {% endblock footer %}
 
+  <!-- Scroll to top -->
+  <button onclick="window.scrollTo({top:0,behavior:'smooth'})"
+          class="fixed bottom-6 right-6 z-40 w-11 h-11 bg-primary text-white rounded-full shadow-lg hover:bg-primary-dark transition-all duration-200 flex items-center justify-center opacity-0"
+          id="scroll-top-btn"
+          style="display:none">
+    <i class="fa-solid fa-arrow-up"></i>
+  </button>
+  <script>
+    window.addEventListener('scroll', function() {
+      var btn = document.getElementById('scroll-top-btn');
+      if (window.scrollY > 400) { btn.style.display = 'flex'; setTimeout(function(){ btn.style.opacity = '1'; }, 10); }
+      else { btn.style.opacity = '0'; setTimeout(function(){ btn.style.display = 'none'; }, 200); }
+    });
+  </script>
+
   <!-- Alpine.js -->
   <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
 
