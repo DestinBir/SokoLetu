@@ -1,66 +1,52 @@
-{% extends "base.html" %}
+{% extends "market/dashboard_base.html" %}
 {% load static %}
 
 {% block title %}Boutiques - Gestion SokoLetu{% endblock %}
-{% block meta_description %}Gestion des boutiques partenaires.{% endblock %}
 
-{% block extra_css %}
-<style>
-  .shop-card { transition: all .2s ease; }
-  .shop-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,.08); }
-</style>
+{% block header_title %}
+<div>
+  <p class="text-2xs font-bold uppercase tracking-widest text-orange-400">Gestion</p>
+  <h1 class="text-lg font-extrabold text-white tracking-tight">Boutiques</h1>
+</div>
 {% endblock %}
 
-{% block content %}
-<div class="min-h-screen bg-slate-50/60">
-  <div class="bg-white border-b border-slate-200 shadow-sm">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-5 gap-4">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-orange-500 mb-1">Gestion</p>
-          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Boutiques</h1>
-          <p class="text-sm text-slate-500 mt-1">Toutes les boutiques enregistrees sur la plateforme.</p>
-        </div>
-        <a href="{% url 'central_dashboard' %}" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm hover:bg-slate-50 transition-all">
-          <i class="fa-solid fa-arrow-left"></i> Dashboard
-        </a>
-      </div>
-    </div>
-  </div>
+{% block header_actions %}
+<a href="{% url 'product_list' %}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/50 px-3.5 py-2 text-xs font-bold text-slate-300 hover:text-white hover:border-slate-600 transition-all">
+  <i class="fa-solid fa-store"></i> Catalogue
+</a>
+{% endblock %}
 
-  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {% for s in shops %}
-      <div class="shop-card rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-        <div class="flex items-start gap-4 mb-4">
-          <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-50 text-orange-600 text-lg flex-shrink-0">
-            <i class="fa-solid fa-store"></i>
-          </span>
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2">
-              <h3 class="font-extrabold text-slate-900 truncate text-sm">{{ s.name }}</h3>
-              {% if not s.is_active %}<span class="rounded-full bg-rose-50 border border-rose-100 px-2 py-0.5 text-xs font-bold text-rose-700 flex-shrink-0">Inactive</span>{% endif %}
-            </div>
-            <p class="text-xs text-slate-500 mt-0.5">{{ s.owner.get_full_name|default:s.owner.username }}</p>
-          </div>
+{% block dashboard_content %}
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  {% for s in shops %}
+  <div class="stat-card rounded-xl border border-slate-700/50 bg-slate-800/40 p-5 shadow-sm">
+    <div class="flex items-start gap-4 mb-4">
+      <span class="flex h-12 w-12 items-center justify-center rounded-lg bg-orange-500/10 text-orange-400 text-lg flex-shrink-0">
+        <i class="fa-solid fa-store"></i>
+      </span>
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-2">
+          <h3 class="font-extrabold text-white truncate text-sm">{{ s.name }}</h3>
+          {% if not s.is_active %}<span class="rounded-full bg-rose-500/10 border border-rose-500/20 px-2 py-0.5 text-xs font-bold text-rose-400 flex-shrink-0">Inactive</span>{% endif %}
         </div>
-        <div class="flex gap-4 mb-4">
-          <div class="rounded-lg bg-emerald-50 px-3 py-1.5 text-center"><span class="font-bold text-emerald-700 text-sm">{{ s.product_count }}</span><span class="text-xs text-emerald-600 ml-1">publies</span></div>
-          {% if s.pending_count %}<div class="rounded-lg bg-amber-50 px-3 py-1.5 text-center"><span class="font-bold text-amber-700 text-sm">{{ s.pending_count }}</span><span class="text-xs text-amber-600 ml-1">attente</span></div>{% endif %}
-        </div>
-        <div class="text-xs text-slate-400 mb-4">{% if s.phone %}{{ s.phone }} · {% endif %}Cree le {{ s.created_at|date:"d/m/Y" }}</div>
-        <div class="flex gap-2">
-          <a href="{% url 'shop_dashboard' s.slug %}" class="flex-1 text-center rounded-xl bg-slate-50 border border-slate-100 px-3 py-2 text-xs font-bold text-slate-600 hover:bg-orange-50 hover:text-orange-600 hover:border-orange-200 transition-all"><i class="fa-solid fa-chart-simple"></i> Dashboard</a>
-          <a href="{% url 'dashboard_product_list' %}?q={{ s.name|urlencode }}" class="flex-1 text-center rounded-xl bg-slate-50 border border-slate-100 px-3 py-2 text-xs font-bold text-slate-600 hover:bg-orange-50 hover:text-orange-600 hover:border-orange-200 transition-all"><i class="fa-solid fa-box"></i> Produits</a>
-        </div>
+        <p class="text-xs text-slate-400 mt-0.5">{{ s.owner.get_full_name|default:s.owner.username }}</p>
       </div>
-      {% empty %}
-      <div class="col-span-full rounded-2xl border border-dashed border-slate-200 p-12 text-center">
-        <div class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-slate-50 text-slate-300 mb-3"><i class="fa-solid fa-store text-xl"></i></div>
-        <p class="font-bold text-slate-800 text-sm">Aucune boutique enregistree</p>
-      </div>
-      {% endfor %}
+    </div>
+    <div class="flex gap-4 mb-4">
+      <div class="rounded-lg bg-emerald-500/10 px-3 py-1.5 text-center"><span class="font-bold text-emerald-400 text-sm">{{ s.product_count }}</span><span class="text-xs text-emerald-400/70 ml-1">publies</span></div>
+      {% if s.pending_count %}<div class="rounded-lg bg-amber-500/10 px-3 py-1.5 text-center"><span class="font-bold text-amber-400 text-sm">{{ s.pending_count }}</span><span class="text-xs text-amber-400/70 ml-1">attente</span></div>{% endif %}
+    </div>
+    <div class="text-xs text-slate-500 mb-4">{% if s.phone %}{{ s.phone }} · {% endif %}Cree le {{ s.created_at|date:"d/m/Y" }}</div>
+    <div class="flex gap-2">
+      <a href="{% url 'shop_dashboard' s.slug %}" class="flex-1 text-center rounded-lg bg-slate-800/80 border border-slate-700/50 px-3 py-2 text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-800 hover:border-orange-500/30 transition-all"><i class="fa-solid fa-chart-simple"></i> Dashboard</a>
+      <a href="{% url 'dashboard_product_list' %}?q={{ s.name|urlencode }}" class="flex-1 text-center rounded-lg bg-slate-800/80 border border-slate-700/50 px-3 py-2 text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-800 hover:border-orange-500/30 transition-all"><i class="fa-solid fa-box"></i> Produits</a>
     </div>
   </div>
+  {% empty %}
+  <div class="col-span-full rounded-xl border border-dashed border-slate-700/50 p-12 text-center">
+    <div class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-slate-800 text-slate-600 mb-3"><i class="fa-solid fa-store text-xl"></i></div>
+    <p class="font-bold text-slate-300 text-sm">Aucune boutique enregistree</p>
+  </div>
+  {% endfor %}
 </div>
 {% endblock %}
