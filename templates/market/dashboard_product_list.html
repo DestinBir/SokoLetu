@@ -4,105 +4,98 @@
 {% block title %}Produits - Gestion SokoLetu{% endblock %}
 {% block meta_description %}Gestion des produits du catalogue SokoLetu.{% endblock %}
 
+{% block extra_css %}
+<style>
+  .dash-row { transition: background .15s ease; }
+  .dash-row:hover { background: #f8fafc; }
+</style>
+{% endblock %}
+
 {% block content %}
-<section class="bg-slate-950 text-white">
-  <div class="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
-    <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-      <div>
-        <p class="text-sm font-semibold uppercase tracking-[0.16em] text-orange-300">Gestion</p>
-        <h1 class="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Produits</h1>
-        <p class="mt-2 max-w-2xl text-sm text-slate-300">Tous les produits du catalogue — filtrage, recherche et edition.</p>
-      </div>
-      <div class="flex flex-wrap gap-2">
-        <a href="{% url 'admin_add_product' %}" class="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-orange-600 transition duration-150">
-          <i class="fa-solid fa-plus"></i> Ajouter un produit
-        </a>
-        <a href="{% url 'central_dashboard' %}" class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-slate-950 shadow-sm hover:bg-orange-100 transition duration-150">
-          <i class="fa-solid fa-arrow-left"></i> Dashboard
-        </a>
+<div class="min-h-screen bg-slate-50/60">
+  <div class="bg-white border-b border-slate-200 shadow-sm">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-5 gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-orange-500 mb-1">Gestion</p>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Produits</h1>
+          <p class="text-sm text-slate-500 mt-1">Tous les produits du catalogue — filtrage, recherche et edition.</p>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <a href="{% url 'admin_add_product' %}" class="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-orange-600 transition-all hover:shadow-md">
+            <i class="fa-solid fa-plus"></i> Ajouter
+          </a>
+          <a href="{% url 'central_dashboard' %}" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm hover:bg-slate-50 transition-all">
+            <i class="fa-solid fa-arrow-left"></i> Dashboard
+          </a>
+        </div>
       </div>
     </div>
   </div>
-</section>
 
-<section class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-  <form method="GET" class="mb-6 flex flex-wrap gap-3">
-    <input type="search" name="q" value="{{ q }}" placeholder="Rechercher un produit ou une boutique…" class="flex-1 min-w-[200px] rounded-xl border-slate-200 px-4 py-2.5 text-sm">
-    <select name="status" class="rounded-xl border-slate-200 px-4 py-2.5 text-sm">
-      <option value="">Tous les statuts</option>
-      {% for value,label in status_choices %}
-        <option value="{{ value }}" {% if current_status == value %}selected{% endif %}>{{ label }}</option>
-      {% endfor %}
-    </select>
-    <button type="submit" class="rounded-xl bg-slate-950 px-5 py-2.5 text-sm font-bold text-white hover:bg-slate-800 transition duration-150">
-      <i class="fa-solid fa-filter"></i> Filtrer
-    </button>
-  </form>
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+    <form method="GET" class="mb-6 flex flex-wrap gap-3">
+      <input type="search" name="q" value="{{ q }}" placeholder="Rechercher un produit ou une boutique…" class="flex-1 min-w-[200px] rounded-xl border-slate-200 px-4 py-2.5 text-sm bg-white shadow-sm focus:border-orange-400 focus:ring-orange-400">
+      <select name="status" class="rounded-xl border-slate-200 px-4 py-2.5 text-sm bg-white shadow-sm focus:border-orange-400 focus:ring-orange-400">
+        <option value="">Tous les statuts</option>
+        {% for value,label in status_choices %}<option value="{{ value }}" {% if current_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-orange-500 transition-all shadow-sm">
+        <i class="fa-solid fa-filter"></i> Filtrer
+      </button>
+    </form>
 
-  <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-    <table class="w-full text-sm">
-      <thead class="bg-slate-50 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
-        <tr>
-          <th class="px-5 py-4">Produit</th>
-          <th class="px-5 py-4">Boutique</th>
-          <th class="px-5 py-4">Categorie</th>
-          <th class="px-5 py-4">Prix</th>
-          <th class="px-5 py-4">Stock</th>
-          <th class="px-5 py-4">Statut</th>
-          <th class="px-5 py-4 text-right">Actions</th>
-        </tr>
-      </thead>
-      <tbody class="divide-y divide-slate-100">
-        {% for p in products %}
-          <tr class="hover:bg-slate-50 transition duration-100">
+    <div class="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="bg-slate-50 text-left text-xs font-bold uppercase tracking-wider text-slate-500 border-b border-slate-100">
+            <th class="px-5 py-4">Produit</th>
+            <th class="px-5 py-4">Boutique</th>
+            <th class="px-5 py-4 hidden md:table-cell">Categorie</th>
+            <th class="px-5 py-4">Prix</th>
+            <th class="px-5 py-4">Stock</th>
+            <th class="px-5 py-4">Statut</th>
+            <th class="px-5 py-4 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-50">
+          {% for p in products %}
+          <tr class="dash-row">
             <td class="px-5 py-4">
               <div class="flex items-center gap-3 min-w-0">
-                {% if p.image %}
-                  <img src="{{ p.image.url }}" alt="" class="h-10 w-10 rounded-lg object-cover flex-shrink-0">
-                {% else %}
-                  <div class="h-10 w-10 rounded-lg bg-slate-100 flex items-center justify-center text-slate-400 flex-shrink-0"><i class="fa-solid fa-image"></i></div>
-                {% endif %}
+                {% if p.image %}<img src="{{ p.image.url }}" alt="" class="h-10 w-10 rounded-lg object-cover flex-shrink-0 border border-slate-100">{% else %}<div class="h-10 w-10 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-300 flex-shrink-0"><i class="fa-solid fa-image"></i></div>{% endif %}
                 <div class="min-w-0">
-                  <a href="{% url 'product_detail' p.pk %}" class="font-bold text-slate-900 hover:text-orange-600 block truncate">{{ p.name }}</a>
+                  <a href="{% url 'product_detail' p.pk %}" class="font-bold text-slate-900 hover:text-orange-500 transition block truncate">{{ p.name }}</a>
                   <span class="text-xs text-slate-400">#{{ p.pk }}</span>
                 </div>
               </div>
             </td>
             <td class="px-5 py-4 text-slate-600">{{ p.shop.name|default:"—" }}</td>
-            <td class="px-5 py-4 text-slate-600">{{ p.category.name }}</td>
+            <td class="px-5 py-4 text-slate-600 hidden md:table-cell">{{ p.category.name }}</td>
             <td class="px-5 py-4 font-mono font-bold text-slate-900">{{ p.price }} {{ p.currency }}</td>
+            <td class="px-5 py-4">{% if p.stock_quantity <= 5 %}<span class="font-bold text-rose-600">{{ p.stock_quantity }}</span>{% else %}<span class="text-slate-600">{{ p.stock_quantity }}</span>{% endif %}</td>
             <td class="px-5 py-4">
-              {% if p.stock_quantity <= 5 %}
-                <span class="font-bold text-rose-600">{{ p.stock_quantity }}</span>
-              {% else %}
-                <span class="text-slate-600">{{ p.stock_quantity }}</span>
-              {% endif %}
-            </td>
-            <td class="px-5 py-4">
-              {% if p.status == "approved" %}
-                <span class="inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">Valide</span>
-              {% elif p.status == "pending" %}
-                <span class="inline-block rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700">En attente</span>
-              {% elif p.status == "rejected" %}
-                <span class="inline-block rounded-full bg-rose-50 px-3 py-1 text-xs font-bold text-rose-700">Rejete</span>
-              {% endif %}
+              {% if p.status == "approved" %}<span class="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-700">Valide</span>
+              {% elif p.status == "pending" %}<span class="inline-flex items-center rounded-full bg-amber-50 border border-amber-100 px-2.5 py-1 text-xs font-bold text-amber-700">En attente</span>
+              {% elif p.status == "rejected" %}<span class="inline-flex items-center rounded-full bg-rose-50 border border-rose-100 px-2.5 py-1 text-xs font-bold text-rose-700">Rejete</span>{% endif %}
             </td>
             <td class="px-5 py-4 text-right">
-              <a href="{% url 'dashboard_product_edit' p.pk %}" class="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-orange-100 hover:text-orange-700 transition duration-150">
+              <a href="{% url 'dashboard_product_edit' p.pk %}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 hover:border-orange-300 hover:text-orange-600 transition-all shadow-sm">
                 <i class="fa-solid fa-pen"></i> Modifier
               </a>
             </td>
           </tr>
-        {% empty %}
+          {% empty %}
           <tr>
-            <td colspan="7" class="px-5 py-12 text-center text-slate-500">
-              <i class="fa-solid fa-box-open mb-2 block text-3xl text-slate-300"></i>
-              Aucun produit trouve.
+            <td colspan="7" class="px-5 py-16 text-center">
+              <div class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-slate-50 text-slate-300 mb-3"><i class="fa-solid fa-box-open text-xl"></i></div>
+              <p class="font-bold text-slate-800 text-sm">Aucun produit trouve</p>
             </td>
           </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div>
-</section>
+</div>
 {% endblock %}

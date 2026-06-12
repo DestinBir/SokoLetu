@@ -2,68 +2,65 @@
 {% load static %}
 
 {% block title %}Boutiques - Gestion SokoLetu{% endblock %}
-{% block meta_description %}Gestion des boutiques du catalogue SokoLetu.{% endblock %}
+{% block meta_description %}Gestion des boutiques partenaires.{% endblock %}
+
+{% block extra_css %}
+<style>
+  .shop-card { transition: all .2s ease; }
+  .shop-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,.08); }
+</style>
+{% endblock %}
 
 {% block content %}
-<section class="bg-slate-950 text-white">
-  <div class="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
-    <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-      <div>
-        <p class="text-sm font-semibold uppercase tracking-[0.16em] text-orange-300">Gestion</p>
-        <h1 class="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Boutiques</h1>
-        <p class="mt-2 max-w-2xl text-sm text-slate-300">Toutes les boutiques enregistrees sur la plateforme.</p>
-      </div>
-      <div>
-        <a href="{% url 'central_dashboard' %}" class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-slate-950 shadow-sm hover:bg-orange-100 transition duration-150">
+<div class="min-h-screen bg-slate-50/60">
+  <div class="bg-white border-b border-slate-200 shadow-sm">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-5 gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-orange-500 mb-1">Gestion</p>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Boutiques</h1>
+          <p class="text-sm text-slate-500 mt-1">Toutes les boutiques enregistrees sur la plateforme.</p>
+        </div>
+        <a href="{% url 'central_dashboard' %}" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm hover:bg-slate-50 transition-all">
           <i class="fa-solid fa-arrow-left"></i> Dashboard
         </a>
       </div>
     </div>
   </div>
-</section>
 
-<section class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-    {% for s in shops %}
-      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition duration-150">
-        <div class="flex items-start justify-between mb-3">
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-100 text-orange-700 flex-shrink-0">
-              <i class="fa-solid fa-store text-lg"></i>
-            </span>
-            <div class="min-w-0">
-              <h3 class="font-extrabold text-slate-900 truncate">{{ s.name }}</h3>
-              <p class="text-xs text-slate-500">{{ s.owner.get_full_name|default:s.owner.username }}</p>
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {% for s in shops %}
+      <div class="shop-card rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+        <div class="flex items-start gap-4 mb-4">
+          <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-50 text-orange-600 text-lg flex-shrink-0">
+            <i class="fa-solid fa-store"></i>
+          </span>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <h3 class="font-extrabold text-slate-900 truncate text-sm">{{ s.name }}</h3>
+              {% if not s.is_active %}<span class="rounded-full bg-rose-50 border border-rose-100 px-2 py-0.5 text-xs font-bold text-rose-700 flex-shrink-0">Inactive</span>{% endif %}
             </div>
+            <p class="text-xs text-slate-500 mt-0.5">{{ s.owner.get_full_name|default:s.owner.username }}</p>
           </div>
-          {% if not s.is_active %}
-            <span class="rounded-full bg-rose-50 px-2 py-1 text-xs font-bold text-rose-700">Inactive</span>
-          {% endif %}
         </div>
-        <div class="flex gap-4 text-sm mb-4">
-          <div><span class="font-bold text-slate-900">{{ s.product_count }}</span> <span class="text-slate-500">publies</span></div>
-          <div><span class="font-bold text-amber-600">{{ s.pending_count }}</span> <span class="text-slate-500">attente</span></div>
+        <div class="flex gap-4 mb-4">
+          <div class="rounded-lg bg-emerald-50 px-3 py-1.5 text-center"><span class="font-bold text-emerald-700 text-sm">{{ s.product_count }}</span><span class="text-xs text-emerald-600 ml-1">publies</span></div>
+          {% if s.pending_count %}<div class="rounded-lg bg-amber-50 px-3 py-1.5 text-center"><span class="font-bold text-amber-700 text-sm">{{ s.pending_count }}</span><span class="text-xs text-amber-600 ml-1">attente</span></div>{% endif %}
         </div>
-        <div class="text-xs text-slate-400 mb-4">
-          {% if s.phone %}{{ s.phone }} · {% endif %}{{ s.created_at|date:"d/m/Y" }}
-        </div>
+        <div class="text-xs text-slate-400 mb-4">{% if s.phone %}{{ s.phone }} · {% endif %}Cree le {{ s.created_at|date:"d/m/Y" }}</div>
         <div class="flex gap-2">
-          <a href="{% url 'shop_dashboard' s.slug %}" class="flex-1 text-center rounded-xl bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-orange-50 hover:text-orange-700 transition duration-150">
-            <i class="fa-solid fa-chart-simple"></i> Dashboard
-          </a>
-          {% if s.pk %}
-          <a href="{% url 'dashboard_product_list' %}?q={{ s.name|urlencode }}" class="flex-1 text-center rounded-xl bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-orange-50 hover:text-orange-700 transition duration-150">
-            <i class="fa-solid fa-box"></i> Produits
-          </a>
-          {% endif %}
+          <a href="{% url 'shop_dashboard' s.slug %}" class="flex-1 text-center rounded-xl bg-slate-50 border border-slate-100 px-3 py-2 text-xs font-bold text-slate-600 hover:bg-orange-50 hover:text-orange-600 hover:border-orange-200 transition-all"><i class="fa-solid fa-chart-simple"></i> Dashboard</a>
+          <a href="{% url 'dashboard_product_list' %}?q={{ s.name|urlencode }}" class="flex-1 text-center rounded-xl bg-slate-50 border border-slate-100 px-3 py-2 text-xs font-bold text-slate-600 hover:bg-orange-50 hover:text-orange-600 hover:border-orange-200 transition-all"><i class="fa-solid fa-box"></i> Produits</a>
         </div>
       </div>
-    {% empty %}
-      <div class="col-span-full rounded-2xl border border-dashed border-slate-300 p-12 text-center text-slate-500">
-        <i class="fa-solid fa-store mb-2 block text-3xl text-slate-300"></i>
-        Aucune boutique enregistree.
+      {% empty %}
+      <div class="col-span-full rounded-2xl border border-dashed border-slate-200 p-12 text-center">
+        <div class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-slate-50 text-slate-300 mb-3"><i class="fa-solid fa-store text-xl"></i></div>
+        <p class="font-bold text-slate-800 text-sm">Aucune boutique enregistree</p>
       </div>
-    {% endfor %}
+      {% endfor %}
+    </div>
   </div>
-</section>
+</div>
 {% endblock %}

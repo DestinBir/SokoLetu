@@ -2,74 +2,74 @@
 {% load static %}
 
 {% block title %}Livraisons - Gestion SokoLetu{% endblock %}
-{% block meta_description %}Gestion des livraisons SokoLetu.{% endblock %}
+{% block meta_description %}Gestion des livraisons.{% endblock %}
+
+{% block extra_css %}
+<style>
+  .delivery-card { transition: all .2s ease; }
+  .delivery-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.06); }
+</style>
+{% endblock %}
 
 {% block content %}
-<section class="bg-slate-950 text-white">
-  <div class="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
-    <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-      <div>
-        <p class="text-sm font-semibold uppercase tracking-[0.16em] text-orange-300">Gestion</p>
-        <h1 class="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Livraisons</h1>
-        <p class="mt-2 max-w-2xl text-sm text-slate-300">Suivi des livraisons — planification, statuts et affectation.</p>
-      </div>
-      <div>
-        <a href="{% url 'central_dashboard' %}" class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-slate-950 shadow-sm hover:bg-orange-100 transition duration-150">
+<div class="min-h-screen bg-slate-50/60">
+  <div class="bg-white border-b border-slate-200 shadow-sm">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-5 gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-orange-500 mb-1">Gestion</p>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Livraisons</h1>
+          <p class="text-sm text-slate-500 mt-1">Suivi des livraisons — planification, statuts et affectation.</p>
+        </div>
+        <a href="{% url 'central_dashboard' %}" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm hover:bg-slate-50 transition-all">
           <i class="fa-solid fa-arrow-left"></i> Dashboard
         </a>
       </div>
     </div>
   </div>
-</section>
 
-<section class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-  <form method="GET" class="mb-6 flex flex-wrap gap-3">
-    <select name="status" class="rounded-xl border-slate-200 px-4 py-2.5 text-sm">
-      <option value="">Tous les statuts</option>
-      {% for value,label in delivery_status_choices %}
-        <option value="{{ value }}" {% if current_status == value %}selected{% endif %}>{{ label }}</option>
-      {% endfor %}
-    </select>
-    <button type="submit" class="rounded-xl bg-slate-950 px-5 py-2.5 text-sm font-bold text-white hover:bg-slate-800 transition duration-150">
-      <i class="fa-solid fa-filter"></i> Filtrer
-    </button>
-  </form>
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+    <form method="GET" class="mb-6 flex flex-wrap gap-3">
+      <select name="status" class="rounded-xl border-slate-200 px-4 py-2.5 text-sm bg-white shadow-sm focus:border-orange-400 focus:ring-orange-400">
+        <option value="">Tous les statuts</option>
+        {% for value,label in delivery_status_choices %}<option value="{{ value }}" {% if current_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-orange-500 transition-all shadow-sm">
+        <i class="fa-solid fa-filter"></i> Filtrer
+      </button>
+    </form>
 
-  <div class="space-y-4">
-    {% for delivery in deliveries %}
-      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="space-y-4">
+      {% for delivery in deliveries %}
+      <div class="delivery-card rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
         <form method="post" action="{% url 'update_delivery' delivery.pk %}" class="space-y-4">
-          {% csrf_token %}
-          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
           <div class="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h3 class="font-extrabold text-slate-900">Livraison commande #{{ delivery.order_id }}</h3>
-              <p class="text-sm text-slate-500">{{ delivery.order.full_name }} · {{ delivery.order.product.name }}</p>
+            <div class="flex items-center gap-3">
+              <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-orange-600 flex-shrink-0"><i class="fa-solid fa-truck"></i></span>
+              <div>
+                <h3 class="font-extrabold text-slate-900 text-sm">Commande #{{ delivery.order_id }}</h3>
+                <p class="text-xs text-slate-500">{{ delivery.order.full_name }} · {{ delivery.order.product.name }}{% if delivery.order.product.shop %} ({{ delivery.order.product.shop.name }}){% endif %}</p>
+              </div>
             </div>
-            <select name="status" class="rounded-xl border-slate-200 px-3 py-2 text-sm">
-              {% for value,label in delivery_status_choices %}
-                <option value="{{ value }}" {% if value == delivery.status %}selected{% endif %}>{{ label }}</option>
-              {% endfor %}
-            </select>
+            <select name="status" class="rounded-lg border-slate-200 text-xs py-1.5 pl-2.5 pr-7 bg-white focus:border-orange-400 focus:ring-orange-400">{% for v,l in delivery_status_choices %}<option value="{{ v }}" {% if v == delivery.status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
           </div>
-          <div class="grid gap-4 sm:grid-cols-2">
-            <input name="pickup_address" value="{{ delivery.pickup_address }}" class="rounded-xl border-slate-200 px-4 py-2 text-sm" placeholder="Adresse de retrait">
-            <input name="delivery_address" value="{{ delivery.delivery_address }}" class="rounded-xl border-slate-200 px-4 py-2 text-sm" placeholder="Adresse de livraison">
-            <input name="assigned_to" value="{{ delivery.assigned_to }}" class="rounded-xl border-slate-200 px-4 py-2 text-sm" placeholder="Livreur / Responsable">
-            <div class="text-xs text-slate-400 flex items-center">{{ delivery.updated_at|date:"d/m/Y H:i" }}</div>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div><label class="text-3xs font-semibold uppercase tracking-wider text-slate-400 block mb-1">Retrait</label><input name="pickup_address" value="{{ delivery.pickup_address }}" class="w-full rounded-lg border-slate-200 text-xs px-3 py-2 bg-white focus:border-orange-400 focus:ring-orange-400" placeholder="Adresse de retrait"></div>
+            <div><label class="text-3xs font-semibold uppercase tracking-wider text-slate-400 block mb-1">Livraison</label><input name="delivery_address" value="{{ delivery.delivery_address }}" class="w-full rounded-lg border-slate-200 text-xs px-3 py-2 bg-white focus:border-orange-400 focus:ring-orange-400" placeholder="Adresse de livraison"></div>
+            <div><label class="text-3xs font-semibold uppercase tracking-wider text-slate-400 block mb-1">Livreur</label><input name="assigned_to" value="{{ delivery.assigned_to }}" class="w-full rounded-lg border-slate-200 text-xs px-3 py-2 bg-white focus:border-orange-400 focus:ring-orange-400" placeholder="Nom / Societe"></div>
+            <div class="flex items-end"><button class="w-full rounded-lg bg-slate-900 py-2 text-xs font-bold text-white hover:bg-orange-500 transition-all" type="submit"><i class="fa-solid fa-floppy-disk mr-1"></i> Enregistrer</button></div>
           </div>
-          <textarea name="description" rows="2" class="w-full rounded-xl border-slate-200 px-4 py-2 text-sm" placeholder="Description, reperes, instructions…">{{ delivery.description }}</textarea>
-          <button class="rounded-xl bg-slate-950 px-5 py-2.5 text-sm font-bold text-white hover:bg-slate-800 transition duration-150" type="submit">
-            <i class="fa-solid fa-floppy-disk"></i> Mettre a jour
-          </button>
+          <div><textarea name="description" rows="2" class="w-full rounded-lg border-slate-200 text-xs px-3 py-2 bg-white focus:border-orange-400 focus:ring-orange-400" placeholder="Instructions, reperes...">{{ delivery.description }}</textarea></div>
         </form>
       </div>
-    {% empty %}
-      <div class="rounded-2xl border border-dashed border-slate-300 p-12 text-center text-slate-500">
-        <i class="fa-solid fa-truck-fast mb-2 block text-3xl text-slate-300"></i>
-        Aucune livraison active.
+      {% empty %}
+      <div class="rounded-2xl border border-dashed border-slate-200 p-12 text-center">
+        <div class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-slate-50 text-slate-300 mb-3"><i class="fa-solid fa-truck-fast text-xl"></i></div>
+        <p class="font-bold text-slate-800 text-sm">Aucune livraison en cours</p>
       </div>
-    {% endfor %}
+      {% endfor %}
+    </div>
   </div>
-</section>
+</div>
 {% endblock %}

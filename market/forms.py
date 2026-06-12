@@ -415,6 +415,22 @@ class AdminProductForm(forms.ModelForm):
         self.fields["currency"].widget = forms.Select()
         self.fields["description"].required = False
 
+    @property
+    def image_fields(self):
+        labels = {
+            "image": "Image principale",
+            "image_2": "Image 2",
+            "image_3": "Image 3",
+            "image_4": "Image 4",
+            "image_5": "Image 5",
+            "image_6": "Image 6",
+        }
+        result = []
+        for name in labels:
+            img = getattr(self.instance, name, None)
+            result.append((name, labels[name], img.url if img else None))
+        return result
+
     def clean_price(self):
         price = self.cleaned_data.get("price")
         if price is not None and price < 0:

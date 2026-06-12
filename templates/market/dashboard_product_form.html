@@ -2,134 +2,109 @@
 {% load static %}
 
 {% block title %}Modifier {{ product.name }} - Gestion SokoLetu{% endblock %}
-{% block meta_description %}Modifier un produit du catalogue SokoLetu.{% endblock %}
+{% block meta_description %}Modifier un produit du catalogue.{% endblock %}
 
 {% block content %}
-<div class="bg-slate-950 text-white">
-  <div class="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
-    <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-      <div>
-        <p class="text-sm font-semibold uppercase tracking-[0.16em] text-orange-300">Edition</p>
-        <h1 class="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{{ product.name }}</h1>
-        <p class="mt-2 max-w-2xl text-sm text-slate-300">#{{ product.pk }} · {{ product.category.name }} · {{ product.shop.name|default:"Sans boutique" }}</p>
-      </div>
-      <div class="flex flex-wrap gap-2">
-        <a href="{% url 'dashboard_product_list' %}" class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-slate-950 shadow-sm hover:bg-orange-100 transition duration-150">
+<div class="min-h-screen bg-slate-50/60">
+  <div class="bg-white border-b border-slate-200 shadow-sm">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-5 gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-orange-500 mb-1">Edition</p>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">{{ product.name }}</h1>
+          <p class="text-sm text-slate-500 mt-1">#{{ product.pk }} · {{ product.category.name }} · {{ product.shop.name|default:"Sans boutique" }}</p>
+        </div>
+        <a href="{% url 'dashboard_product_list' %}" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm hover:bg-slate-50 transition-all">
           <i class="fa-solid fa-arrow-left"></i> Retour
         </a>
       </div>
     </div>
   </div>
+
+  <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+    <form method="POST" enctype="multipart/form-data" novalidate class="space-y-6">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.GET.next|default:'' }}">
+
+      {% if form.non_field_errors %}
+        {% for err in form.non_field_errors %}
+          <div class="rounded-xl border border-rose-200 bg-rose-50 px-5 py-3 text-sm font-semibold text-rose-700 flex items-center gap-3"><i class="fa-solid fa-circle-xmark"></i> {{ err }}</div>
+        {% endfor %}
+      {% endif %}
+
+      <div class="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+        <h2 class="text-sm font-extrabold text-slate-900 mb-5 flex items-center gap-2">
+          <span class="flex h-6 w-6 items-center justify-center rounded-full bg-orange-500 text-xs font-bold text-white">1</span>
+          Informations
+        </h2>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1" for="{{ form.name.id_for_label }}">Nom *</label>
+            <input type="text" id="{{ form.name.id_for_label }}" name="name" value="{{ form.name.value|default:'' }}" class="w-full rounded-xl border-slate-200 px-4 py-2.5 text-sm bg-white shadow-sm focus:border-orange-400 focus:ring-orange-400 {% if form.name.errors %}border-rose-300{% endif %}">
+            {% for err in form.name.errors %}<p class="mt-1 text-xs text-rose-600">{{ err }}</p>{% endfor %}
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1" for="{{ form.model.id_for_label }}">Modele</label>
+            <input type="text" id="{{ form.model.id_for_label }}" name="model" value="{{ form.model.value|default:'' }}" class="w-full rounded-xl border-slate-200 px-4 py-2.5 text-sm bg-white shadow-sm focus:border-orange-400 focus:ring-orange-400">
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1" for="{{ form.description.id_for_label }}">Description *</label>
+            <textarea id="{{ form.description.id_for_label }}" name="description" rows="4" class="w-full rounded-xl border-slate-200 px-4 py-2.5 text-sm bg-white shadow-sm focus:border-orange-400 focus:ring-orange-400 {% if form.description.errors %}border-rose-300{% endif %}">{{ form.description.value|default:'' }}</textarea>
+            {% for err in form.description.errors %}<p class="mt-1 text-xs text-rose-600">{{ err }}</p>{% endfor %}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1" for="{{ form.price.id_for_label }}">Prix *</label>
+              <input type="number" id="{{ form.price.id_for_label }}" name="price" value="{{ form.price.value|default:'' }}" min="0" step="0.01" class="w-full rounded-xl border-slate-200 px-4 py-2.5 text-sm bg-white shadow-sm focus:border-orange-400 focus:ring-orange-400 {% if form.price.errors %}border-rose-300{% endif %}">
+              {% for err in form.price.errors %}<p class="mt-1 text-xs text-rose-600">{{ err }}</p>{% endfor %}
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1" for="{{ form.currency.id_for_label }}">Devise *</label>
+              {{ form.currency }}
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1" for="{{ form.stock_quantity.id_for_label }}">Stock *</label>
+              <input type="number" id="{{ form.stock_quantity.id_for_label }}" name="stock_quantity" value="{{ form.stock_quantity.value|default:0 }}" min="0" class="w-full rounded-xl border-slate-200 px-4 py-2.5 text-sm bg-white shadow-sm focus:border-orange-400 focus:ring-orange-400">
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1" for="{{ form.category.id_for_label }}">Categorie *</label>
+              {{ form.category }}
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1" for="{{ form.shop.id_for_label }}">Boutique</label>
+            {{ form.shop }}
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+        <h2 class="text-sm font-extrabold text-slate-900 mb-5 flex items-center gap-2">
+          <span class="flex h-6 w-6 items-center justify-center rounded-full bg-orange-500 text-xs font-bold text-white">2</span>
+          Photos
+        </h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+          {% for img_field, label, img_url in form.image_fields %}
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1">{{ label }}</label>
+            {% if img_url %}<img src="{{ img_url }}" alt="" class="mb-2 h-20 w-20 rounded-lg object-cover border border-slate-100">{% endif %}
+            <input type="file" name="{{ img_field }}" accept="image/*" class="w-full text-sm">
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="flex gap-3">
+        <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-orange-500 transition-all hover:shadow-md">
+          <i class="fa-solid fa-floppy-disk"></i> Enregistrer
+        </button>
+        <a href="{% url 'dashboard_product_list' %}" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-bold text-slate-700 shadow-sm hover:bg-slate-50 transition-all">
+          Annuler
+        </a>
+      </div>
+    </form>
+  </div>
 </div>
-
-<section class="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
-  <form method="POST" enctype="multipart/form-data" novalidate class="space-y-6">
-    {% csrf_token %}
-    <input type="hidden" name="next" value="{{ request.GET.next|default:'' }}">
-
-    {% if form.non_field_errors %}
-      {% for err in form.non_field_errors %}
-        <div class="rounded-xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm font-bold text-rose-700 flex items-center gap-3">
-          <i class="fa-solid fa-circle-xmark"></i> {{ err }}
-        </div>
-      {% endfor %}
-    {% endif %}
-
-    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h2 class="text-base font-extrabold text-slate-900 mb-4 flex items-center gap-2">
-        <span class="flex h-7 w-7 items-center justify-center rounded-full bg-orange-500 text-xs font-bold text-white">1</span>
-        Informations
-      </h2>
-      <div class="space-y-4">
-        <div>
-          <label class="block text-sm font-bold text-slate-700 mb-1" for="{{ form.name.id_for_label }}">Nom *</label>
-          <input type="text" id="{{ form.name.id_for_label }}" name="name" value="{{ form.name.value|default:'' }}" class="w-full rounded-xl border-slate-200 px-4 py-2.5 text-sm {% if form.name.errors %}border-rose-300{% endif %}">
-          {% for err in form.name.errors %}<p class="mt-1 text-xs text-rose-600">{{ err }}</p>{% endfor %}
-        </div>
-        <div>
-          <label class="block text-sm font-bold text-slate-700 mb-1" for="{{ form.model.id_for_label }}">Modele</label>
-          <input type="text" id="{{ form.model.id_for_label }}" name="model" value="{{ form.model.value|default:'' }}" class="w-full rounded-xl border-slate-200 px-4 py-2.5 text-sm">
-        </div>
-        <div>
-          <label class="block text-sm font-bold text-slate-700 mb-1" for="{{ form.description.id_for_label }}">Description *</label>
-          <textarea id="{{ form.description.id_for_label }}" name="description" rows="4" class="w-full rounded-xl border-slate-200 px-4 py-2.5 text-sm {% if form.description.errors %}border-rose-300{% endif %}">{{ form.description.value|default:'' }}</textarea>
-          {% for err in form.description.errors %}<p class="mt-1 text-xs text-rose-600">{{ err }}</p>{% endfor %}
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1" for="{{ form.price.id_for_label }}">Prix *</label>
-            <input type="number" id="{{ form.price.id_for_label }}" name="price" value="{{ form.price.value|default:'' }}" min="0" step="0.01" class="w-full rounded-xl border-slate-200 px-4 py-2.5 text-sm {% if form.price.errors %}border-rose-300{% endif %}">
-            {% for err in form.price.errors %}<p class="mt-1 text-xs text-rose-600">{{ err }}</p>{% endfor %}
-          </div>
-          <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1" for="{{ form.currency.id_for_label }}">Devise *</label>
-            {{ form.currency }}
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1" for="{{ form.stock_quantity.id_for_label }}">Stock *</label>
-            <input type="number" id="{{ form.stock_quantity.id_for_label }}" name="stock_quantity" value="{{ form.stock_quantity.value|default:0 }}" min="0" class="w-full rounded-xl border-slate-200 px-4 py-2.5 text-sm">
-          </div>
-          <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1" for="{{ form.category.id_for_label }}">Categorie *</label>
-            {{ form.category }}
-          </div>
-        </div>
-        <div>
-          <label class="block text-sm font-bold text-slate-700 mb-1" for="{{ form.shop.id_for_label }}">Boutique</label>
-          {{ form.shop }}
-        </div>
-      </div>
-    </div>
-
-    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h2 class="text-base font-extrabold text-slate-900 mb-4 flex items-center gap-2">
-        <span class="flex h-7 w-7 items-center justify-center rounded-full bg-orange-500 text-xs font-bold text-white">2</span>
-        Photos
-      </h2>
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
-        <div>
-          <label class="block text-sm font-bold text-slate-700 mb-1" for="{{ form.image.id_for_label }}">Principale</label>
-          {% if product.image %}<img src="{{ product.image.url }}" alt="" class="mb-2 h-20 w-20 rounded-lg object-cover">{% endif %}
-          <input type="file" id="{{ form.image.id_for_label }}" name="image" accept="image/*" class="w-full text-sm">
-        </div>
-        <div>
-          <label class="block text-sm font-bold text-slate-700 mb-1" for="id_image_2">Photo 2</label>
-          {% if product.image_2 %}<img src="{{ product.image_2.url }}" alt="" class="mb-2 h-20 w-20 rounded-lg object-cover">{% endif %}
-          <input type="file" id="id_image_2" name="image_2" accept="image/*" class="w-full text-sm">
-        </div>
-        <div>
-          <label class="block text-sm font-bold text-slate-700 mb-1" for="id_image_3">Photo 3</label>
-          {% if product.image_3 %}<img src="{{ product.image_3.url }}" alt="" class="mb-2 h-20 w-20 rounded-lg object-cover">{% endif %}
-          <input type="file" id="id_image_3" name="image_3" accept="image/*" class="w-full text-sm">
-        </div>
-        <div>
-          <label class="block text-sm font-bold text-slate-700 mb-1" for="id_image_4">Photo 4</label>
-          {% if product.image_4 %}<img src="{{ product.image_4.url }}" alt="" class="mb-2 h-20 w-20 rounded-lg object-cover">{% endif %}
-          <input type="file" id="id_image_4" name="image_4" accept="image/*" class="w-full text-sm">
-        </div>
-        <div>
-          <label class="block text-sm font-bold text-slate-700 mb-1" for="id_image_5">Photo 5</label>
-          {% if product.image_5 %}<img src="{{ product.image_5.url }}" alt="" class="mb-2 h-20 w-20 rounded-lg object-cover">{% endif %}
-          <input type="file" id="id_image_5" name="image_5" accept="image/*" class="w-full text-sm">
-        </div>
-        <div>
-          <label class="block text-sm font-bold text-slate-700 mb-1" for="id_image_6">Photo 6</label>
-          {% if product.image_6 %}<img src="{{ product.image_6.url }}" alt="" class="mb-2 h-20 w-20 rounded-lg object-cover">{% endif %}
-          <input type="file" id="id_image_6" name="image_6" accept="image/*" class="w-full text-sm">
-        </div>
-      </div>
-    </div>
-
-    <div class="flex gap-3">
-      <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-slate-950 px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-slate-800 transition duration-150">
-        <i class="fa-solid fa-floppy-disk"></i> Enregistrer
-      </button>
-      <a href="{% url 'dashboard_product_list' %}" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-bold text-slate-700 shadow-sm hover:bg-slate-50 transition duration-150">
-        Annuler
-      </a>
-    </div>
-  </form>
-</section>
 {% endblock %}
