@@ -774,3 +774,7 @@ def dashboard_notification_list(request):
     return render(request, "market/dashboard_notification_list.html", {
         "notifications": notifications,
     })
+
+
+def faq(request):
+    return render(request, "market/faq.html")

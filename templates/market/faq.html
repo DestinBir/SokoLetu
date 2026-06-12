@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}FAQ - SokoLetu{% endblock %}
+{% block meta_description %}Questions frequentes sur SokoLetu : boutique, produits, commandes et livraisons.{% endblock %}
+
+{% block content %}
+<section class="bg-gradient-to-br from-slate-950 to-slate-900 text-white border-b border-slate-800">
+  <div class="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
+    <p class="text-sm font-bold uppercase tracking-[0.16em] text-orange-400 mb-2">FAQ</p>
+    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Questions frequentes</h1>
+    <p class="mt-2 text-slate-400 max-w-2xl">Tout ce que vous devez savoir sur SokoLetu : boutique, produits, commandes et livraisons.</p>
+  </div>
+</section>
+
+<section class="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+  <div class="space-y-8">
+
+    <!-- Categorie: Boutique -->
+    <div>
+      <h2 class="text-xl font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-orange-100 text-orange-600 text-sm"><i class="fa-solid fa-store"></i></span>
+        Boutique
+      </h2>
+      <div class="space-y-3">
+        <details class="group rounded-xl border border-slate-200 bg-white overflow-hidden">
+          <summary class="flex items-center justify-between px-5 py-4 text-sm font-bold text-slate-900 cursor-pointer hover:bg-orange-50/50 transition list-none [&::-webkit-details-marker]:hidden">
+            <span>Comment devenir vendeur sur SokoLetu ?</span>
+            <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform duration-200"></i>
+          </summary>
+          <div class="px-5 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-4">
+            <p>Pour devenir vendeur, contactez l'equipe SokoLetu via les reseaux sociaux ou envoyez un message depuis la plateforme. L'equipe cree votre boutique et vous rattache en tant que proprietaire. Une fois la boutique creee, vous pouvez :</p>
+            <ul class="mt-2 space-y-1.5 list-disc list-inside text-slate-600">
+              <li>Soumettre des produits qui seront valides par l'equipe SokoLetu</li>
+              <li>Consulter le tableau de bord de votre boutique</li>
+              <li>Suivre les commandes et les messages clients</li>
+              <li>Recevoir les notifications de commandes et de validation</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="group rounded-xl border border-slate-200 bg-white overflow-hidden">
+          <summary class="flex items-center justify-between px-5 py-4 text-sm font-bold text-slate-900 cursor-pointer hover:bg-orange-50/50 transition list-none [&::-webkit-details-marker]:hidden">
+            <span>Puis-je creer ma boutique moi-meme ?</span>
+            <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform duration-200"></i>
+          </summary>
+          <div class="px-5 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-4">
+            <p>Actuellement, la creation de boutique est reservee a l'equipe SokoLetu. Cela permet de garantir la qualite des boutiques presentes sur la plateforme. Contactez-nous pour ouvrir votre boutique.</p>
+          </div>
+        </details>
+
+        <details class="group rounded-xl border border-slate-200 bg-white overflow-hidden">
+          <summary class="flex items-center justify-between px-5 py-4 text-sm font-bold text-slate-900 cursor-pointer hover:bg-orange-50/50 transition list-none [&::-webkit-details-marker]:hidden">
+            <span>Puis-je avoir plusieurs boutiques ?</span>
+            <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform duration-200"></i>
+          </summary>
+          <div class="px-5 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-4">
+            <p>Oui. Un meme vendeur peut gerer plusieurs boutiques. Chaque boutique possede son propre tableau de bord, ses produits et ses statistiques. Contactez l'equipe SokoLetu pour ajouter une nouvelle boutique a votre compte.</p>
+          </div>
+        </details>
+
+        <details class="group rounded-xl border border-slate-200 bg-white overflow-hidden">
+          <summary class="flex items-center justify-between px-5 py-4 text-sm font-bold text-slate-900 cursor-pointer hover:bg-orange-50/50 transition list-none [&::-webkit-details-marker]:hidden">
+            <span>Comment acceder a ma boutique ?</span>
+            <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform duration-200"></i>
+          </summary>
+          <div class="px-5 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-4">
+            <p>Connectez-vous a votre compte et cliquez sur votre nom en haut a droite, puis sur <strong>Dashboard</strong>. Vous verrez toutes vos boutiques liste. Cliquez sur une boutique pour acceder a son tableau de bord. Vous pouvez aussi aller directement sur <a href="{% url 'dashboard' %}" class="text-orange-600 font-semibold hover:underline">votre dashboard</a>.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Categorie: Produits -->
+    <div>
+      <h2 class="text-xl font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-100 text-emerald-600 text-sm"><i class="fa-solid fa-box-open"></i></span>
+        Produits
+      </h2>
+      <div class="space-y-3">
+        <details class="group rounded-xl border border-slate-200 bg-white overflow-hidden">
+          <summary class="flex items-center justify-between px-5 py-4 text-sm font-bold text-slate-900 cursor-pointer hover:bg-orange-50/50 transition list-none [&::-webkit-details-marker]:hidden">
+            <span>Comment ajouter un produit ?</span>
+            <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform duration-200"></i>
+          </summary>
+          <div class="px-5 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-4">
+            <p>Rendez-vous sur la page <a href="{% url 'submit_product' %}" class="text-orange-600 font-semibold hover:underline">Soumettre un produit</a> et remplissez le formulaire :</p>
+            <ul class="mt-2 space-y-1.5 list-disc list-inside text-slate-600">
+              <li><strong>Informations</strong> : nom, description, prix, categorie, stock</li>
+              <li><strong>Photos</strong> : au moins une photo requise (jusqu'a 6)</li>
+              <li><strong>Boutique</strong> : selectionnez la boutique a laquelle le produit est rattache (optionnel)</li>
+            </ul>
+            <p class="mt-2">Le produit sera soumis a l'equipe SokoLetu pour validation avant publication.</p>
+          </div>
+        </details>
+
+        <details class="group rounded-xl border border-slate-200 bg-white overflow-hidden">
+          <summary class="flex items-center justify-between px-5 py-4 text-sm font-bold text-slate-900 cursor-pointer hover:bg-orange-50/50 transition list-none [&::-webkit-details-marker]:none">
+            <span>Combien de temps prend la validation d'un produit ?</span>
+            <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform duration-200"></i>
+          </summary>
+          <div class="px-5 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-4">
+            <p>L'equipe SokoLetu valide les produits dans les plus brefs delais, generalement sous 24 a 48 heures. Vous recevrez une notification des que votre produit sera approuve ou rejete.</p>
+          </div>
+        </details>
+
+        <details class="group rounded-xl border border-slate-200 bg-white overflow-hidden">
+          <summary class="flex items-center justify-between px-5 py-4 text-sm font-bold text-slate-900 cursor-pointer hover:bg-orange-50/50 transition list-none [&::-webkit-details-marker]:hidden">
+            <span>Puis-je modifier ou supprimer un produit ?</span>
+            <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform duration-200"></i>
+          </summary>
+          <div class="px-5 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-4">
+            <p>La modification et la suppression des produits sont gerees par l'equipe SokoLetu. Si vous devez modifier un produit, contactez l'equipe ou envoyez une demande depuis votre tableau de bord. Pour toute urgence, vous pouvez egalement soumettre un nouveau produit et demander le retrait de l'ancien.</p>
+          </div>
+        </details>
+
+        <details class="group rounded-xl border border-slate-200 bg-white overflow-hidden">
+          <summary class="flex items-center justify-between px-5 py-4 text-sm font-bold text-slate-900 cursor-pointer hover:bg-orange-50/50 transition list-none [&::-webkit-details-marker]:hidden">
+            <span>Quelles photos dois-je fournir ?</span>
+            <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform duration-200"></i>
+          </summary>
+          <div class="px-5 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-4">
+            <p>Au moins une photo est requise pour chaque produit. Pour un meilleur rendu :</p>
+            <ul class="mt-2 space-y-1.5 list-disc list-inside text-slate-600">
+              <li>Utilisez des photos nettes et bien eclairees</li>
+              <li>Montrez le produit sous differents angles</li>
+              <li>Formats acceptes : JPG, PNG, WEBP</li>
+              <li>Taille maximale : 5 Mo par photo</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Categorie: Commandes -->
+    <div>
+      <h2 class="text-xl font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-100 text-blue-600 text-sm"><i class="fa-solid fa-clipboard-list"></i></span>
+        Commandes
+      </h2>
+      <div class="space-y-3">
+        <details class="group rounded-xl border border-slate-200 bg-white overflow-hidden">
+          <summary class="flex items-center justify-between px-5 py-4 text-sm font-bold text-slate-900 cursor-pointer hover:bg-orange-50/50 transition list-none [&::-webkit-details-marker]:hidden">
+            <span>Comment sont traitees les commandes ?</span>
+            <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform duration-200"></i>
+          </summary>
+          <div class="px-5 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-4">
+            <p>Lorsqu'un client commande un produit :</p>
+            <ol class="mt-2 space-y-1.5 list-decimal list-inside text-slate-600">
+              <li>Le vendeur recoit une notification de commande</li>
+              <li>L'equipe SokoLetu assure le suivi et la mise a jour du statut</li>
+              <li>La livraison est organisee par l'equipe SokoLetu</li>
+              <li>Le vendeur consulte les commandes en lecture seule via son tableau de bord</li>
+            </ol>
+            <p class="mt-2"><strong>Note :</strong> les vendeurs ne peuvent pas modifier le statut des commandes. Cette operation est reservee a l'equipe SokoLetu.</p>
+          </div>
+        </details>
+
+        <details class="group rounded-xl border border-slate-200 bg-white overflow-hidden">
+          <summary class="flex items-center justify-between px-5 py-4 text-sm font-bold text-slate-900 cursor-pointer hover:bg-orange-50/50 transition list-none [&::-webkit-details-marker]:hidden">
+            <span>Puis-je communiquer avec le client ?</span>
+            <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform duration-200"></i>
+          </summary>
+          <div class="px-5 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-4">
+            <p>Oui. Chaque commande dispose d'un systeme de messagerie interne. Vous pouvez ajouter des notes visibles par l'equipe SokoLetu et le client. Accedez-y depuis le tableau de bord de votre boutique ou depuis la page de gestion des commandes.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Categorie: Livraisons -->
+    <div>
+      <h2 class="text-xl font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-cyan-100 text-cyan-600 text-sm"><i class="fa-solid fa-truck"></i></span>
+        Livraisons
+      </h2>
+      <div class="space-y-3">
+        <details class="group rounded-xl border border-slate-200 bg-white overflow-hidden">
+          <summary class="flex items-center justify-between px-5 py-4 text-sm font-bold text-slate-900 cursor-pointer hover:bg-orange-50/50 transition list-none [&::-webkit-details-marker]:hidden">
+            <span>Qui gere les livraisons ?</span>
+            <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform duration-200"></i>
+          </summary>
+          <div class="px-5 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-4">
+            <p>Les livraisons sont entierement gerees par l'equipe SokoLetu. Les vendeurs n'ont pas a se soucier de la logistique. L'equipe SokoLetu s'occupe du retrait, du transport et de la livraison finale au client.</p>
+          </div>
+        </details>
+
+        <details class="group rounded-xl border border-slate-200 bg-white overflow-hidden">
+          <summary class="flex items-center justify-between px-5 py-4 text-sm font-bold text-slate-900 cursor-pointer hover:bg-orange-50/50 transition list-none [&::-webkit-details-marker]:hidden">
+            <span>Quels sont les frais de livraison ?</span>
+            <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform duration-200"></i>
+          </summary>
+          <div class="px-5 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-4">
+            <p>Les frais de livraison sont calcules automatiquement lors de la commande en fonction de la distance et du poids du produit. Le vendeur n'a pas a gerer les frais de livraison — ils sont ajoutes au total de la commande du client.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Categorie: Notifications -->
+    <div>
+      <h2 class="text-xl font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-100 text-violet-600 text-sm"><i class="fa-solid fa-bell"></i></span>
+        Notifications
+      </h2>
+      <div class="space-y-3">
+        <details class="group rounded-xl border border-slate-200 bg-white overflow-hidden">
+          <summary class="flex items-center justify-between px-5 py-4 text-sm font-bold text-slate-900 cursor-pointer hover:bg-orange-50/50 transition list-none [&::-webkit-details-marker]:hidden">
+            <span>Quels types de notifications recois-je ?</span>
+            <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform duration-200"></i>
+          </summary>
+          <div class="px-5 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-4">
+            <p>En tant que vendeur, vous recevez des notifications pour :</p>
+            <ul class="mt-2 space-y-1.5 list-disc list-inside text-slate-600">
+              <li><strong>Nouvelles commandes</strong> : un client a commande un de vos produits</li>
+              <li><strong>Validation de produit</strong> : votre produit a ete approuve ou rejete</li>
+              <li><strong>Messages</strong> : un client ou l'equipe SokoLetu vous a envoye un message</li>
+              <li><strong>Changement de statut</strong> : une commande a change de statut</li>
+            </ul>
+            <p class="mt-2">Accedez a vos notifications depuis <a href="{% url 'dashboard' %}" class="text-orange-600 font-semibold hover:underline">votre dashboard</a> ou depuis le <a href="{% url 'dashboard_notification_list' %}" class="text-orange-600 font-semibold hover:underline">centre de notifications</a>.</p>
+          </div>
+        </details>
+
+        <details class="group rounded-xl border border-slate-200 bg-white overflow-hidden">
+          <summary class="flex items-center justify-between px-5 py-4 text-sm font-bold text-slate-900 cursor-pointer hover:bg-orange-50/50 transition list-none [&::-webkit-details-marker]:hidden">
+            <span>Puis-je marquer les notifications comme lues ?</span>
+            <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform duration-200"></i>
+          </summary>
+          <div class="px-5 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-4">
+            <p>Oui. Vous pouvez marquer chaque notification individuellement comme lue, ou utiliser le bouton <strong>Tout marquer comme lu</strong> pour les marquer toutes d'un coup. Les notifications non lues sont mises en evidence dans la liste.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}

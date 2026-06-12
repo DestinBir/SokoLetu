@@ -6,6 +6,7 @@ from market import views
 
 urlpatterns = [
     path("", views.product_list, name="product_list"),
+    path("faq/", views.faq, name="faq"),
     path("inscription/", views.register, name="register"),
     path(
         "connexion/",

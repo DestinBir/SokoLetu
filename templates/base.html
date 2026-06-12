@@ -78,6 +78,9 @@
             <i class="fa-solid fa-gauge mr-1"></i>Dashboard
           </a>
         {% endif %}
+        <a href="{% url 'faq' %}" class="{% if request.resolver_match.url_name == 'faq' %}active{% endif %}">
+          <i class="fa-solid fa-circle-question mr-1"></i>FAQ
+        </a>
       </nav>
 
       <!-- Desktop Actions -->
@@ -207,6 +210,7 @@
             <a href="{% url 'submit_product' %}" class="nav-link">Soumettre un produit</a>
             <a href="{% url 'view_cart' %}" class="nav-link">Mon panier</a>
           {% endif %}
+          <a href="{% url 'faq' %}" class="nav-link">FAQ / Aide</a>
         </div>
 
         <!-- Compte 
