@@ -1,13 +1,3 @@
-"""
-Core user roles and permissions
-
-Per SokoLetu specification, the system has these roles:
-- Super Admin: Global control
-- Central Operator: Operational management
-- Seller: Shop/vendor management
-- Delivery Agent: Delivery/logistics management
-- Customer: Purchase and order tracking
-"""
 from django.contrib.auth.models import User
 
 
