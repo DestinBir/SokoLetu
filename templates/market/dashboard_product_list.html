@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Produits - Gestion SokoLetu{% endblock %}
+{% block meta_description %}Gestion des produits du catalogue SokoLetu.{% endblock %}
+
+{% block content %}
+<section class="bg-slate-950 text-white">
+  <div class="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
+    <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+      <div>
+        <p class="text-sm font-semibold uppercase tracking-[0.16em] text-orange-300">Gestion</p>
+        <h1 class="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Produits</h1>
+        <p class="mt-2 max-w-2xl text-sm text-slate-300">Tous les produits du catalogue — filtrage, recherche et edition.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a href="{% url 'admin_add_product' %}" class="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-orange-600 transition duration-150">
+          <i class="fa-solid fa-plus"></i> Ajouter un produit
+        </a>
+        <a href="{% url 'central_dashboard' %}" class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-slate-950 shadow-sm hover:bg-orange-100 transition duration-150">
+          <i class="fa-solid fa-arrow-left"></i> Dashboard
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+  <form method="GET" class="mb-6 flex flex-wrap gap-3">
+    <input type="search" name="q" value="{{ q }}" placeholder="Rechercher un produit ou une boutique…" class="flex-1 min-w-[200px] rounded-xl border-slate-200 px-4 py-2.5 text-sm">
+    <select name="status" class="rounded-xl border-slate-200 px-4 py-2.5 text-sm">
+      <option value="">Tous les statuts</option>
+      {% for value,label in status_choices %}
+        <option value="{{ value }}" {% if current_status == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="rounded-xl bg-slate-950 px-5 py-2.5 text-sm font-bold text-white hover:bg-slate-800 transition duration-150">
+      <i class="fa-solid fa-filter"></i> Filtrer
+    </button>
+  </form>
+
+  <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <table class="w-full text-sm">
+      <thead class="bg-slate-50 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
+        <tr>
+          <th class="px-5 py-4">Produit</th>
+          <th class="px-5 py-4">Boutique</th>
+          <th class="px-5 py-4">Categorie</th>
+          <th class="px-5 py-4">Prix</th>
+          <th class="px-5 py-4">Stock</th>
+          <th class="px-5 py-4">Statut</th>
+          <th class="px-5 py-4 text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for p in products %}
+          <tr class="hover:bg-slate-50 transition duration-100">
+            <td class="px-5 py-4">
+              <div class="flex items-center gap-3 min-w-0">
+                {% if p.image %}
+                  <img src="{{ p.image.url }}" alt="" class="h-10 w-10 rounded-lg object-cover flex-shrink-0">
+                {% else %}
+                  <div class="h-10 w-10 rounded-lg bg-slate-100 flex items-center justify-center text-slate-400 flex-shrink-0"><i class="fa-solid fa-image"></i></div>
+                {% endif %}
+                <div class="min-w-0">
+                  <a href="{% url 'product_detail' p.pk %}" class="font-bold text-slate-900 hover:text-orange-600 block truncate">{{ p.name }}</a>
+                  <span class="text-xs text-slate-400">#{{ p.pk }}</span>
+                </div>
+              </div>
+            </td>
+            <td class="px-5 py-4 text-slate-600">{{ p.shop.name|default:"—" }}</td>
+            <td class="px-5 py-4 text-slate-600">{{ p.category.name }}</td>
+            <td class="px-5 py-4 font-mono font-bold text-slate-900">{{ p.price }} {{ p.currency }}</td>
+            <td class="px-5 py-4">
+              {% if p.stock_quantity <= 5 %}
+                <span class="font-bold text-rose-600">{{ p.stock_quantity }}</span>
+              {% else %}
+                <span class="text-slate-600">{{ p.stock_quantity }}</span>
+              {% endif %}
+            </td>
+            <td class="px-5 py-4">
+              {% if p.status == "approved" %}
+                <span class="inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">Valide</span>
+              {% elif p.status == "pending" %}
+                <span class="inline-block rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700">En attente</span>
+              {% elif p.status == "rejected" %}
+                <span class="inline-block rounded-full bg-rose-50 px-3 py-1 text-xs font-bold text-rose-700">Rejete</span>
+              {% endif %}
+            </td>
+            <td class="px-5 py-4 text-right">
+              <a href="{% url 'dashboard_product_edit' p.pk %}" class="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-orange-100 hover:text-orange-700 transition duration-150">
+                <i class="fa-solid fa-pen"></i> Modifier
+              </a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7" class="px-5 py-12 text-center text-slate-500">
+              <i class="fa-solid fa-box-open mb-2 block text-3xl text-slate-300"></i>
+              Aucun produit trouve.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

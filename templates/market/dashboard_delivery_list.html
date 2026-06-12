@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Livraisons - Gestion SokoLetu{% endblock %}
+{% block meta_description %}Gestion des livraisons SokoLetu.{% endblock %}
+
+{% block content %}
+<section class="bg-slate-950 text-white">
+  <div class="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
+    <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+      <div>
+        <p class="text-sm font-semibold uppercase tracking-[0.16em] text-orange-300">Gestion</p>
+        <h1 class="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Livraisons</h1>
+        <p class="mt-2 max-w-2xl text-sm text-slate-300">Suivi des livraisons — planification, statuts et affectation.</p>
+      </div>
+      <div>
+        <a href="{% url 'central_dashboard' %}" class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-slate-950 shadow-sm hover:bg-orange-100 transition duration-150">
+          <i class="fa-solid fa-arrow-left"></i> Dashboard
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+  <form method="GET" class="mb-6 flex flex-wrap gap-3">
+    <select name="status" class="rounded-xl border-slate-200 px-4 py-2.5 text-sm">
+      <option value="">Tous les statuts</option>
+      {% for value,label in delivery_status_choices %}
+        <option value="{{ value }}" {% if current_status == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="rounded-xl bg-slate-950 px-5 py-2.5 text-sm font-bold text-white hover:bg-slate-800 transition duration-150">
+      <i class="fa-solid fa-filter"></i> Filtrer
+    </button>
+  </form>
+
+  <div class="space-y-4">
+    {% for delivery in deliveries %}
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <form method="post" action="{% url 'update_delivery' delivery.pk %}" class="space-y-4">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 class="font-extrabold text-slate-900">Livraison commande #{{ delivery.order_id }}</h3>
+              <p class="text-sm text-slate-500">{{ delivery.order.full_name }} · {{ delivery.order.product.name }}</p>
+            </div>
+            <select name="status" class="rounded-xl border-slate-200 px-3 py-2 text-sm">
+              {% for value,label in delivery_status_choices %}
+                <option value="{{ value }}" {% if value == delivery.status %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <input name="pickup_address" value="{{ delivery.pickup_address }}" class="rounded-xl border-slate-200 px-4 py-2 text-sm" placeholder="Adresse de retrait">
+            <input name="delivery_address" value="{{ delivery.delivery_address }}" class="rounded-xl border-slate-200 px-4 py-2 text-sm" placeholder="Adresse de livraison">
+            <input name="assigned_to" value="{{ delivery.assigned_to }}" class="rounded-xl border-slate-200 px-4 py-2 text-sm" placeholder="Livreur / Responsable">
+            <div class="text-xs text-slate-400 flex items-center">{{ delivery.updated_at|date:"d/m/Y H:i" }}</div>
+          </div>
+          <textarea name="description" rows="2" class="w-full rounded-xl border-slate-200 px-4 py-2 text-sm" placeholder="Description, reperes, instructions…">{{ delivery.description }}</textarea>
+          <button class="rounded-xl bg-slate-950 px-5 py-2.5 text-sm font-bold text-white hover:bg-slate-800 transition duration-150" type="submit">
+            <i class="fa-solid fa-floppy-disk"></i> Mettre a jour
+          </button>
+        </form>
+      </div>
+    {% empty %}
+      <div class="rounded-2xl border border-dashed border-slate-300 p-12 text-center text-slate-500">
+        <i class="fa-solid fa-truck-fast mb-2 block text-3xl text-slate-300"></i>
+        Aucune livraison active.
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

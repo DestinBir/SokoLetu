@@ -679,3 +679,98 @@ def logout_view(request):
     auth_logout(request)
     messages.success(request, "Vous avez été déconnecté avec succès.")
     return redirect("product_list")
+
+
+# ─── Custom dashboard management views (replacing Django admin) ───────────────
+
+@login_required
+@user_passes_test(lambda user: user.is_staff)
+def dashboard_product_list(request):
+    q = request.GET.get("q", "").strip()
+    status_filter = request.GET.get("status", "")
+    products = Product.objects.select_related("shop", "category").order_by("-created_at")
+    if q:
+        products = products.filter(Q(name__icontains=q) | Q(shop__name__icontains=q))
+    if status_filter:
+        products = products.filter(status=status_filter)
+    return render(request, "market/dashboard_product_list.html", {
+        "products": products,
+        "status_choices": Product.STATUS_CHOICES,
+        "q": q,
+        "current_status": status_filter,
+    })
+
+
+@login_required
+@user_passes_test(lambda user: user.is_staff)
+def dashboard_product_edit(request, pk):
+    product = get_object_or_404(Product.objects.select_related("shop", "category"), pk=pk)
+    if request.method == "POST":
+        from .forms import AdminProductForm
+        form = AdminProductForm(request.POST, request.FILES, instance=product)
+        if form.is_valid():
+            p = form.save(commit=False)
+            p.is_available = p.stock_quantity > 0
+            p.save()
+            messages.success(request, f'Produit "{p.name}" mis a jour.')
+            return redirect(request.POST.get("next") or "dashboard_product_list")
+    else:
+        from .forms import AdminProductForm
+        form = AdminProductForm(instance=product)
+    return render(request, "market/dashboard_product_form.html", {
+        "form": form,
+        "product": product,
+    })
+
+
+@login_required
+@user_passes_test(lambda user: user.is_staff)
+def dashboard_shop_list(request):
+    shops = (
+        Shop.objects.select_related("owner")
+        .annotate(product_count=Count("products", filter=Q(products__status=Product.STATUS_APPROVED)))
+        .annotate(pending_count=Count("products", filter=Q(products__status=Product.STATUS_PENDING)))
+        .order_by("name")
+    )
+    return render(request, "market/dashboard_shop_list.html", {"shops": shops})
+
+
+@login_required
+@user_passes_test(lambda user: user.is_staff)
+def dashboard_order_list(request):
+    q = request.GET.get("q", "").strip()
+    status_filter = request.GET.get("status", "")
+    orders = Order.objects.select_related("product", "product__shop", "delivery").order_by("-created_at")
+    if q:
+        orders = orders.filter(Q(full_name__icontains=q) | Q(product__name__icontains=q) | Q(phone__icontains=q))
+    if status_filter:
+        orders = orders.filter(status=status_filter)
+    return render(request, "market/dashboard_order_list.html", {
+        "orders": orders,
+        "order_status_choices": Order.STATUS_CHOICES,
+        "q": q,
+        "current_status": status_filter,
+    })
+
+
+@login_required
+@user_passes_test(lambda user: user.is_staff)
+def dashboard_delivery_list(request):
+    status_filter = request.GET.get("status", "")
+    deliveries = Delivery.objects.select_related("order", "order__product", "order__product__shop").order_by("-updated_at")
+    if status_filter:
+        deliveries = deliveries.filter(status=status_filter)
+    return render(request, "market/dashboard_delivery_list.html", {
+        "deliveries": deliveries,
+        "delivery_status_choices": Delivery.STATUS_CHOICES,
+        "current_status": status_filter,
+    })
+
+
+@login_required
+@user_passes_test(lambda user: user.is_staff)
+def dashboard_notification_list(request):
+    notifications = _notifications_for_user(request.user).order_by("-created_at")
+    return render(request, "market/dashboard_notification_list.html", {
+        "notifications": notifications,
+    })
