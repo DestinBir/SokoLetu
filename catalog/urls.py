@@ -37,5 +37,4 @@ urlpatterns = [
     path("panier/ajouter/<int:product_id>/", views.add_to_cart, name="add_to_cart"),
     path("panier/retirer/<int:product_id>/", views.remove_from_cart, name="remove_from_cart"),
     path("panier/mettre-a-jour/<int:product_id>/", views.update_cart_quantity, name="update_cart_quantity"),
-    path("logo-test/", views.logo_test, name="logo_test"),
 ]

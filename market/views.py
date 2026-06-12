@@ -679,8 +679,3 @@ def logout_view(request):
     auth_logout(request)
     messages.success(request, "Vous avez été déconnecté avec succès.")
     return redirect("product_list")
-
-
-def logo_test(request):
-    """Temporary view to inspect logo assets rendering"""
-    return render(request, "logo_test.html")
