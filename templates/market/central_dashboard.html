@@ -5,235 +5,604 @@
 {% block meta_description %}Dashboard central SokoLetu : pilotage des boutiques, commandes, validations et livraisons.{% endblock %}
 
 {% block content %}
-<section class="bg-slate-950 text-white">
-  <div class="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
-    <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+<section class="bg-gradient-to-br from-slate-50 to-orange-50/30 border-b border-slate-100 text-slate-900">
+  <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
       <div>
-        <p class="text-sm font-semibold uppercase tracking-[0.16em] text-orange-300">Operations</p>
-        <h1 class="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Dashboard SokoLetu</h1>
-        <p class="mt-2 max-w-2xl text-sm text-slate-300">Pilotage central des boutiques, commandes, validations produit et notifications internes.</p>
+        <div class="flex items-center gap-2">
+          <span class="rounded-lg bg-orange-100 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-orange-600">Admin Panel</span>
+          <span class="h-1.5 w-1.5 rounded-full bg-orange-500 animate-pulse"></span>
+          <span class="text-xs font-semibold text-slate-500">Pilotage Central</span>
+        </div>
+        <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Dashboard SokoLetu</h1>
+        <p class="mt-2 max-w-2xl text-sm text-slate-500">Supervision des boutiques, commandes, validations de produits, livraisons et messagerie interne.</p>
       </div>
-      <div class="flex flex-wrap gap-2">
-        <a href="{% url 'admin_add_product' %}" class="inline-flex items-center gap-2 rounded-md bg-orange-500 px-4 py-2 text-sm font-bold text-white hover:bg-orange-600">
+      <div class="flex flex-wrap items-center gap-3">
+        <a href="{% url 'admin_add_product' %}" class="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-orange-600 transition duration-150">
           <i class="fa-solid fa-plus"></i> Ajouter un produit
         </a>
-        <a href="{% url 'product_list' %}" class="inline-flex items-center gap-2 rounded-md bg-white px-4 py-2 text-sm font-bold text-slate-950 hover:bg-orange-100">
+        <a href="{% url 'product_list' %}" class="inline-flex items-center gap-2 rounded-xl bg-white border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm hover:bg-slate-50 transition duration-150">
           <i class="fa-solid fa-shop"></i> Catalogue
         </a>
-        <a href="/admin/" target="_blank" class="inline-flex items-center gap-2 rounded-md border border-white/20 px-4 py-2 text-sm font-bold text-white hover:bg-white/10">
-          <i class="fa-solid fa-screwdriver-wrench"></i> Django admin
+        <a href="/admin/" target="_blank" class="inline-flex items-center gap-2 rounded-xl bg-white border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm hover:bg-slate-50 transition duration-150">
+          <i class="fa-solid fa-screwdriver-wrench text-orange-500"></i> Django Admin
         </a>
       </div>
     </div>
   </div>
 </section>
 
-<section class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-    <div class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-      <div class="flex items-center justify-between">
-        <p class="text-sm font-semibold text-slate-500">Boutiques</p>
-        <span class="rounded-md bg-cyan-50 px-2 py-1 text-cyan-700"><i class="fa-solid fa-store"></i></span>
+<section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+  <!-- Stat Cards -->
+  <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+    <!-- Boutiques -->
+    <div class="stat-card border border-slate-100 hover:border-slate-200 transition duration-200">
+      <span class="stat-icon stat-icon-cyan"><i class="fa-solid fa-store"></i></span>
+      <div>
+        <div class="stat-value text-slate-900">{{ shops|length }}</div>
+        <div class="stat-label">Boutiques</div>
       </div>
-      <p class="mt-3 text-3xl font-extrabold text-slate-950">{{ shops|length }}</p>
     </div>
-    <div class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-      <div class="flex items-center justify-between">
-        <p class="text-sm font-semibold text-slate-500">Produits</p>
-        <span class="rounded-md bg-emerald-50 px-2 py-1 text-emerald-700"><i class="fa-solid fa-box-open"></i></span>
+    <!-- Produits -->
+    <div class="stat-card border border-slate-100 hover:border-slate-200 transition duration-200">
+      <span class="stat-icon stat-icon-green"><i class="fa-solid fa-box-open"></i></span>
+      <div>
+        <div class="stat-value text-slate-900">{{ total_validated_products }}<span class="text-xs font-semibold text-slate-400">/{{ total_products }}</span></div>
+        <div class="stat-label">Produits</div>
       </div>
-      <p class="mt-3 text-3xl font-extrabold text-slate-950">{{ total_validated_products }}<span class="text-base font-bold text-slate-400">/{{ total_products }}</span></p>
     </div>
-    <div class="rounded-lg border border-amber-200 bg-amber-50 p-4 shadow-sm">
-      <div class="flex items-center justify-between">
-        <p class="text-sm font-semibold text-amber-800">A valider</p>
-        <span class="rounded-md bg-white px-2 py-1 text-amber-700"><i class="fa-solid fa-hourglass-half"></i></span>
+    <!-- A valider -->
+    <div class="stat-card border border-slate-100 hover:border-slate-200 transition duration-200">
+      <span class="stat-icon stat-icon-yellow"><i class="fa-solid fa-hourglass-half"></i></span>
+      <div>
+        <div class="stat-value text-slate-900">{{ pending_products|length }}</div>
+        <div class="stat-label">À valider</div>
       </div>
-      <p class="mt-3 text-3xl font-extrabold text-amber-950">{{ pending_products|length }}</p>
     </div>
-    <div class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-      <div class="flex items-center justify-between">
-        <p class="text-sm font-semibold text-slate-500">Commandes</p>
-        <span class="rounded-md bg-orange-50 px-2 py-1 text-orange-700"><i class="fa-solid fa-clipboard-list"></i></span>
+    <!-- Commandes -->
+    <div class="stat-card border border-slate-100 hover:border-slate-200 transition duration-200">
+      <span class="stat-icon stat-icon-orange"><i class="fa-solid fa-clipboard-list"></i></span>
+      <div>
+        <div class="stat-value text-slate-900">{{ pending_orders_count }}<span class="text-xs font-semibold text-slate-400">/{{ total_orders }}</span></div>
+        <div class="stat-label">Commandes</div>
       </div>
-      <p class="mt-3 text-3xl font-extrabold text-slate-950">{{ pending_orders_count }}<span class="text-base font-bold text-slate-400">/{{ total_orders }}</span></p>
     </div>
-    <div class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-      <div class="flex items-center justify-between">
-        <p class="text-sm font-semibold text-slate-500">Volume</p>
-        <span class="rounded-md bg-violet-50 px-2 py-1 text-violet-700"><i class="fa-solid fa-chart-line"></i></span>
+    <!-- Volume -->
+    <div class="stat-card border border-slate-100 hover:border-slate-200 transition duration-200">
+      <span class="stat-icon stat-icon-purple"><i class="fa-solid fa-chart-line"></i></span>
+      <div>
+        <div class="stat-value text-slate-900">{{ total_revenue|floatformat:0 }} <span class="text-xs font-semibold text-slate-400">FC</span></div>
+        <div class="stat-label">Volume d'affaires</div>
       </div>
-      <p class="mt-3 text-2xl font-extrabold text-slate-950">{{ total_revenue|floatformat:0 }}</p>
     </div>
   </div>
 
-  <div class="mt-6 grid gap-6 xl:grid-cols-[1.45fr_0.9fr]">
+  <div class="mt-8 grid gap-8 lg:grid-cols-[1.45fr_0.90fr]" x-data="{ activeTab: 'validation' }">
+    <!-- Left Column: Tabs and contents -->
     <div class="space-y-6">
-      <div class="rounded-lg border border-slate-200 bg-white shadow-sm">
-        <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-          <div>
-            <h2 class="text-lg font-extrabold text-slate-950">File de validation</h2>
-            <p class="text-sm text-slate-500">Produits soumis avant publication.</p>
-          </div>
-          <span class="rounded-full bg-amber-100 px-3 py-1 text-sm font-bold text-amber-800">{{ pending_products|length }}</span>
-        </div>
-        <div class="divide-y divide-slate-100">
-          {% for p in pending_products %}
-            <div class="grid gap-4 px-5 py-4 md:grid-cols-[1fr_auto] md:items-center">
-              <div class="flex min-w-0 gap-3">
-                {% if p.image %}
-                  <img src="{{ p.image.url }}" alt="{{ p.name }}" class="h-16 w-16 rounded-md object-cover">
-                {% else %}
-                  <div class="flex h-16 w-16 items-center justify-center rounded-md bg-slate-100 text-slate-400"><i class="fa-solid fa-image"></i></div>
-                {% endif %}
-                <div class="min-w-0">
-                  <a href="{% url 'product_detail' p.pk %}" class="font-bold text-slate-950 hover:text-orange-600">{{ p.name }}</a>
-                  <p class="mt-1 text-sm text-slate-500">{% if p.shop %}{{ p.shop.name }} · {% endif %}{{ p.category.name }} · {{ p.price }} {{ p.currency }}</p>
-                  <p class="mt-1 text-xs text-slate-400">{{ p.submitted_by_name|default:"Client" }} · {{ p.submitted_phone|default:"Sans telephone" }}</p>
-                </div>
-              </div>
-              <div class="flex gap-2">
-                <form method="post" action="{% url 'moderate_product' p.pk %}">
-                  {% csrf_token %}
-                  <input type="hidden" name="action" value="approve">
-                  <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                  <button class="rounded-md bg-emerald-600 px-3 py-2 text-sm font-bold text-white hover:bg-emerald-700" type="submit"><i class="fa-solid fa-check"></i></button>
-                </form>
-                <form method="post" action="{% url 'moderate_product' p.pk %}">
-                  {% csrf_token %}
-                  <input type="hidden" name="action" value="reject">
-                  <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                  <button class="rounded-md bg-rose-600 px-3 py-2 text-sm font-bold text-white hover:bg-rose-700" type="submit"><i class="fa-solid fa-xmark"></i></button>
-                </form>
-              </div>
-            </div>
-          {% empty %}
-            <div class="px-5 py-10 text-center text-slate-500">
-              <i class="fa-solid fa-circle-check mb-2 block text-3xl text-emerald-500"></i>
-              Aucun produit en attente.
-            </div>
-          {% endfor %}
-        </div>
+      
+      <!-- Tab Navigation -->
+      <div class="flex items-center gap-1 border-b border-slate-200 pb-px overflow-x-auto whitespace-nowrap scrollbar-thin">
+        
+        <!-- Tab: File de validation & Stock -->
+        <button @click="activeTab = 'validation'" 
+                class="flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition duration-150"
+                :class="activeTab === 'validation' ? 'border-orange-500 text-orange-600' : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700'">
+          <i class="fa-solid fa-hourglass-half"></i>
+          <span>Modération & Stock</span>
+          {% if pending_products %}
+            <span class="rounded-full px-2 py-0.5 text-xs font-bold" 
+                  :class="activeTab === 'validation' ? 'bg-orange-100 text-orange-700' : 'bg-slate-100 text-slate-600'">
+              {{ pending_products|length }}
+            </span>
+          {% endif %}
+        </button>
+
+        <!-- Tab: Commandes -->
+        <button @click="activeTab = 'orders'" 
+                class="flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition duration-150"
+                :class="activeTab === 'orders' ? 'border-orange-500 text-orange-600' : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700'">
+          <i class="fa-solid fa-clipboard-list"></i>
+          <span>Commandes</span>
+          {% if pending_orders_count %}
+            <span class="rounded-full px-2 py-0.5 text-xs font-bold"
+                  :class="activeTab === 'orders' ? 'bg-orange-100 text-orange-700' : 'bg-slate-100 text-slate-600'">
+              {{ pending_orders_count }}
+            </span>
+          {% endif %}
+        </button>
+
+        <!-- Tab: Livraisons -->
+        <button @click="activeTab = 'deliveries'" 
+                class="flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition duration-150"
+                :class="activeTab === 'deliveries' ? 'border-orange-500 text-orange-600' : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700'">
+          <i class="fa-solid fa-truck"></i>
+          <span>Livraisons</span>
+          {% if deliveries %}
+            <span class="rounded-full px-2 py-0.5 text-xs font-bold"
+                  :class="activeTab === 'deliveries' ? 'bg-orange-100 text-orange-700' : 'bg-slate-100 text-slate-600'">
+              {{ deliveries|length }}
+            </span>
+          {% endif %}
+        </button>
+
+        <!-- Tab: Boutiques -->
+        <button @click="activeTab = 'shops'" 
+                class="flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition duration-150"
+                :class="activeTab === 'shops' ? 'border-orange-500 text-orange-600' : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700'">
+          <i class="fa-solid fa-store"></i>
+          <span>Boutiques</span>
+          <span class="rounded-full px-2 py-0.5 text-xs font-bold"
+                :class="activeTab === 'shops' ? 'bg-orange-100 text-orange-700' : 'bg-slate-100 text-slate-600'">
+            {{ shops|length }}
+          </span>
+        </button>
+
+        <!-- Tab: Notifications -->
+        <button @click="activeTab = 'notifications'" 
+                class="flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition duration-150"
+                :class="activeTab === 'notifications' ? 'border-orange-500 text-orange-600' : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700'">
+          <i class="fa-solid fa-bell"></i>
+          <span>Notifications</span>
+          {% if unread_notifications %}
+            <span class="rounded-full px-2 py-0.5 text-xs font-bold bg-rose-100 text-rose-700 animate-pulse">
+              {{ unread_notifications }}
+            </span>
+          {% endif %}
+        </button>
+
       </div>
 
-      <div class="rounded-lg border border-slate-200 bg-white shadow-sm">
-        <div class="border-b border-slate-200 px-5 py-4">
-          <h2 class="text-lg font-extrabold text-slate-950">Commandes recentes</h2>
-          <p class="text-sm text-slate-500">Validation admin, livraison et messagerie interne.</p>
+      <!-- Tab Contents -->
+      <div class="mt-4">
+        
+        <!-- Tab Content: Validation & Stock -->
+        <div x-show="activeTab === 'validation'" x-transition:enter="transition ease-out duration-100" class="space-y-6">
+          
+          <!-- File de validation -->
+          <div class="rounded-2xl border border-slate-100 bg-white shadow-sm overflow-hidden">
+            <div class="flex items-center justify-between border-b border-slate-100 px-6 py-5 bg-slate-50/50">
+              <div>
+                <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                  <i class="fa-solid fa-circle-check text-amber-500"></i> File de validation
+                </h2>
+                <p class="text-xs text-slate-500 mt-1">Produits soumis par les boutiques en attente de publication.</p>
+              </div>
+              <span class="rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-xs font-bold text-amber-800">{{ pending_products|length }}</span>
+            </div>
+            <div class="divide-y divide-slate-100">
+              {% for p in pending_products %}
+                <div class="grid gap-4 px-6 py-5 md:grid-cols-[1fr_auto] md:items-center hover:bg-slate-50/50 transition">
+                  <div class="flex min-w-0 gap-4">
+                    {% if p.image %}
+                      <img src="{{ p.image.url }}" alt="{{ p.name }}" class="h-16 w-16 rounded-xl object-cover border border-slate-100 shadow-sm flex-shrink-0">
+                    {% else %}
+                      <div class="flex h-16 w-16 items-center justify-center rounded-xl bg-slate-50 border border-slate-100 text-slate-400 flex-shrink-0"><i class="fa-solid fa-image text-lg"></i></div>
+                    {% endif %}
+                    <div class="min-w-0">
+                      <a href="{% url 'product_detail' p.pk %}" class="font-bold text-slate-900 hover:text-orange-500 transition">{{ p.name }}</a>
+                      <p class="mt-1 text-xs text-slate-500 flex items-center gap-1.5 flex-wrap">
+                        {% if p.shop %}
+                          <span class="font-semibold text-slate-700"><i class="fa-solid fa-store text-xs mr-0.5"></i>{{ p.shop.name }}</span>
+                          <span class="text-slate-300">•</span>
+                        {% endif %}
+                        <span>{{ p.category.name }}</span>
+                        <span class="text-slate-300">•</span>
+                        <span class="font-bold text-orange-600">{{ p.price }} {{ p.currency }}</span>
+                      </p>
+                      <p class="mt-1 text-2xs text-slate-400 flex items-center gap-1">
+                        <i class="fa-solid fa-user text-2xs"></i> {{ p.submitted_by_name|default:"Client" }}
+                        <span class="text-slate-300">|</span>
+                        <i class="fa-solid fa-phone text-2xs"></i> {{ p.submitted_phone|default:"Sans téléphone" }}
+                      </p>
+                    </div>
+                  </div>
+                  <div class="flex gap-2">
+                    <form method="post" action="{% url 'moderate_product' p.pk %}">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="approve">
+                      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                      <button class="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-600 hover:text-white transition duration-150 flex items-center gap-1" type="submit" title="Valider le produit">
+                        <i class="fa-solid fa-check"></i> Valider
+                      </button>
+                    </form>
+                    <form method="post" action="{% url 'moderate_product' p.pk %}">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="reject">
+                      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                      <button class="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-600 hover:text-white transition duration-150 flex items-center gap-1" type="submit" title="Rejeter le produit">
+                        <i class="fa-solid fa-xmark"></i> Rejeter
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              {% empty %}
+                <div class="px-6 py-12 text-center text-slate-500">
+                  <i class="fa-solid fa-circle-check mb-3 block text-4xl text-emerald-500"></i>
+                  <p class="font-bold text-slate-800">Aucun produit en attente</p>
+                  <p class="text-xs text-slate-400 mt-1">Tous les produits soumis ont été traités.</p>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Alertes stock -->
+          <div class="rounded-2xl border border-slate-100 bg-white shadow-sm overflow-hidden">
+            <div class="border-b border-slate-100 px-6 py-5 bg-slate-50/50">
+              <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-triangle-exclamation text-rose-500"></i> Alertes stock bas
+              </h2>
+              <p class="text-xs text-slate-500 mt-1">Produits publiés dont la quantité restante est inférieure ou égale à 5.</p>
+            </div>
+            <div class="divide-y divide-slate-100">
+              {% for p in low_stock_products %}
+                <div class="flex items-center justify-between px-6 py-4 hover:bg-slate-50/50 transition">
+                  <div class="min-w-0">
+                    <a href="{% url 'product_detail' p.pk %}" class="font-bold text-slate-900 hover:text-orange-500 transition block truncate">{{ p.name }}</a>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                      {% if p.shop %}{{ p.shop.name }} · {% endif %}{{ p.category.name }}
+                    </p>
+                  </div>
+                  <span class="rounded-full bg-rose-50 border border-rose-100 px-2.5 py-1 text-xs font-bold text-rose-700">
+                    {{ p.stock_quantity }} en stock
+                  </span>
+                </div>
+              {% empty %}
+                <div class="px-6 py-8 text-center text-slate-400 text-sm">
+                  <i class="fa-solid fa-square-check mr-1 text-emerald-500"></i> Aucun produit en rupture de stock.
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+
         </div>
-        <div class="divide-y divide-slate-100">
-          {% for o in recent_orders %}
-            <div class="px-5 py-4">
-              <div class="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-start">
-                <div>
-                  <div class="flex flex-wrap items-center gap-2">
-                    <p class="font-extrabold text-slate-950">#{{ o.pk }} · {{ o.full_name }}</p>
-                    <span class="rounded-full bg-slate-100 px-2 py-1 text-xs font-bold text-slate-700">{{ o.get_status_display }}</span>
-                    {% if o.delivery %}
-                      <span class="rounded-full bg-orange-100 px-2 py-1 text-xs font-bold text-orange-700">{{ o.delivery.get_status_display }}</span>
+
+        <!-- Tab Content: Commandes -->
+        <div x-show="activeTab === 'orders'" x-transition:enter="transition ease-out duration-100" class="space-y-6" x-cloak>
+          
+          <div class="rounded-2xl border border-slate-100 bg-white shadow-sm overflow-hidden">
+            <div class="border-b border-slate-100 px-6 py-5 bg-slate-50/50">
+              <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-clipboard-list text-orange-500"></i> Commandes récentes
+              </h2>
+              <p class="text-xs text-slate-500 mt-1">Historique des commandes, changement de statut et messagerie interne.</p>
+            </div>
+            <div class="divide-y divide-slate-100">
+              {% for o in recent_orders %}
+                <div class="px-6 py-5 hover:bg-slate-50/50 transition">
+                  <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-sm font-extrabold text-slate-900">#{{ o.pk }} · {{ o.full_name }}</span>
+                        <span class="badge {% if o.status == 'pending' %}badge-warning{% elif o.status == 'completed' or o.status == 'delivered' %}badge-success{% elif o.status == 'cancelled' or o.status == 'refunded' %}badge-danger{% else %}badge-primary{% endif %}">
+                          {{ o.get_status_display }}
+                        </span>
+                        {% if o.delivery %}
+                          <span class="badge badge-cyan">
+                            <i class="fa-solid fa-truck text-3xs mr-0.5"></i> {{ o.delivery.get_status_display }}
+                          </span>
+                        {% endif %}
+                      </div>
+                      <p class="mt-1 text-sm text-slate-600 font-semibold">{{ o.quantity }} x {{ o.product.name }} · <span class="text-orange-600">{{ o.total_amount }} {{ o.product.currency }}</span></p>
+                      <p class="mt-1 text-xs text-slate-400 flex items-center gap-1.5 flex-wrap">
+                        <span><i class="fa-solid fa-phone text-3xs mr-0.5"></i> {{ o.phone }}</span>
+                        <span>•</span>
+                        <span><i class="fa-solid fa-location-dot text-3xs mr-0.5"></i> {{ o.address }}</span>
+                        {% if o.product.shop %}
+                          <span>•</span>
+                          <span><i class="fa-solid fa-store text-3xs mr-0.5"></i> {{ o.product.shop.name }}</span>
+                        {% endif %}
+                      </p>
+                      <p class="mt-2 text-2xs text-slate-500">
+                        Sous-total : {{ o.subtotal_amount }} · Livraison : {{ o.delivery_fee }} · Comm. : {{ o.platform_commission }}
+                      </p>
+                    </div>
+                    
+                    <form method="post" action="{% url 'update_order_status' o.pk %}" class="flex items-center gap-1.5 self-start">
+                      {% csrf_token %}
+                      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                      <select name="status" class="rounded-xl border-slate-200 text-xs py-1.5 pl-3 pr-8 focus:border-orange-500 focus:ring-orange-500 bg-white">
+                        {% for value,label in order_status_choices %}
+                          <option value="{{ value }}" {% if value == o.status %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                      </select>
+                      <button class="rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-orange-600 transition" type="submit">OK</button>
+                    </form>
+                  </div>
+
+                  <!-- Messages de la commande -->
+                  <div class="mt-4 bg-slate-50 rounded-xl p-3 border border-slate-100">
+                    <form method="post" action="{% url 'add_order_message' o.pk %}" class="flex gap-2">
+                      {% csrf_token %}
+                      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                      <input name="body" class="min-w-0 flex-1 rounded-lg border-slate-200 text-xs px-3 py-1.5 focus:border-orange-500 focus:ring-orange-500" placeholder="Ajouter une note de suivi interne...">
+                      <button class="rounded-lg bg-orange-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-orange-600 transition" type="submit">Enregistrer</button>
+                    </form>
+                    
+                    {% if o.messages.all %}
+                      <div class="mt-3 space-y-1.5 border-t border-slate-200/60 pt-2">
+                        {% for msg in o.messages.all|slice:":3" %}
+                          <p class="text-2xs text-slate-600 bg-white px-2.5 py-1.5 rounded-lg border border-slate-100">
+                            <span class="font-extrabold text-slate-900 mr-1">[{{ msg.get_sender_display }}]:</span> {{ msg.body }}
+                          </p>
+                        {% endfor %}
+                      </div>
                     {% endif %}
                   </div>
-                  <p class="mt-1 text-sm text-slate-600">{{ o.quantity }} x {{ o.product.name }} · {{ o.total_amount }} {{ o.product.currency }}</p>
-                  <p class="mt-1 text-xs text-slate-400">{{ o.phone }} · {{ o.address }}{% if o.product.shop %} · {{ o.product.shop.name }}{% endif %}</p>
-                  <p class="mt-2 text-xs text-slate-500">
-                    Sous-total {{ o.subtotal_amount }} · Livraison {{ o.delivery_fee }} · Commission {{ o.platform_commission }}
-                  </p>
                 </div>
-                <form method="post" action="{% url 'update_order_status' o.pk %}" class="flex gap-2">
-                  {% csrf_token %}
-                  <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                  <select name="status" class="rounded-md border-slate-300 text-xs">
-                    {% for value,label in order_status_choices %}
-                      <option value="{{ value }}" {% if value == o.status %}selected{% endif %}>{{ label }}</option>
-                    {% endfor %}
-                  </select>
-                  <button class="rounded-md bg-slate-950 px-3 py-2 text-xs font-bold text-white" type="submit">OK</button>
-                </form>
+              {% empty %}
+                <div class="px-6 py-12 text-center text-slate-500">
+                  <i class="fa-solid fa-inbox mb-2 block text-3xl text-slate-300"></i>
+                  Aucune commande enregistrée.
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Tab Content: Livraisons -->
+        <div x-show="activeTab === 'deliveries'" x-transition:enter="transition ease-out duration-100" class="space-y-6" x-cloak>
+          
+          <div class="rounded-2xl border border-slate-100 bg-white shadow-sm overflow-hidden">
+            <div class="border-b border-slate-100 px-6 py-5 bg-slate-50/50">
+              <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-truck text-orange-500"></i> Suivi des Livraisons
+              </h2>
+              <p class="text-xs text-slate-500 mt-1">Mise à jour des adresses, assignation des livreurs et statut de transit.</p>
+            </div>
+            <div class="divide-y divide-slate-100">
+              {% for delivery in deliveries %}
+                <div class="px-6 py-5 hover:bg-slate-50/50 transition">
+                  <form method="post" action="{% url 'update_delivery' delivery.pk %}" class="grid gap-4 md:grid-cols-[1fr_1.2fr] md:items-start">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    
+                    <div class="space-y-2">
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <span class="font-extrabold text-slate-900">Commande #{{ delivery.order_id }}</span>
+                          <span class="badge badge-cyan">{{ delivery.get_status_display }}</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                          Client : <span class="font-semibold text-slate-700">{{ delivery.order.full_name }}</span>
+                        </p>
+                        <p class="text-xs text-slate-600 font-semibold mt-1">
+                          Produit : {{ delivery.order.product.name }} {% if delivery.order.product.shop %}({{ delivery.order.product.shop.name }}){% endif %}
+                        </p>
+                      </div>
+                      
+                      <div class="space-y-1">
+                        <label class="text-3xs font-semibold uppercase tracking-wider text-slate-400 block">Statut de livraison</label>
+                        <select name="status" class="w-full rounded-xl border-slate-200 text-xs py-1.5 focus:border-orange-500 focus:ring-orange-500">
+                          {% for value,label in delivery_status_choices %}
+                            <option value="{{ value }}" {% if value == delivery.status %}selected{% endif %}>{{ label }}</option>
+                          {% endfor %}
+                        </select>
+                      </div>
+
+                      <div class="space-y-1">
+                        <label class="text-3xs font-semibold uppercase tracking-wider text-slate-400 block">Livreur assigné</label>
+                        <input name="assigned_to" value="{{ delivery.assigned_to }}" class="w-full rounded-xl border-slate-200 text-xs px-3 py-1.5 focus:border-orange-500" placeholder="Nom du livreur / Société">
+                      </div>
+                    </div>
+
+                    <div class="space-y-2">
+                      <div class="grid gap-2 grid-cols-2">
+                        <div class="space-y-1">
+                          <label class="text-3xs font-semibold uppercase tracking-wider text-slate-400 block">Adresse de retrait</label>
+                          <input name="pickup_address" value="{{ delivery.pickup_address }}" class="w-full rounded-xl border-slate-200 text-xs px-3 py-1.5 focus:border-orange-500" placeholder="Boutique de retrait">
+                        </div>
+                        <div class="space-y-1">
+                          <label class="text-3xs font-semibold uppercase tracking-wider text-slate-400 block">Adresse de livraison</label>
+                          <input name="delivery_address" value="{{ delivery.delivery_address }}" class="w-full rounded-xl border-slate-200 text-xs px-3 py-1.5 focus:border-orange-500" placeholder="Destination">
+                        </div>
+                      </div>
+
+                      <div class="space-y-1">
+                        <label class="text-3xs font-semibold uppercase tracking-wider text-slate-400 block">Instructions & Repères</label>
+                        <textarea name="description" rows="2" class="w-full rounded-xl border-slate-200 text-xs px-3 py-1.5 focus:border-orange-500" placeholder="Indications géographiques, contact alternatif...">{{ delivery.description }}</textarea>
+                      </div>
+
+                      <button class="w-full rounded-xl bg-slate-900 py-2 text-xs font-bold text-white hover:bg-orange-500 transition duration-150" type="submit">
+                        Enregistrer les modifications
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              {% empty %}
+                <div class="px-6 py-12 text-center text-slate-500">
+                  <i class="fa-solid fa-truck-fast mb-2 block text-3xl text-slate-300"></i>
+                  Aucune livraison en cours d'acheminement.
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Tab Content: Boutiques -->
+        <div x-show="activeTab === 'shops'" x-transition:enter="transition ease-out duration-100" class="space-y-6" x-cloak>
+          
+          <div class="rounded-2xl border border-slate-100 bg-white shadow-sm overflow-hidden">
+            <div class="border-b border-slate-100 px-6 py-5 bg-slate-50/50">
+              <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-store text-orange-500"></i> Boutiques Partenaires
+              </h2>
+              <p class="text-xs text-slate-500 mt-1">Liste des boutiques partenaires, produits publiés et en attente.</p>
+            </div>
+            <div class="divide-y divide-slate-100">
+              {% for s in shops %}
+                <div class="flex items-center justify-between px-6 py-4 hover:bg-slate-50/50 transition">
+                  <div class="min-w-0">
+                    <span class="font-bold text-slate-900 block truncate">{{ s.name }}</span>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                      Propriétaire : <span class="font-semibold text-slate-700">{{ s.owner.get_full_name|default:s.owner.username }}</span>
+                      {% if s.phone %} · Tél : {{ s.phone }}{% endif %}
+                    </p>
+                    <p class="text-2xs text-slate-400 mt-1">
+                      <span class="rounded bg-emerald-50 px-1.5 py-0.5 text-emerald-700 font-bold">{{ s.product_count }} validés</span>
+                      {% if s.pending_count %}
+                        <span class="rounded bg-amber-50 px-1.5 py-0.5 text-amber-700 font-bold ml-1">{{ s.pending_count }} en attente</span>
+                      {% endif %}
+                    </p>
+                  </div>
+                  
+                  <a href="{% url 'shop_dashboard' s.slug %}" class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:border-orange-500 hover:text-orange-600 transition flex items-center gap-1.5">
+                    Gérer <i class="fa-solid fa-arrow-right text-3xs"></i>
+                  </a>
+                </div>
+              {% empty %}
+                <div class="px-6 py-12 text-center text-slate-500">
+                  <i class="fa-solid fa-store mb-2 block text-3xl text-slate-300"></i>
+                  Aucune boutique créée sur la plateforme.
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Tab Content: Notifications -->
+        <div x-show="activeTab === 'notifications'" x-transition:enter="transition ease-out duration-100" class="space-y-6" x-cloak>
+          
+          <div class="rounded-2xl border border-slate-100 bg-white shadow-sm overflow-hidden">
+            <div class="flex items-center justify-between border-b border-slate-100 px-6 py-5 bg-slate-50/50">
+              <div>
+                <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                  <i class="fa-solid fa-bell text-orange-500"></i> Centre de notifications
+                </h2>
+                <p class="text-xs text-slate-500 mt-1">Alertes système, nouveaux messages et évènements récents.</p>
               </div>
-              <form method="post" action="{% url 'add_order_message' o.pk %}" class="mt-3 flex gap-2">
+              <form method="post" action="{% url 'mark_all_notifications_read' %}">
                 {% csrf_token %}
                 <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                <input name="body" class="min-w-0 flex-1 rounded-md border-slate-300 text-sm" placeholder="Message interne pour cette commande">
-                <button class="rounded-md bg-orange-500 px-3 py-2 text-xs font-bold text-white hover:bg-orange-600" type="submit">Ajouter</button>
+                <button class="text-xs font-bold text-orange-600 hover:text-orange-800 transition bg-orange-50 border border-orange-100 px-3 py-1.5 rounded-xl" type="submit">
+                  <i class="fa-solid fa-check-double mr-0.5"></i> Tout marquer comme lu
+                </button>
               </form>
-              {% if o.messages.all %}
-                <div class="mt-3 space-y-1">
-                  {% for msg in o.messages.all|slice:":2" %}
-                    <p class="rounded-md bg-slate-50 px-3 py-2 text-xs text-slate-600">
-                      <span class="font-bold">{{ msg.get_sender_display }}:</span> {{ msg.body|truncatechars:120 }}
-                    </p>
-                  {% endfor %}
-                </div>
-              {% endif %}
             </div>
-          {% empty %}
-            <div class="px-5 py-8 text-center text-slate-500">Aucune commande.</div>
-          {% endfor %}
+            <div class="divide-y divide-slate-100">
+              {% for n in notifications %}
+                <div class="px-6 py-4 transition {% if not n.is_read %}bg-orange-50/40{% endif %}">
+                  <div class="flex items-start gap-4">
+                    <span class="mt-1 rounded-xl px-2.5 py-1.5 text-xs text-white shadow-sm flex-shrink-0
+                      {% if n.notification_type == 'order' %}bg-orange-500{% elif n.notification_type == 'product' %}bg-amber-500{% elif n.notification_type == 'message' %}bg-cyan-500{% else %}bg-slate-700{% endif %}">
+                      <i class="fa-solid 
+                        {% if n.notification_type == 'order' %}fa-clipboard-list{% elif n.notification_type == 'product' %}fa-box-open{% elif n.notification_type == 'message' %}fa-comment{% else %}fa-bell{% endif %}"></i>
+                    </span>
+                    
+                    <div class="min-w-0 flex-1">
+                      {% if n.action_url %}
+                        <a href="{{ n.action_url }}" class="font-bold text-slate-900 hover:text-orange-500 transition block">{{ n.title }}</a>
+                      {% else %}
+                        <p class="font-bold text-slate-900">{{ n.title }}</p>
+                      {% endif %}
+                      <p class="mt-1 text-sm text-slate-500">{{ n.body }}</p>
+                      <p class="mt-1.5 text-3xs text-slate-400">
+                        <i class="fa-solid fa-clock mr-0.5"></i> {{ n.created_at|date:"d M Y, H:i" }}
+                      </p>
+                    </div>
+
+                    {% if not n.is_read %}
+                      <form method="post" action="{% url 'mark_notification_read' n.pk %}" class="flex-shrink-0">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button class="text-slate-300 hover:text-emerald-600 transition" type="submit" title="Marquer comme lu">
+                          <i class="fa-solid fa-circle-check text-base"></i>
+                        </button>
+                      </form>
+                    {% endif %}
+                  </div>
+                </div>
+              {% empty %}
+                <div class="px-6 py-12 text-center text-slate-500">
+                  <i class="fa-solid fa-bell-slash mb-2 block text-3xl text-slate-300"></i>
+                  Aucune notification.
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+
         </div>
+
       </div>
+
     </div>
 
-    <aside class="space-y-6">
-      {% include "market/_notifications.html" %}
-
-      <div class="rounded-lg border border-slate-200 bg-white shadow-sm">
-        <div class="border-b border-slate-200 px-5 py-4"><h2 class="text-lg font-extrabold text-slate-950">Boutiques</h2></div>
-        <div class="divide-y divide-slate-100">
-          {% for s in shops %}
-            <a href="{% url 'shop_dashboard' s.slug %}" class="flex items-center justify-between px-5 py-3 hover:bg-slate-50">
-              <span class="min-w-0"><span class="block truncate font-bold text-slate-900">{{ s.name }}</span><span class="text-xs text-slate-500">{{ s.product_count }} publies · {{ s.pending_count }} attente</span></span>
-              <i class="fa-solid fa-arrow-right text-slate-300"></i>
-            </a>
-          {% empty %}
-            <div class="px-5 py-8 text-center text-slate-500">Aucune boutique.</div>
-          {% endfor %}
-        </div>
-      </div>
-
-      <div class="rounded-lg border border-slate-200 bg-white shadow-sm">
-        <div class="border-b border-slate-200 px-5 py-4">
-          <h2 class="text-lg font-extrabold text-slate-950">Livraisons</h2>
-          <p class="text-sm text-slate-500">Adresses et suivi admin, sans cartographie.</p>
-        </div>
-        <div class="divide-y divide-slate-100">
-          {% for delivery in deliveries %}
-            <form method="post" action="{% url 'update_delivery' delivery.pk %}" class="space-y-3 px-5 py-4">
-              {% csrf_token %}
-              <input type="hidden" name="next" value="{{ request.get_full_path }}">
-              <div>
-                <p class="font-bold text-slate-900">Commande #{{ delivery.order_id }}</p>
-                <p class="text-sm text-slate-500">{{ delivery.order.full_name }} · {{ delivery.order.product.name }}</p>
-              </div>
-              <select name="status" class="w-full rounded-md border-slate-300 text-sm">
-                {% for value,label in delivery_status_choices %}
-                  <option value="{{ value }}" {% if value == delivery.status %}selected{% endif %}>{{ label }}</option>
-                {% endfor %}
-              </select>
-              <input name="pickup_address" value="{{ delivery.pickup_address }}" class="w-full rounded-md border-slate-300 text-sm" placeholder="Adresse de retrait">
-              <input name="delivery_address" value="{{ delivery.delivery_address }}" class="w-full rounded-md border-slate-300 text-sm" placeholder="Adresse de livraison">
-              <input name="assigned_to" value="{{ delivery.assigned_to }}" class="w-full rounded-md border-slate-300 text-sm" placeholder="Responsable/livreur">
-              <textarea name="description" rows="2" class="w-full rounded-md border-slate-300 text-sm" placeholder="Description, reperes, instructions">{{ delivery.description }}</textarea>
-              <button class="w-full rounded-md bg-slate-950 px-3 py-2 text-sm font-bold text-white hover:bg-slate-800" type="submit">Mettre a jour la livraison</button>
-            </form>
-          {% empty %}
-            <div class="px-5 py-8 text-center text-slate-500">Aucune livraison active.</div>
-          {% endfor %}
-        </div>
-      </div>
-
-      <div class="rounded-lg border border-slate-200 bg-white shadow-sm">
-        <div class="border-b border-slate-200 px-5 py-4"><h2 class="text-lg font-extrabold text-slate-950">Alertes stock</h2></div>
-        <div class="divide-y divide-slate-100">
-          {% for p in low_stock_products %}
-            <div class="px-5 py-3">
-              <p class="font-bold text-slate-900">{{ p.name }}</p>
-              <p class="text-sm text-rose-600">{{ p.stock_quantity }} en stock · {% if p.shop %}{{ p.shop.name }}{% endif %}</p>
+    <!-- Right Column: CRUD & Quick Actions Panel -->
+    <aside class="space-y-6 lg:self-start lg:sticky lg:top-24">
+      
+      <div class="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+        <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2 pb-4 border-b border-slate-100">
+          <i class="fa-solid fa-sliders text-orange-500"></i> Actions de Gestion (CRUD)
+        </h2>
+        
+        <div class="mt-5 space-y-5">
+          
+          <!-- CRUD Section: Produits -->
+          <div>
+            <span class="text-3xs font-semibold uppercase tracking-wider text-slate-400 block mb-2">Produits</span>
+            <div class="space-y-2">
+              <a href="{% url 'admin_add_product' %}" class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 border border-slate-100 text-xs font-bold text-slate-700 hover:bg-orange-50/50 hover:text-orange-600 hover:border-orange-100 transition duration-150">
+                <span class="flex items-center gap-2"><i class="fa-solid fa-plus text-slate-400"></i> Ajouter un produit</span>
+                <i class="fa-solid fa-chevron-right text-3xs text-slate-300"></i>
+              </a>
+              <a href="/admin/catalog/product/" target="_blank" class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 border border-slate-100 text-xs font-bold text-slate-700 hover:bg-orange-50/50 hover:text-orange-600 hover:border-orange-100 transition duration-150">
+                <span class="flex items-center gap-2"><i class="fa-solid fa-boxes-stacked text-slate-400"></i> Gérer dans Django Admin</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-3xs text-slate-300"></i>
+              </a>
             </div>
-          {% empty %}
-            <div class="px-5 py-8 text-center text-slate-500">Aucune alerte stock.</div>
-          {% endfor %}
+          </div>
+
+          <!-- CRUD Section: Boutiques -->
+          <div>
+            <span class="text-3xs font-semibold uppercase tracking-wider text-slate-400 block mb-2">Boutiques</span>
+            <div class="space-y-2">
+              <a href="/admin/catalog/shop/" target="_blank" class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 border border-slate-100 text-xs font-bold text-slate-700 hover:bg-orange-50/50 hover:text-orange-600 hover:border-orange-100 transition duration-150">
+                <span class="flex items-center gap-2"><i class="fa-solid fa-store text-slate-400"></i> Gérer dans Django Admin</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-3xs text-slate-300"></i>
+              </a>
+            </div>
+          </div>
+
+          <!-- CRUD Section: Commandes & Livraisons -->
+          <div>
+            <span class="text-3xs font-semibold uppercase tracking-wider text-slate-400 block mb-2">Commandes & Logistique</span>
+            <div class="space-y-2">
+              <a href="/admin/orders/order/" target="_blank" class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 border border-slate-100 text-xs font-bold text-slate-700 hover:bg-orange-50/50 hover:text-orange-600 hover:border-orange-100 transition duration-150">
+                <span class="flex items-center gap-2"><i class="fa-solid fa-clipboard-list text-slate-400"></i> Gérer les commandes</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-3xs text-slate-300"></i>
+              </a>
+              <a href="/admin/orders/delivery/" target="_blank" class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 border border-slate-100 text-xs font-bold text-slate-700 hover:bg-orange-50/50 hover:text-orange-600 hover:border-orange-100 transition duration-150">
+                <span class="flex items-center gap-2"><i class="fa-solid fa-truck-fast text-slate-400"></i> Gérer les livraisons</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-3xs text-slate-300"></i>
+              </a>
+            </div>
+          </div>
+
+          <!-- CRUD Section: Notifications -->
+          <div>
+            <span class="text-3xs font-semibold uppercase tracking-wider text-slate-400 block mb-2">Notifications</span>
+            <div class="space-y-2">
+              <a href="/admin/messaging/notification/" target="_blank" class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 border border-slate-100 text-xs font-bold text-slate-700 hover:bg-orange-50/50 hover:text-orange-600 hover:border-orange-100 transition duration-150">
+                <span class="flex items-center gap-2"><i class="fa-solid fa-bell text-slate-400"></i> Gérer dans Django Admin</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-3xs text-slate-300"></i>
+              </a>
+              <form method="post" action="{% url 'mark_all_notifications_read' %}" class="block">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit" class="w-full flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 border border-slate-100 text-xs font-bold text-slate-700 hover:bg-orange-50/50 hover:text-orange-600 hover:border-orange-100 transition duration-150 text-left">
+                  <span class="flex items-center gap-2"><i class="fa-solid fa-check-double text-slate-400"></i> Tout marquer comme lu</span>
+                  <i class="fa-solid fa-check text-3xs text-slate-300"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+
         </div>
       </div>
+
     </aside>
   </div>
 </section>

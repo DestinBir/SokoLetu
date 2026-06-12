@@ -206,7 +206,7 @@
           {% endif %}
         </div>
 
-        <!-- Compte -->
+        <!-- Compte 
         <div>
           <h4>Compte</h4>
           {% if user.is_authenticated %}
@@ -218,24 +218,26 @@
             <a href="{% url 'login' %}" class="nav-link">Connexion</a>
             <a href="{% url 'register' %}" class="nav-link">Créer un compte</a>
           {% endif %}
-        </div>
+        </div>-->
 
         <!-- Contact & Social -->
         <div>
           <h4>Nous suivre</h4>
           <a href="#" class="social-link">
-            <i class="fa-brands fa-facebook w-4"></i> Facebook
+            <i class="fa-brands fa-facebook w-4"></i> 
           </a>
           <a href="#" class="social-link">
-            <i class="fa-brands fa-twitter w-4"></i> Twitter
+            <i class="fa-brands fa-linkedin w-4"></i> 
           </a>
           <a href="#" class="social-link">
-            <i class="fa-brands fa-instagram w-4"></i> Instagram
+            <i class="fa-brands fa-instagram w-4"></i>
           </a>
           <a href="#" class="social-link">
-            <i class="fa-brands fa-youtube w-4"></i> YouTube
+            <i class="fa-brands fa-youtube w-4"></i>
           </a>
-          <h4 class="mt-6">Paiements</h4>
+        </div>
+        <div>
+          <h4>Paiements</h4>
           <div class="flex items-center gap-2 mt-1">
             <img src="{% static 'images/social_icons/paypal.svg' %}" alt="PayPal" class="h-7 opacity-80 hover:opacity-100 transition-opacity">
             <img src="{% static 'images/social_icons/stripe.svg' %}" alt="Stripe" class="h-7 opacity-80 hover:opacity-100 transition-opacity">
