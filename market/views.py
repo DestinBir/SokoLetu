@@ -47,7 +47,10 @@ def _notifications_for_user(user):
 
 @login_required
 def dashboard_home(request):
-    """Personal dashboard landing page outside Django admin."""
+    """Unified dashboard landing page. Staff users see the central admin dashboard;
+    regular users see their personal shop dashboard."""
+    if request.user.is_staff:
+        return central_dashboard(request)
     user_shops = Shop.objects.filter(owner=request.user).order_by("name")
     notifications = _notifications_for_user(request.user)[:6]
     unread_notifications = _notifications_for_user(request.user).filter(is_read=False).count()
@@ -60,12 +63,7 @@ def dashboard_home(request):
             "shops": user_shops.count(),
             "products": Product.objects.filter(shop__in=user_shops).count(),
             "orders": Order.objects.filter(product__shop__in=user_shops).count(),
-            "pending_products": Product.objects.filter(
-                Q(shop__in=user_shops) | Q(status=Product.STATUS_PENDING),
-                status=Product.STATUS_PENDING,
-            ).count()
-            if request.user.is_staff
-            else Product.objects.filter(shop__in=user_shops, status=Product.STATUS_PENDING).count(),
+            "pending_products": Product.objects.filter(shop__in=user_shops, status=Product.STATUS_PENDING).count(),
         },
     }
     return render(request, "market/dashboard.html", context)
