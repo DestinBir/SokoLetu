@@ -671,3 +671,11 @@ def update_cart_quantity(request, product_id):
         messages.error(request, "Erreur lors de la mise à jour.")
     
     return redirect('view_cart')
+
+
+def logout_view(request):
+    """Custom logout view that handles GET and POST requests, compatible with Django 5.x+"""
+    from django.contrib.auth import logout as auth_logout
+    auth_logout(request)
+    messages.success(request, "Vous avez été déconnecté avec succès.")
+    return redirect("product_list")

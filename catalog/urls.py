@@ -14,7 +14,7 @@ urlpatterns = [
     ),
     path(
         "deconnexion/",
-        auth_views.LogoutView.as_view(next_page="product_list"),
+        views.logout_view,
         name="logout",
     ),
     path("produits/nouveau/", views.submit_product, name="submit_product"),
