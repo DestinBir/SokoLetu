@@ -29,6 +29,8 @@ INSTALLED_APPS = [
     "messaging",
     # Legacy market app - updated to use new domain models
     "market",
+    # Auto-reload in development
+    "django_browser_reload",
 ]
 
 MIDDLEWARE = [
@@ -39,6 +41,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    # Auto-reload in development
+    "django_browser_reload.middleware.BrowserReloadMiddleware",
 ]
 
 ROOT_URLCONF = "sokoletu.urls"
