@@ -5,7 +5,6 @@
 
 {% block header_title %}
 <div>
-  <p class="text-2xs font-bold uppercase tracking-widest text-orange-400">Gestion</p>
   <h1 class="text-lg font-extrabold text-white tracking-tight">Notifications</h1>
 </div>
 {% endblock %}
@@ -14,7 +13,7 @@
 <form method="post" action="{% url 'mark_all_notifications_read' %}">
   {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
   <button type="submit" class="inline-flex items-center gap-1.5 rounded-lg bg-orange-500/10 border border-orange-500/20 px-3.5 py-2 text-xs font-bold text-orange-400 hover:bg-orange-500/20 transition-all">
-    <i class="fa-solid fa-check-double"></i> Tout marquer comme lu
+    <i class="fa-solid fa-check-double"></i> <span class="hidden sm:inline">Tout marquer comme lu</span>
   </button>
 </form>
 {% endblock %}

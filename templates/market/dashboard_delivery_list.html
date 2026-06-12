@@ -5,14 +5,13 @@
 
 {% block header_title %}
 <div>
-  <p class="text-2xs font-bold uppercase tracking-widest text-orange-400">Gestion</p>
   <h1 class="text-lg font-extrabold text-white tracking-tight">Livraisons</h1>
 </div>
 {% endblock %}
 
 {% block header_actions %}
 <a href="{% url 'product_list' %}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/50 px-3.5 py-2 text-xs font-bold text-slate-300 hover:text-white hover:border-slate-600 transition-all">
-  <i class="fa-solid fa-store"></i> Catalogue
+  <i class="fa-solid fa-store"></i> <span class="hidden sm:inline">Catalogue</span>
 </a>
 {% endblock %}
 

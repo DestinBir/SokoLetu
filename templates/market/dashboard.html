@@ -18,9 +18,13 @@
 {% endblock %}
 
 {% block content %}
-<div class="flex min-h-screen bg-slate-950">
+<div class="flex min-h-screen bg-slate-950" x-data="{ sidebarOpen: false }">
+
+  <!-- Mobile overlay -->
+  <div x-show="sidebarOpen" @click="sidebarOpen = false" x-cloak class="fixed inset-0 z-40 bg-black/50 lg:hidden" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"></div>
+
   <!-- Sidebar -->
-  <aside class="w-64 bg-slate-950 border-r border-slate-800/60 flex flex-col flex-shrink-0">
+  <aside class="fixed inset-y-0 left-0 z-50 w-64 bg-slate-950 border-r border-slate-800/60 flex flex-col flex-shrink-0 transition-transform duration-200 lg:static lg:translate-x-0" :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'">
     <div class="h-16 flex items-center gap-3 px-5 border-b border-slate-800/60">
       <img src="{% static 'images/logo_black.png' %}" alt="" class="h-8 w-auto brightness-0 invert">
       <span class="text-lg font-extrabold text-white tracking-tight">Soko<span class="text-orange-500">Letu</span></span>
@@ -72,76 +76,80 @@
   </aside>
 
   <!-- Main content -->
-  <div class="flex-1 flex flex-col min-h-screen bg-slate-900">
+  <div class="flex-1 flex flex-col min-h-screen min-w-0 bg-slate-900">
     <header class="bg-slate-900/80 backdrop-blur-sm border-b border-slate-800/60 sticky top-0 z-30">
-      <div class="px-6 h-16 flex items-center justify-between">
-        <div>
-          <p class="text-2xs font-bold uppercase tracking-widest text-orange-400">Dashboard</p>
-          <h1 class="text-lg font-extrabold text-white tracking-tight">Bonjour, {{ user.first_name|default:user.username }}</h1>
+      <div class="px-4 lg:px-6 h-16 flex items-center gap-3">
+        <button @click="sidebarOpen = !sidebarOpen" class="lg:hidden flex items-center justify-center h-10 w-10 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 transition -ml-2">
+          <i class="fa-solid fa-bars text-lg" x-show="!sidebarOpen"></i>
+          <i class="fa-solid fa-xmark text-lg" x-show="sidebarOpen" x-cloak></i>
+        </button>
+        <div class="flex-1 min-w-0">
+          <p class="text-2xs font-bold uppercase tracking-widest text-orange-400 truncate">Dashboard</p>
+          <h1 class="text-lg font-extrabold text-white tracking-tight truncate">Bonjour, {{ user.first_name|default:user.username }}</h1>
         </div>
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2 flex-shrink-0">
           {% if user.is_staff %}
-          <a href="{% url 'central_dashboard' %}" class="inline-flex items-center gap-1.5 rounded-lg bg-orange-500 px-3.5 py-2 text-xs font-bold text-white hover:bg-orange-600 transition-all">
-            <i class="fa-solid fa-chart-simple"></i> Operations
+          <a href="{% url 'central_dashboard' %}" class="inline-flex items-center gap-1.5 rounded-lg bg-orange-500 px-3 py-2 text-xs font-bold text-white hover:bg-orange-600 transition-all">
+            <i class="fa-solid fa-chart-simple"></i> <span class="hidden sm:inline">Operations</span>
           </a>
           {% endif %}
-          <a href="{% url 'submit_product' %}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/50 px-3.5 py-2 text-xs font-bold text-slate-300 hover:text-white hover:border-slate-600 transition-all">
-            <i class="fa-solid fa-plus"></i> Nouveau produit
+          <a href="{% url 'submit_product' %}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/50 px-3 py-2 text-xs font-bold text-slate-300 hover:text-white hover:border-slate-600 transition-all">
+            <i class="fa-solid fa-plus"></i> <span class="hidden sm:inline">Nouveau produit</span>
           </a>
         </div>
       </div>
     </header>
 
-    <div class="flex-1 overflow-y-auto p-6">
+    <div class="flex-1 overflow-y-auto p-4 lg:p-6">
       <!-- KPI Cards -->
-      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <div class="stat-card rounded-xl bg-slate-800/60 border border-slate-700/50 p-5 shadow-sm">
-          <div class="flex items-center gap-4">
-            <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-400 text-base"><i class="fa-solid fa-store"></i></div>
-            <div>
-              <p class="text-2xl font-extrabold text-white leading-none">{{ stats.shops }}</p>
-              <p class="text-xs font-semibold text-slate-400 mt-1">Mes boutiques</p>
+      <div class="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-4 mb-6 lg:mb-8">
+        <div class="stat-card rounded-xl bg-slate-800/60 border border-slate-700/50 p-4 lg:p-5 shadow-sm">
+          <div class="flex items-center gap-3 lg:gap-4">
+            <div class="flex h-10 w-10 lg:h-11 lg:w-11 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-400 text-sm lg:text-base"><i class="fa-solid fa-store"></i></div>
+            <div class="min-w-0">
+              <p class="text-xl lg:text-2xl font-extrabold text-white leading-none">{{ stats.shops }}</p>
+              <p class="text-2xs lg:text-xs font-semibold text-slate-400 mt-0.5 lg:mt-1 truncate">Boutiques</p>
             </div>
           </div>
         </div>
-        <div class="stat-card rounded-xl bg-slate-800/60 border border-slate-700/50 p-5 shadow-sm">
-          <div class="flex items-center gap-4">
-            <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400 text-base"><i class="fa-solid fa-box-open"></i></div>
-            <div>
-              <p class="text-2xl font-extrabold text-white leading-none">{{ stats.products }}</p>
-              <p class="text-xs font-semibold text-slate-400 mt-1">Mes produits</p>
+        <div class="stat-card rounded-xl bg-slate-800/60 border border-slate-700/50 p-4 lg:p-5 shadow-sm">
+          <div class="flex items-center gap-3 lg:gap-4">
+            <div class="flex h-10 w-10 lg:h-11 lg:w-11 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400 text-sm lg:text-base"><i class="fa-solid fa-box-open"></i></div>
+            <div class="min-w-0">
+              <p class="text-xl lg:text-2xl font-extrabold text-white leading-none">{{ stats.products }}</p>
+              <p class="text-2xs lg:text-xs font-semibold text-slate-400 mt-0.5 lg:mt-1 truncate">Produits</p>
             </div>
           </div>
         </div>
-        <div class="stat-card rounded-xl bg-slate-800/60 border border-slate-700/50 p-5 shadow-sm">
-          <div class="flex items-center gap-4">
-            <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-orange-500/10 text-orange-400 text-base"><i class="fa-solid fa-clipboard-list"></i></div>
-            <div>
-              <p class="text-2xl font-extrabold text-white leading-none">{{ stats.orders }}</p>
-              <p class="text-xs font-semibold text-slate-400 mt-1">Mes commandes</p>
+        <div class="stat-card rounded-xl bg-slate-800/60 border border-slate-700/50 p-4 lg:p-5 shadow-sm">
+          <div class="flex items-center gap-3 lg:gap-4">
+            <div class="flex h-10 w-10 lg:h-11 lg:w-11 items-center justify-center rounded-lg bg-orange-500/10 text-orange-400 text-sm lg:text-base"><i class="fa-solid fa-clipboard-list"></i></div>
+            <div class="min-w-0">
+              <p class="text-xl lg:text-2xl font-extrabold text-white leading-none">{{ stats.orders }}</p>
+              <p class="text-2xs lg:text-xs font-semibold text-slate-400 mt-0.5 lg:mt-1 truncate">Commandes</p>
             </div>
           </div>
         </div>
-        <div class="stat-card rounded-xl bg-slate-800/60 border border-amber-500/20 p-5 shadow-sm">
-          <div class="flex items-center gap-4">
-            <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-amber-500/10 text-amber-400 text-base"><i class="fa-solid fa-hourglass-half"></i></div>
-            <div>
-              <p class="text-2xl font-extrabold text-amber-400 leading-none">{{ stats.pending_products }}</p>
-              <p class="text-xs font-semibold text-amber-400/70 mt-1">En attente</p>
+        <div class="stat-card rounded-xl bg-slate-800/60 border border-amber-500/20 p-4 lg:p-5 shadow-sm">
+          <div class="flex items-center gap-3 lg:gap-4">
+            <div class="flex h-10 w-10 lg:h-11 lg:w-11 items-center justify-center rounded-lg bg-amber-500/10 text-amber-400 text-sm lg:text-base"><i class="fa-solid fa-hourglass-half"></i></div>
+            <div class="min-w-0">
+              <p class="text-xl lg:text-2xl font-extrabold text-amber-400 leading-none">{{ stats.pending_products }}</p>
+              <p class="text-2xs lg:text-xs font-semibold text-amber-400/70 mt-0.5 lg:mt-1 truncate">En attente</p>
             </div>
           </div>
         </div>
       </div>
 
       <!-- Two-column grid -->
-      <div class="grid gap-6 lg:grid-cols-[1.3fr_0.8fr]">
+      <div class="grid gap-4 lg:gap-6 lg:grid-cols-[1.3fr_0.8fr]">
         <!-- Quick access -->
         <div class="rounded-xl border border-slate-700/50 bg-slate-800/40 shadow-sm overflow-hidden">
-          <div class="px-5 py-4 border-b border-slate-700/50">
+          <div class="px-4 lg:px-5 py-4 border-b border-slate-700/50">
             <h2 class="text-sm font-extrabold text-white">Acces rapides</h2>
             <p class="text-xs text-slate-500 mt-0.5">Ouvrez le bon espace de travail.</p>
           </div>
-          <div class="grid gap-3 p-5 sm:grid-cols-2">
+          <div class="grid gap-3 p-4 lg:p-5 sm:grid-cols-2">
             {% for shop in user_shops %}
               <a href="{% url 'shop_dashboard' shop.slug %}" class="dash-card-link rounded-xl border border-slate-700/50 p-4 bg-slate-800/60">
                 <div class="flex items-center gap-3">
@@ -155,8 +163,8 @@
             {% empty %}
               <div class="sm:col-span-2 rounded-xl border border-dashed border-slate-700/50 p-5 text-center text-slate-500">
                 <div class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-slate-800 text-slate-600 mb-2"><i class="fa-solid fa-store"></i></div>
-                <p class="font-bold text-slate-300 text-sm">Aucune boutique liee a votre compte</p>
-                <p class="text-xs mt-1">Soumettez un produit ou contactez l'equipe SokoLetu.</p>
+                <p class="font-bold text-slate-300 text-sm">Aucune boutique liee</p>
+                <p class="text-xs mt-1">Soumettez un produit ou contactez l'equipe.</p>
               </div>
             {% endfor %}
             <a href="{% url 'view_cart' %}" class="dash-card-link rounded-xl border border-slate-700/50 p-4 bg-slate-800/60">
@@ -173,33 +181,33 @@
 
         <!-- Notifications -->
         <div class="rounded-xl border border-slate-700/50 bg-slate-800/40 shadow-sm overflow-hidden">
-          <div class="flex items-center justify-between px-5 py-4 border-b border-slate-700/50">
-            <div>
+          <div class="flex items-center justify-between px-4 lg:px-5 py-4 border-b border-slate-700/50">
+            <div class="min-w-0">
               <h2 class="text-sm font-extrabold text-white">Notifications</h2>
-              <p class="text-xs text-slate-500 mt-0.5">{{ unread_notifications }} non lue{{ unread_notifications|pluralize }}</p>
+              <p class="text-xs text-slate-500 mt-0.5 truncate">{{ unread_notifications }} non lue{{ unread_notifications|pluralize }}</p>
             </div>
-            <form method="post" action="{% url 'mark_all_notifications_read' %}">
+            <form method="post" action="{% url 'mark_all_notifications_read' %}" class="flex-shrink-0">
               {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
-              <button class="text-xs font-bold text-orange-400 hover:text-orange-300 transition" type="submit">Tout lire</button>
+              <button class="text-xs font-bold text-orange-400 hover:text-orange-300 transition whitespace-nowrap" type="submit">Tout lire</button>
             </form>
           </div>
           <div class="divide-y divide-slate-700/30">
             {% for n in notifications %}
-              <div class="px-5 py-3.5 {% if not n.is_read %}bg-orange-500/5{% endif %}">
+              <div class="px-4 lg:px-5 py-3 {% if not n.is_read %}bg-orange-500/5{% endif %}">
                 <div class="flex items-start gap-3">
                   <span class="mt-0.5 flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800 text-slate-500 text-xs flex-shrink-0"><i class="fa-solid fa-bell"></i></span>
                   <div class="min-w-0 flex-1">
-                    {% if n.action_url %}<a href="{{ n.action_url }}" class="text-sm font-bold text-white hover:text-orange-400 transition block">{{ n.title }}</a>{% else %}<p class="text-sm font-bold text-white">{{ n.title }}</p>{% endif %}
-                    <p class="text-xs text-slate-400 mt-0.5">{{ n.body|truncatechars:80 }}</p>
+                    {% if n.action_url %}<a href="{{ n.action_url }}" class="text-sm font-bold text-white hover:text-orange-400 transition block truncate">{{ n.title }}</a>{% else %}<p class="text-sm font-bold text-white truncate">{{ n.title }}</p>{% endif %}
+                    <p class="text-xs text-slate-400 mt-0.5 line-clamp-2">{{ n.body|truncatechars:80 }}</p>
                     <p class="text-2xs text-slate-600 mt-0.5">{{ n.created_at|date:"d/m/Y H:i" }}</p>
                   </div>
                   {% if not n.is_read %}
-                    <form method="post" action="{% url 'mark_notification_read' n.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="text-slate-600 hover:text-emerald-400 transition" type="submit"><i class="fa-solid fa-circle-check"></i></button></form>
+                    <form method="post" action="{% url 'mark_notification_read' n.pk %}" class="flex-shrink-0">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="text-slate-600 hover:text-emerald-400 transition" type="submit"><i class="fa-solid fa-circle-check"></i></button></form>
                   {% endif %}
                 </div>
               </div>
             {% empty %}
-              <div class="px-5 py-8 text-center text-slate-500 text-sm">Aucune notification.</div>
+              <div class="px-4 lg:px-5 py-8 text-center text-slate-500 text-sm">Aucune notification.</div>
             {% endfor %}
           </div>
         </div>

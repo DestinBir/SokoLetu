@@ -5,17 +5,16 @@
 
 {% block header_title %}
 <div>
-  <p class="text-2xs font-bold uppercase tracking-widest text-orange-400">Administration centrale</p>
   <h1 class="text-lg font-extrabold text-white tracking-tight">Tableau de bord</h1>
 </div>
 {% endblock %}
 
 {% block header_actions %}
 <a href="{% url 'admin_add_product' %}" class="inline-flex items-center gap-1.5 rounded-lg bg-orange-500 px-3.5 py-2 text-xs font-bold text-white hover:bg-orange-600 transition-all shadow-sm">
-  <i class="fa-solid fa-plus"></i> Nouveau produit
+  <i class="fa-solid fa-plus"></i> <span class="hidden sm:inline">Nouveau produit</span>
 </a>
 <a href="{% url 'product_list' %}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/50 px-3.5 py-2 text-xs font-bold text-slate-300 hover:text-white hover:border-slate-600 transition-all">
-  <i class="fa-solid fa-store"></i> Catalogue
+  <i class="fa-solid fa-store"></i> <span class="hidden sm:inline">Catalogue</span>
 </a>
 {% endblock %}
 
@@ -77,30 +76,30 @@
 
     <!-- Tab nav -->
     <div class="bg-slate-800/40 border border-slate-700/50 rounded-xl px-2 py-1 flex items-center gap-1 overflow-x-auto scrollbar-thin">
-      <button @click="activeTab = 'validation'" class="flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-bold transition-all duration-150" :class="activeTab === 'validation' ? 'bg-orange-500/10 text-orange-400 shadow-sm' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'">
+      <button @click="activeTab = 'validation'" class="flex items-center gap-1.5 sm:gap-2 rounded-lg px-2 sm:px-3.5 py-2 text-xs font-bold transition-all duration-150 whitespace-nowrap" :class="activeTab === 'validation' ? 'bg-orange-500/10 text-orange-400 shadow-sm' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'">
         <i class="fa-solid fa-hourglass-half"></i>
-        <span>Moderation</span>
-        {% if pending_products %}<span class="rounded-full bg-amber-500/15 text-amber-400 px-2 py-0.5 text-2xs font-bold">{{ pending_products|length }}</span>{% endif %}
+        <span class="sr-only sm:not-sr-only">Moderation</span>
+        {% if pending_products %}<span class="rounded-full bg-amber-500/15 text-amber-400 px-1.5 sm:px-2 py-0.5 text-2xs font-bold">{{ pending_products|length }}</span>{% endif %}
       </button>
-      <button @click="activeTab = 'orders'" class="flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-bold transition-all duration-150" :class="activeTab === 'orders' ? 'bg-orange-500/10 text-orange-400 shadow-sm' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'">
+      <button @click="activeTab = 'orders'" class="flex items-center gap-1.5 sm:gap-2 rounded-lg px-2 sm:px-3.5 py-2 text-xs font-bold transition-all duration-150 whitespace-nowrap" :class="activeTab === 'orders' ? 'bg-orange-500/10 text-orange-400 shadow-sm' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'">
         <i class="fa-solid fa-clipboard-list"></i>
-        <span>Commandes</span>
-        {% if pending_orders_count %}<span class="rounded-full bg-orange-500/15 text-orange-400 px-2 py-0.5 text-2xs font-bold">{{ pending_orders_count }}</span>{% endif %}
+        <span class="sr-only sm:not-sr-only">Commandes</span>
+        {% if pending_orders_count %}<span class="rounded-full bg-orange-500/15 text-orange-400 px-1.5 sm:px-2 py-0.5 text-2xs font-bold">{{ pending_orders_count }}</span>{% endif %}
       </button>
-      <button @click="activeTab = 'deliveries'" class="flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-bold transition-all duration-150" :class="activeTab === 'deliveries' ? 'bg-orange-500/10 text-orange-400 shadow-sm' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'">
+      <button @click="activeTab = 'deliveries'" class="flex items-center gap-1.5 sm:gap-2 rounded-lg px-2 sm:px-3.5 py-2 text-xs font-bold transition-all duration-150 whitespace-nowrap" :class="activeTab === 'deliveries' ? 'bg-orange-500/10 text-orange-400 shadow-sm' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'">
         <i class="fa-solid fa-truck"></i>
-        <span>Livraisons</span>
-        {% if deliveries %}<span class="rounded-full bg-slate-700 text-slate-300 px-2 py-0.5 text-2xs font-bold">{{ deliveries|length }}</span>{% endif %}
+        <span class="sr-only sm:not-sr-only">Livraisons</span>
+        {% if deliveries %}<span class="rounded-full bg-slate-700 text-slate-300 px-1.5 sm:px-2 py-0.5 text-2xs font-bold">{{ deliveries|length }}</span>{% endif %}
       </button>
-      <button @click="activeTab = 'shops'" class="flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-bold transition-all duration-150" :class="activeTab === 'shops' ? 'bg-orange-500/10 text-orange-400 shadow-sm' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'">
+      <button @click="activeTab = 'shops'" class="flex items-center gap-1.5 sm:gap-2 rounded-lg px-2 sm:px-3.5 py-2 text-xs font-bold transition-all duration-150 whitespace-nowrap" :class="activeTab === 'shops' ? 'bg-orange-500/10 text-orange-400 shadow-sm' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'">
         <i class="fa-solid fa-store"></i>
-        <span>Boutiques</span>
-        <span class="rounded-full bg-slate-700 text-slate-300 px-2 py-0.5 text-2xs font-bold">{{ shops|length }}</span>
+        <span class="sr-only sm:not-sr-only">Boutiques</span>
+        <span class="rounded-full bg-slate-700 text-slate-300 px-1.5 sm:px-2 py-0.5 text-2xs font-bold">{{ shops|length }}</span>
       </button>
-      <button @click="activeTab = 'notifications'" class="flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-bold transition-all duration-150" :class="activeTab === 'notifications' ? 'bg-orange-500/10 text-orange-400 shadow-sm' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'">
+      <button @click="activeTab = 'notifications'" class="flex items-center gap-1.5 sm:gap-2 rounded-lg px-2 sm:px-3.5 py-2 text-xs font-bold transition-all duration-150 whitespace-nowrap" :class="activeTab === 'notifications' ? 'bg-orange-500/10 text-orange-400 shadow-sm' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'">
         <i class="fa-solid fa-bell"></i>
-        <span>Notifications</span>
-        {% if unread_notifications %}<span class="rounded-full bg-rose-500/15 text-rose-400 px-2 py-0.5 text-2xs font-bold animate-pulse">{{ unread_notifications }}</span>{% endif %}
+        <span class="sr-only sm:not-sr-only">Notifications</span>
+        {% if unread_notifications %}<span class="rounded-full bg-rose-500/15 text-rose-400 px-1.5 sm:px-2 py-0.5 text-2xs font-bold animate-pulse">{{ unread_notifications }}</span>{% endif %}
       </button>
     </div>
 

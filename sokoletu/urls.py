@@ -14,7 +14,5 @@ urlpatterns = [
     path("__reload__/", include("django_browser_reload.urls")),
 ]
 
-# In development, let Django serve media files (user uploads).
-# Static files are always served by WhiteNoise middleware (even in DEBUG).
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

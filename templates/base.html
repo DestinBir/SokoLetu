@@ -10,6 +10,14 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="{% static 'images/logo_black.png' %}">
 
+  <!-- PWA: Web App Manifest -->
+  <link rel="manifest" href="{% url 'manifest_json' %}">
+  <meta name="theme-color" content="#f97316">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SokoLetu">
+  <link rel="apple-touch-icon" href="{% static 'images/logo_black.png' %}">
+
   <!-- Google Fonts: Manrope -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -296,6 +304,15 @@
 
   <!-- Alpine.js -->
   <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+
+  <!-- PWA: Service Worker registration -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('{% url "service_worker" %}', { scope: '/' })
+        .then(function(reg) { console.log('SW registered', reg.scope); })
+        .catch(function(err) { console.log('SW registration failed', err); });
+    }
+  </script>
 
   {% block extra_js %}{% endblock %}
 </body>

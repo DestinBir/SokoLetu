@@ -778,3 +778,115 @@ def dashboard_notification_list(request):
 
 def faq(request):
     return render(request, "market/faq.html")
+
+
+from django.http import JsonResponse
+def manifest_json(request):
+    manifest = {
+        "name": "SokoLetu — Marché Local",
+        "short_name": "SokoLetu",
+        "description": "La marketplace locale pour découvrir et commander les meilleurs produits de vos boutiques préférées.",
+        "start_url": "/",
+        "display": "standalone",
+        "background_color": "#0f172a",
+        "theme_color": "#f97316",
+        "orientation": "portrait-primary",
+        "icons": [
+            {
+                "src": "/static/images/logo_black.png",
+                "sizes": "512x512",
+                "type": "image/png",
+                "purpose": "any maskable",
+            },
+            {
+                "src": "/static/images/logo_black.png",
+                "sizes": "192x192",
+                "type": "image/png",
+                "purpose": "any maskable",
+            },
+        ],
+    }
+    return JsonResponse(manifest)
+
+
+from django.http import HttpResponse
+from django.templatetags.static import static
+def service_worker(request):
+    sw_script = f"""
+const CACHE = 'sokoletu-v1';
+const STATIC_CACHE = 'sokoletu-static-v1';
+const PAGE_CACHE = 'sokoletu-pages-v1';
+
+const PRECACHE_STATIC = [
+  '{static("css/sokoletu.css")}',
+  '{static("images/logo_black.png")}',
+  '{static("images/logo_white.png")}',
+];
+
+const PRECACHE_PAGES = [
+  '/',
+  '/faq/',
+  '/connexion/',
+  '/inscription/',
+];
+
+self.addEventListener('install', (event) => {{
+  event.waitUntil(
+    Promise.all([
+      caches.open(CACHE).then((cache) => cache.addAll(PRECACHE_STATIC)),
+      caches.open(PAGE_CACHE).then((cache) => cache.addAll(PRECACHE_PAGES)),
+    ]).then(() => self.skipWaiting())
+  );
+}});
+
+self.addEventListener('activate', (event) => {{
+  const keep = [CACHE, STATIC_CACHE, PAGE_CACHE];
+  event.waitUntil(
+    caches.keys().then((keys) => Promise.all(
+      keys.filter((k) => !keep.includes(k)).map((k) => caches.delete(k))
+    )).then(() => self.clients.claim())
+  );
+}});
+
+self.addEventListener('fetch', (event) => {{
+  const {{ request }} = event;
+  const url = new URL(request.url);
+
+  // Only handle same-origin requests
+  if (url.origin !== location.origin) return;
+
+  // Static assets: cache-first
+  if (url.pathname.startsWith('/static/')) {{
+    event.respondWith(
+      caches.match(request).then((cached) => cached || fetch(request).then((res) => {{
+        const clone = res.clone();
+        caches.open(STATIC_CACHE).then((cache) => cache.put(request, clone));
+        return res;
+      }}))
+    );
+    return;
+  }}
+
+  // Pages: network-first, fallback to cache
+  if (request.mode === 'navigate') {{
+    event.respondWith(
+      fetch(request).then((res) => {{
+        const clone = res.clone();
+        caches.open(PAGE_CACHE).then((cache) => cache.put(request, clone));
+        return res;
+      }}).catch(() => caches.match(request).then((cached) => cached || caches.match('/faq/')))
+    );
+    return;
+  }}
+
+  // Everything else: network-first
+  event.respondWith(
+    fetch(request).then((res) => {{
+      const clone = res.clone();
+      caches.open(CACHE).then((cache) => cache.put(request, clone));
+      return res;
+    }}).catch(() => caches.match(request))
+  );
+}});
+"""
+    return HttpResponse(sw_script, content_type="application/javascript")
