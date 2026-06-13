@@ -9,8 +9,9 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from .forms import AdminProductForm, OrderForm, ProductMessageForm, ProductSubmissionForm, UserRegistrationForm
+from .forms import AdminProductForm, OrderForm, PlatformSettingsForm, ProductMessageForm, ProductSubmissionForm, UserRegistrationForm
 from .models import Category, Delivery, Order, OrderMessage, Product, ProductMessage, Shop
+from pricing.models import PlatformSettings
 from messaging.models import Notification
 
 # Import new domain services and selectors
@@ -277,10 +278,15 @@ def create_order(request, pk):
         stock_quantity__gt=0,
     )
     from pricing import PricingService
-    pricing_preview = PricingService().calculate_product_total(product.price, 1)
 
     if request.method == "POST":
         form = OrderForm(request.POST)
+        qty = form.data.get("quantity", 1)
+        try:
+            qty = int(qty)
+        except (ValueError, TypeError):
+            qty = 1
+        pricing_preview = PricingService().calculate_product_total(product.price, qty)
         if form.is_valid():
             try:
                 # ✅ FIXED: OrderService now handles stock management atomically
@@ -306,7 +312,7 @@ def create_order(request, pk):
                     )
                 _notify_staff(
                     f"Nouvelle commande #{order.pk}",
-                    f"{order.full_name} - {order.product.name} ({order.quantity}). Total: {order.total_amount} {order.product.currency}.",
+                    f"{order.full_name} - {order.product.name} ({order.quantity}). Total: {order.total_amount} FC.",
                     Notification.TYPE_ORDER,
                     reverse("central_dashboard"),
                 )
@@ -778,6 +784,23 @@ def dashboard_notification_list(request):
 
 def faq(request):
     return render(request, "market/faq.html")
+
+
+@login_required
+@user_passes_test(lambda u: u.is_staff)
+def dashboard_settings(request):
+    settings = PlatformSettings.get_settings()
+    if request.method == "POST":
+        form = PlatformSettingsForm(request.POST, instance=settings)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Parametres mis a jour avec succes.")
+            return redirect("dashboard_settings")
+    else:
+        form = PlatformSettingsForm(instance=settings)
+    return render(request, "market/dashboard_settings.html", {
+        "form": form,
+    })
 
 
 from django.http import JsonResponse

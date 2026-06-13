@@ -1,0 +1,98 @@
+{% extends "market/dashboard_base.html" %}
+{% load static sokoletu_pricing %}
+
+{% block title %}Parametres - Administration SokoLetu{% endblock %}
+
+{% block header_title %}
+<div>
+  <h1 class="text-lg font-extrabold text-white tracking-tight">Parametres</h1>
+</div>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="max-w-3xl mx-auto space-y-6">
+  {% if messages %}
+    {% for msg in messages %}
+      <div class="rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-5 py-4 text-sm font-bold text-emerald-400 flex items-center gap-3">
+        <i class="fa-solid fa-circle-check"></i> {{ msg }}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <form method="POST" class="space-y-6">
+    {% csrf_token %}
+
+    <!-- Taux de change -->
+    <div class="rounded-xl border border-slate-700/50 bg-slate-800/40 p-6 shadow-sm">
+      <h2 class="text-sm font-extrabold text-white mb-5 flex items-center gap-2">
+        <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-orange-500/15 text-xs font-bold text-orange-400">
+          <i class="fa-solid fa-money-bill-transfer"></i>
+        </span>
+        Taux de change
+      </h2>
+      <div class="max-w-xs">
+        <label class="block text-sm font-bold text-slate-300 mb-1">{{ form.usd_to_cdf_rate.label }}</label>
+        {{ form.usd_to_cdf_rate }}
+        {% if form.usd_to_cdf_rate.help_text %}<p class="text-xs text-slate-500 mt-1">{{ form.usd_to_cdf_rate.help_text }}</p>{% endif %}
+      </div>
+    </div>
+
+    <!-- Frais de livraison -->
+    <div class="rounded-xl border border-slate-700/50 bg-slate-800/40 p-6 shadow-sm">
+      <h2 class="text-sm font-extrabold text-white mb-5 flex items-center gap-2">
+        <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-orange-500/15 text-xs font-bold text-orange-400">
+          <i class="fa-solid fa-truck"></i>
+        </span>
+        Frais de livraison
+      </h2>
+      <div class="text-xs text-slate-400 mb-4">
+        Si le sous-total est <strong class="text-white">≥ {{ form.delivery_fee_threshold.value|default:"2 000" }} FC</strong>,
+        les frais sont de <strong class="text-white">{{ form.delivery_fee_percent.value|default:"10" }}%</strong> du sous-total.
+        Sinon, des frais fixes de <strong class="text-white">{{ form.delivery_flat_fee.value|default:"500" }} FC</strong> s'appliquent.
+      </div>
+      <div class="grid gap-4 sm:grid-cols-3">
+        <div>
+          <label class="block text-sm font-bold text-slate-300 mb-1">{{ form.delivery_fee_percent.label }}</label>
+          {{ form.delivery_fee_percent }}
+          {% if form.delivery_fee_percent.help_text %}<p class="text-xs text-slate-500 mt-1">{{ form.delivery_fee_percent.help_text }}</p>{% endif %}
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-300 mb-1">{{ form.delivery_fee_threshold.label }}</label>
+          {{ form.delivery_fee_threshold }}
+          <p class="text-xs text-slate-500 mt-1">{{ form.delivery_fee_threshold.help_text }}</p>
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-300 mb-1">{{ form.delivery_flat_fee.label }}</label>
+          {{ form.delivery_flat_fee }}
+          <p class="text-xs text-slate-500 mt-1">{{ form.delivery_flat_fee.help_text }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Commission -->
+    <div class="rounded-xl border border-slate-700/50 bg-slate-800/40 p-6 shadow-sm">
+      <h2 class="text-sm font-extrabold text-white mb-5 flex items-center gap-2">
+        <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-orange-500/15 text-xs font-bold text-orange-400">
+          <i class="fa-solid fa-percentage"></i>
+        </span>
+        Commission plateforme
+      </h2>
+      <div class="text-xs text-slate-400 mb-4">
+        SokoLetu preleve actuellement <strong class="text-white">{{ form.platform_commission_percent.value|default:"4" }}%</strong>
+        sur chaque vente realisee via la plateforme.
+      </div>
+      <div class="max-w-xs">
+        <label class="block text-sm font-bold text-slate-300 mb-1">{{ form.platform_commission_percent.label }}</label>
+        {{ form.platform_commission_percent }}
+        <p class="text-xs text-slate-500 mt-1">{{ form.platform_commission_percent.help_text }}</p>
+      </div>
+    </div>
+
+    <div class="flex gap-3">
+      <button type="submit" class="inline-flex items-center gap-2 rounded-lg bg-orange-500 px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-orange-600 transition-all">
+        <i class="fa-solid fa-floppy-disk"></i> Enregistrer les parametres
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

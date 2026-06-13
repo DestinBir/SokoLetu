@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
+{% load sokoletu_pricing %}
 
 {% block title %}{{ product.name }} - SokoLetu{% endblock %}
 {% block meta_description %}{{ product.description|truncatechars:160 }}{% endblock %}
@@ -129,7 +130,7 @@
           <div class="card-body">
             <div class="flex items-baseline gap-3 mb-3">
               <span class="text-3xl font-extrabold text-primary">
-                {{ product.price }} {{ product.currency }}
+                {{ product|cdf_price }}
               </span>
             </div>
 
@@ -337,7 +338,7 @@
             <div class="product-card-body">
               {% if rp.category %}<span class="badge badge-cyan mb-2">{{ rp.category.name }}</span>{% endif %}
               <a href="{% url 'product_detail' rp.pk %}" class="product-card-name hover:text-primary">{{ rp.name }}</a>
-              <p class="product-card-price">{{ rp.price }} {{ rp.currency }}</p>
+              <p class="product-card-price">{{ rp|cdf_price }}</p>
               <div class="product-card-actions">
                 <a href="{% url 'product_detail' rp.pk %}" class="btn btn-primary btn-sm btn-full">
                   <i class="fa-solid fa-eye"></i> Voir

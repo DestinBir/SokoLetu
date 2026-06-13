@@ -94,18 +94,9 @@
         {% for img_field, label, img_url in form.image_fields %}
         <div>
           <label class="block text-sm font-bold text-slate-300 mb-1">{{ label }}</label>
-          <input type="file" name="{{ img_field }}" accept="image/*" class="w-full text-sm text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-orange-500/10 file:text-orange-400 hover:file:bg-orange-500/20">
+          <input type="file" name="{{ img_field }}" accept="image/*" class="w-full rounded-lg bg-slate-800 border-white/50 px-3 py-2 text-sm text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-orange-500/10 file:text-orange-400 hover:file:bg-orange-500/20 focus:border-white focus:ring-2 focus:ring-orange-500/20">
         </div>
         {% endfor %}
-      </div>
-    </div>
-
-    <!-- Notice -->
-    <div class="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4 flex items-start gap-3">
-      <i class="fa-solid fa-circle-check text-emerald-400 mt-0.5"></i>
-      <div class="text-sm text-emerald-300">
-        <p class="font-semibold">Publication instantanee</p>
-        <p class="text-emerald-400/70">Ce produit sera directement visible dans le catalogue apres validation, sans passer par une file d'attente de moderation.</p>
       </div>
     </div>
 

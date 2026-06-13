@@ -1,5 +1,6 @@
 {% extends "market/dashboard_base.html" %}
 {% load static %}
+{% load sokoletu_pricing %}
 
 {% block title %}Produits - Gestion SokoLetu{% endblock %}
 
@@ -42,7 +43,7 @@
         <a href="{% url 'product_detail' p.pk %}" class="font-bold text-white hover:text-orange-400 transition block truncate">{{ p.name }}</a>
         <p class="text-xs text-slate-400 truncate">{{ p.shop.name|default:"—" }} · {{ p.category.name }}</p>
         <div class="flex flex-wrap items-center gap-2 mt-1.5">
-          <span class="font-mono font-bold text-white text-sm">{{ p.price }} {{ p.currency }}</span>
+          <span class="font-mono font-bold text-white text-sm">{{ p|cdf_price }}</span>
           {% if p.stock_quantity <= 5 %}<span class="text-xs font-bold text-rose-400">{{ p.stock_quantity }} en stock</span>{% else %}<span class="text-xs text-slate-400">{{ p.stock_quantity }} en stock</span>{% endif %}
           {% if p.status == "approved" %}<span class="inline-flex items-center rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-2xs font-bold text-emerald-400">Valide</span>
           {% elif p.status == "pending" %}<span class="inline-flex items-center rounded-full bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 text-2xs font-bold text-amber-400">En attente</span>
@@ -90,7 +91,7 @@
         </td>
         <td class="px-5 py-4 text-slate-400">{{ p.shop.name|default:"—" }}</td>
         <td class="px-5 py-4 text-slate-400">{{ p.category.name }}</td>
-        <td class="px-5 py-4 font-mono font-bold text-white">{{ p.price }} {{ p.currency }}</td>
+        <td class="px-5 py-4 font-mono font-bold text-white">{{ p|cdf_price }}</td>
         <td class="px-5 py-4">{% if p.stock_quantity <= 5 %}<span class="font-bold text-rose-400">{{ p.stock_quantity }}</span>{% else %}<span class="text-slate-400">{{ p.stock_quantity }}</span>{% endif %}</td>
         <td class="px-5 py-4">
           {% if p.status == "approved" %}<span class="inline-flex items-center rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 text-xs font-bold text-emerald-400">Valide</span>

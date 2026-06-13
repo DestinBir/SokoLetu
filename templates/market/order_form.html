@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
+{% load sokoletu_pricing %}
 
 {% block title %}Commander: {{ product.name }} - SokoLetu{% endblock %}
 {% block meta_description %}Passez commande pour {{ product.name }} sur SokoLetu. Livraison locale et paiement sécurisé.{% endblock %}
@@ -186,7 +187,7 @@
           <!-- Price per unit -->
           <div class="flex justify-between text-sm mb-2">
             <span class="text-gray-500">Prix unitaire</span>
-            <span class="font-bold text-primary">{{ product.price }} {{ product.currency }}</span>
+            <span class="font-bold text-primary">{{ product|cdf_price }}</span>
           </div>
           <div class="flex justify-between text-sm mb-4 pb-4 border-b border-gray-100">
             <span class="text-gray-500">Stock disponible</span>
@@ -196,19 +197,19 @@
           <div class="space-y-2 text-sm mb-4 pb-4 border-b border-gray-100">
             <div class="flex justify-between">
               <span class="text-gray-500">Sous-total estimé</span>
-              <span class="font-semibold">{{ pricing_preview.subtotal }} {{ product.currency }}</span>
+              <span class="font-semibold">{{ pricing_preview.subtotal|cdf_amount:product.currency }}</span>
             </div>
             <div class="flex justify-between">
               <span class="text-gray-500">Frais de livraison</span>
-              <span class="font-semibold">{{ pricing_preview.delivery_fee }} {{ product.currency }}</span>
+              <span class="font-semibold">{{ pricing_preview.delivery_fee|cdf_amount:product.currency }}</span>
             </div>
             <div class="flex justify-between">
               <span class="text-gray-500">Commission plateforme</span>
-              <span class="font-semibold">{{ pricing_preview.platform_commission }} {{ product.currency }}</span>
+              <span class="font-semibold">{{ pricing_preview.platform_commission|cdf_amount:product.currency }}</span>
             </div>
             <div class="flex justify-between pt-2 border-t border-gray-100">
               <span class="font-bold text-gray-800">Total estimé</span>
-              <span class="font-extrabold text-primary">{{ pricing_preview.total }} {{ product.currency }}</span>
+              <span class="font-extrabold text-primary">{{ pricing_preview.total|cdf_amount:product.currency }}</span>
             </div>
           </div>
 

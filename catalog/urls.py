@@ -40,6 +40,7 @@ urlpatterns = [
     path("gestion/commandes/", views.dashboard_order_list, name="dashboard_order_list"),
     path("gestion/livraisons/", views.dashboard_delivery_list, name="dashboard_delivery_list"),
     path("gestion/notifications/", views.dashboard_notification_list, name="dashboard_notification_list"),
+    path("gestion/parametres/", views.dashboard_settings, name="dashboard_settings"),
     path("notifications/<int:pk>/lue/", views.mark_notification_read, name="mark_notification_read"),
     path("notifications/toutes-lues/", views.mark_all_notifications_read, name="mark_all_notifications_read"),
     path("panier/", views.view_cart, name="view_cart"),

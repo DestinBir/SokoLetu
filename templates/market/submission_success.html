@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
+{% load sokoletu_pricing %}
 
 {% block title %}Produit soumis avec succès - SokoLetu{% endblock %}
 {% block meta_description %}Votre produit a été soumis avec succès sur SokoLetu. La boutique va l'examiner avant publication.{% endblock %}
@@ -41,7 +42,7 @@
               {% if product.category %}
                 <span class="badge badge-cyan">{{ product.category.name }}</span>
               {% endif %}
-              <span class="badge badge-primary">{{ product.price }} {{ product.currency }}</span>
+              <span class="badge badge-primary">{{ product|cdf_price }}</span>
               <span class="badge badge-warning">
                 <i class="fa-solid fa-clock"></i> En attente de validation
               </span>

@@ -1,5 +1,6 @@
 {% extends "market/dashboard_base.html" %}
 {% load static %}
+{% load sokoletu_pricing %}
 
 {% block title %}Commandes - Gestion SokoLetu{% endblock %}
 
@@ -39,7 +40,7 @@
         <p class="text-sm font-semibold text-white mt-0.5">{{ o.full_name }}</p>
         <p class="text-xs text-slate-400">{{ o.phone }}</p>
       </div>
-      <span class="font-mono font-bold text-orange-400 whitespace-nowrap">{{ o.total_amount }} {{ o.product.currency }}</span>
+      <span class="font-mono font-bold text-orange-400 whitespace-nowrap">{{ o.total_amount|cdf_amount:o.product.currency }}</span>
     </div>
     <div class="text-xs text-slate-400 mb-3">
       {{ o.quantity }}x {{ o.product.name }}
@@ -82,7 +83,7 @@
         <td class="px-5 py-4 font-bold text-white">#{{ o.pk }}</td>
         <td class="px-5 py-4"><p class="font-semibold text-white">{{ o.full_name }}</p><p class="text-xs text-slate-400">{{ o.phone }}</p></td>
         <td class="px-5 py-4"><p class="text-slate-200">{{ o.product.name }}</p><p class="text-xs text-slate-500">{{ o.quantity }}x · {{ o.product.shop.name|default:"—" }}</p></td>
-        <td class="px-5 py-4 font-mono font-bold text-white">{{ o.total_amount }} {{ o.product.currency }}</td>
+        <td class="px-5 py-4 font-mono font-bold text-white">{{ o.total_amount|cdf_amount:o.product.currency }}</td>
         <td class="px-5 py-4">
           <form method="post" action="{% url 'update_order_status' o.pk %}" class="flex gap-1">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
             <select name="status" class="rounded-lg bg-slate-800 border-white/50 text-slate-300 text-xs py-1 pl-2 pr-6 focus:border-white focus:ring-2 focus:ring-orange-500/20">{% for v,l in order_status_choices %}<option value="{{ v }}" {% if v == o.status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>

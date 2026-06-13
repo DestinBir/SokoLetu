@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
+{% load sokoletu_pricing %}
 
 {% block title %}Catalogue - SokoLetu{% endblock %}
 {% block meta_description %}Parcourez tous les produits disponibles sur SokoLetu. Filtrez par catégorie, boutique, prix et plus.{% endblock %}
@@ -215,7 +216,7 @@
                 </p>
 
                 <p class="product-card-price">
-                  {{ product.price }} {{ product.currency }}
+                  {{ product|cdf_price }}
                 </p>
 
                 <!-- Stock -->

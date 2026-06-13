@@ -1,4 +1,5 @@
 from django import forms
+from pricing.models import PlatformSettings
 from django.core.exceptions import ValidationError
 from django.contrib.auth.models import User
 import re
@@ -412,9 +413,9 @@ class AdminProductForm(forms.ModelForm):
         self.fields["shop"].queryset = Shop.objects.filter(is_active=True)
         self.fields["shop"].required = False
         self.fields["shop"].empty_label = "Aucune boutique (produit SokoLetu)"
-        self.fields["currency"].widget = forms.Select(attrs={"class": "w-full rounded-lg bg-slate-800 border-white/50 text-slate-200 px-4 py-2.5 text-sm focus:border-white focus:ring-2 focus:ring-orange-500/20"})
-        self.fields["category"].widget.attrs["class"] = "w-full rounded-lg bg-slate-800 border-white/50 text-slate-200 px-4 py-2.5 text-sm focus:border-white focus:ring-2 focus:ring-orange-500/20"
-        self.fields["shop"].widget.attrs["class"] = "w-full rounded-lg bg-slate-800 border-white/50 text-slate-200 px-4 py-2.5 text-sm focus:border-white focus:ring-2 focus:ring-orange-500/20"
+        self.fields["currency"].widget = forms.Select(attrs={"class": "w-full rounded-lg bg-slate-800 border-white/50 text-slate-200 px-4 py-2.5 text-sm appearance-auto focus:border-white focus:ring-2 focus:ring-orange-500/20"})
+        self.fields["category"].widget.attrs["class"] = "w-full rounded-lg bg-slate-800 border-white/50 text-slate-200 px-4 py-2.5 text-sm appearance-auto focus:border-white focus:ring-2 focus:ring-orange-500/20"
+        self.fields["shop"].widget.attrs["class"] = "w-full rounded-lg bg-slate-800 border-white/50 text-slate-200 px-4 py-2.5 text-sm appearance-auto focus:border-white focus:ring-2 focus:ring-orange-500/20"
         self.fields["description"].required = False
 
     @property
@@ -518,3 +519,51 @@ class UserRegistrationForm(forms.ModelForm):
         if commit:
             user.save()
         return user
+
+
+class PlatformSettingsForm(forms.ModelForm):
+    class Meta:
+        model = PlatformSettings
+        fields = [
+            "usd_to_cdf_rate",
+            "delivery_fee_percent",
+            "delivery_fee_threshold",
+            "delivery_flat_fee",
+            "platform_commission_percent",
+        ]
+        widgets = {
+            "usd_to_cdf_rate": forms.NumberInput(attrs={
+                "class": "w-full rounded-lg bg-slate-800 border-white/50 text-slate-200 px-4 py-2.5 text-sm focus:border-white focus:ring-2 focus:ring-orange-500/20",
+                "step": "0.01", "min": "0",
+            }),
+            "delivery_fee_percent": forms.NumberInput(attrs={
+                "class": "w-full rounded-lg bg-slate-800 border-white/50 text-slate-200 px-4 py-2.5 text-sm focus:border-white focus:ring-2 focus:ring-orange-500/20",
+                "step": "0.01", "min": "0",
+            }),
+            "delivery_fee_threshold": forms.NumberInput(attrs={
+                "class": "w-full rounded-lg bg-slate-800 border-white/50 text-slate-200 px-4 py-2.5 text-sm focus:border-white focus:ring-2 focus:ring-orange-500/20",
+                "step": "0.01", "min": "0",
+            }),
+            "delivery_flat_fee": forms.NumberInput(attrs={
+                "class": "w-full rounded-lg bg-slate-800 border-white/50 text-slate-200 px-4 py-2.5 text-sm focus:border-white focus:ring-2 focus:ring-orange-500/20",
+                "step": "0.01", "min": "0",
+            }),
+            "platform_commission_percent": forms.NumberInput(attrs={
+                "class": "w-full rounded-lg bg-slate-800 border-white/50 text-slate-200 px-4 py-2.5 text-sm focus:border-white focus:ring-2 focus:ring-orange-500/20",
+                "step": "0.01", "min": "0",
+            }),
+        }
+        labels = {
+            "usd_to_cdf_rate": "Taux USD → CDF",
+            "delivery_fee_percent": "% frais de livraison",
+            "delivery_fee_threshold": "Seuil livraison (FC)",
+            "delivery_flat_fee": "Frais fixes livraison (FC)",
+            "platform_commission_percent": "% commission SokoLetu",
+        }
+        help_texts = {
+            "usd_to_cdf_rate": "1 USD = combien de Francs Congolais ?",
+            "delivery_fee_percent": "Pourcentage applique au sous-total pour les commandes ≥ seuil",
+            "delivery_fee_threshold": "Montant en FC a partir duquel le % s'applique",
+            "delivery_flat_fee": "Frais fixes pour les commandes en dessous du seuil",
+            "platform_commission_percent": "Pourcentage preleve par SokoLetu sur chaque vente",
+        }

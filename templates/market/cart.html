@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
+{% load sokoletu_pricing %}
 
 {% block title %}Mon panier - SokoLetu{% endblock %}
 {% block meta_description %}Consultez et gérez les articles dans votre panier SokoLetu avant de passer commande.{% endblock %}
@@ -68,7 +69,7 @@
 
                       <!-- Unit Price -->
                       <td class="p-4 text-center">
-                        <span class="font-bold text-primary">{{ item.product.price }} {{ item.product.currency }}</span>
+                        <span class="font-bold text-primary">{{ item.product|cdf_price }}</span>
                       </td>
 
                       <!-- Quantity -->
@@ -85,7 +86,7 @@
                       <!-- Line Total -->
                       <td class="p-4 text-center">
                         <span class="font-bold text-gray-900">
-                          {{ item.subtotal }} {{ item.product.currency }}
+                          {{ item.subtotal|cdf_amount:item.product.currency }}
                         </span>
                       </td>
 
@@ -127,7 +128,7 @@
             <div class="space-y-3 mb-4 pb-4 border-b border-gray-100">
               <div class="flex justify-between text-sm">
                 <span class="text-gray-500">Articles ({{ cart_summary.item_count }})</span>
-                <span class="font-semibold">{{ cart_summary.total }}</span>
+                <span class="font-semibold">{{ cart_summary.total|cdf_number }} FC</span>
               </div>
               <div class="flex justify-between text-sm">
                 <span class="text-gray-500">Livraison</span>
@@ -137,7 +138,7 @@
 
             <div class="flex justify-between mb-6">
               <span class="font-bold text-gray-900">Total estimé</span>
-              <span class="font-extrabold text-primary text-xl">{{ cart_summary.total }}</span>
+              <span class="font-extrabold text-primary text-xl">{{ cart_summary.total|cdf_number }} FC</span>
             </div>
 
             <!-- The cart groups by shop/product, so we direct to order page for each item -->

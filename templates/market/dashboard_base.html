@@ -48,6 +48,13 @@
         <i class="fa-solid fa-bell w-5 text-center text-base"></i>
         <span>Notifications</span>
       </a>
+      <div class="pt-3 pb-1">
+        <p class="px-3 text-2xs font-bold uppercase tracking-widest text-slate-600">Configuration</p>
+      </div>
+      <a href="{% url 'dashboard_settings' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition-all duration-150 {% if request.resolver_match.url_name == 'dashboard_settings' %}bg-orange-500/10 text-orange-400 border border-orange-500/20{% else %}text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent{% endif %}">
+        <i class="fa-solid fa-sliders w-5 text-center text-base"></i>
+        <span>Parametres</span>
+      </a>
       {% endblock %}
     </nav>
 
@@ -110,6 +117,7 @@
   .scrollbar-thin::-webkit-scrollbar { width: 4px; }
   .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
   .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(71,85,105,0.5); border-radius: 99px; }
+  select { -webkit-appearance: auto; appearance: auto; }
   .badge { display: inline-flex; align-items: center; gap: 0.25rem; border-radius: 9999px; padding: 0.125rem 0.625rem; font-size: 0.75rem; font-weight: 700; }
   .badge-warning { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.25); }
   .badge-success { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.25); }
