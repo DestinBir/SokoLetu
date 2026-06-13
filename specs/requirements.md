@@ -1,4 +1,4 @@
-# SokoLetu — Product Requirements Document (PRD)
+# SokoLetu: Product Requirements Document (PRD)
 
 ## Vision Produit
 

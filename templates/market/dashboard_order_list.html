@@ -17,9 +17,9 @@
 
 {% block dashboard_content %}
 <form method="GET" class="mb-6 flex flex-col sm:flex-row gap-3">
-  <input type="search" name="q" value="{{ q }}" placeholder="Rechercher par client, produit ou telephone…" class="w-full sm:flex-1 rounded-lg bg-slate-800/60 border-slate-700 text-slate-200 px-4 py-2.5 text-sm placeholder-slate-500 focus:border-orange-500 focus:ring-orange-500/30">
+  <input type="search" name="q" value="{{ q }}" placeholder="Rechercher par client, produit ou telephone…" class="w-full sm:flex-1 rounded-lg bg-slate-800/60 border-white/50 text-slate-200 px-4 py-2.5 text-sm placeholder-slate-500 focus:border-white focus:ring-2 focus:ring-orange-500/20">
   <div class="flex gap-3">
-    <select name="status" class="flex-1 sm:flex-none rounded-lg bg-slate-800/60 border-slate-700 text-slate-300 px-4 py-2.5 text-sm focus:border-orange-500 focus:ring-orange-500/30">
+    <select name="status" class="flex-1 sm:flex-none rounded-lg bg-slate-800/60 border-white/50 text-slate-300 px-4 py-2.5 text-sm focus:border-white focus:ring-2 focus:ring-orange-500/20">
       <option value="">Tous les statuts</option>
       {% for value,label in order_status_choices %}<option value="{{ value }}" {% if current_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
     </select>
@@ -48,7 +48,7 @@
     {% if o.delivery %}<div class="mb-3"><span class="text-xs font-semibold text-slate-300 bg-slate-800/80 px-2 py-1 rounded-lg">{{ o.delivery.get_status_display }}</span></div>{% endif %}
     <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-700/30">
       <form method="post" action="{% url 'update_order_status' o.pk %}" class="flex gap-1 flex-1">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
-        <select name="status" class="flex-1 rounded-lg bg-slate-800 border-slate-700 text-slate-300 text-xs py-1.5 pl-2 pr-6 focus:border-orange-500 focus:ring-orange-500/30">{% for v,l in order_status_choices %}<option value="{{ v }}" {% if v == o.status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+        <select name="status" class="flex-1 rounded-lg bg-slate-800 border-white/50 text-slate-300 text-xs py-1.5 pl-2 pr-6 focus:border-white focus:ring-2 focus:ring-orange-500/20">{% for v,l in order_status_choices %}<option value="{{ v }}" {% if v == o.status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
         <button class="rounded-lg bg-orange-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-orange-600 transition" type="submit">OK</button>
       </form>
       <span class="text-2xs text-slate-600 flex-shrink-0">{{ o.created_at|date:"d/m/Y" }}</span>
@@ -85,7 +85,7 @@
         <td class="px-5 py-4 font-mono font-bold text-white">{{ o.total_amount }} {{ o.product.currency }}</td>
         <td class="px-5 py-4">
           <form method="post" action="{% url 'update_order_status' o.pk %}" class="flex gap-1">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
-            <select name="status" class="rounded-lg bg-slate-800 border-slate-700 text-slate-300 text-xs py-1 pl-2 pr-6 focus:border-orange-500 focus:ring-orange-500/30">{% for v,l in order_status_choices %}<option value="{{ v }}" {% if v == o.status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+            <select name="status" class="rounded-lg bg-slate-800 border-white/50 text-slate-300 text-xs py-1 pl-2 pr-6 focus:border-white focus:ring-2 focus:ring-orange-500/20">{% for v,l in order_status_choices %}<option value="{{ v }}" {% if v == o.status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
             <button class="rounded-lg bg-orange-500 px-2 py-1 text-xs font-bold text-white hover:bg-orange-600 transition" type="submit">OK</button>
           </form>
         </td>

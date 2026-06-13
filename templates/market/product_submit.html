@@ -100,7 +100,7 @@
             <div class="form-group">
               <label class="form-label" for="{{ form.shop.id_for_label }}">Boutique</label>
               {{ form.shop }}
-              <p class="text-xs text-gray-500 mt-1">Optionnel — la boutique sera contactée pour valider votre produit</p>
+              <p class="text-xs text-gray-500 mt-1">Optionnel: la boutique sera contactée pour valider votre produit</p>
               {% for err in form.shop.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
             </div>
           </div>
@@ -212,7 +212,7 @@
           </li>
           <li class="flex gap-2">
             <i class="fa-solid fa-phone text-primary mt-0.5 flex-shrink-0"></i>
-            <span>Fournissez un numéro valide — la boutique vous contactera.</span>
+            <span>Fournissez un numéro valide: la boutique vous contactera.</span>
           </li>
         </ul>
 

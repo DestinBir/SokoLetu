@@ -1,4 +1,4 @@
-# SokoLetu — Architecture Specification
+# SokoLetu: Architecture Specification
 
 # Architecture Générale
 

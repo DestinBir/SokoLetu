@@ -783,7 +783,7 @@ def faq(request):
 from django.http import JsonResponse
 def manifest_json(request):
     manifest = {
-        "name": "SokoLetu — Marché Local",
+        "name": "SokoLetu: Marché Local",
         "short_name": "SokoLetu",
         "description": "La marketplace locale pour découvrir et commander les meilleurs produits de vos boutiques préférées.",
         "start_url": "/",

@@ -1,4 +1,4 @@
-# SokoLetu — Engineering Rules
+# SokoLetu: Engineering Rules
 
 # Objectif
 
