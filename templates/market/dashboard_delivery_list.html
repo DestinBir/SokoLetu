@@ -17,7 +17,7 @@
 
 {% block dashboard_content %}
 <form method="GET" class="mb-6 flex flex-wrap gap-3">
-  <select name="status" class="rounded-lg bg-slate-800/60 border-white/50 text-slate-300 px-4 py-2.5 text-sm focus:border-white focus:ring-2 focus:ring-orange-500/20">
+  <select name="status" class="rounded-lg bg-slate-800/60 border-slate-600/50 text-slate-300 px-4 py-2.5 text-sm focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20">
     <option value="">Tous les statuts</option>
     {% for value,label in delivery_status_choices %}<option value="{{ value }}" {% if current_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
   </select>
@@ -39,15 +39,17 @@
             <p class="text-xs text-slate-400">{{ delivery.order.full_name }} · {{ delivery.order.product.name }}{% if delivery.order.product.shop %} ({{ delivery.order.product.shop.name }}){% endif %}</p>
           </div>
         </div>
-        <select name="status" class="rounded-lg bg-slate-800 border-white/50 text-slate-300 text-xs py-1.5 pl-2.5 pr-7 focus:border-white focus:ring-2 focus:ring-orange-500/20">{% for v,l in delivery_status_choices %}<option value="{{ v }}" {% if v == delivery.status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+        <select name="status" class="rounded-lg bg-slate-800 border-slate-600/50 text-slate-300 text-xs py-1.5 pl-2.5 pr-7 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20">{% for v,l in delivery_status_choices %}<option value="{{ v }}" {% if v == delivery.status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
       </div>
       <div class="grid gap-3 sm:grid-cols-2">
-        <div><label class="text-3xs font-semibold uppercase tracking-widest text-slate-500 block mb-1">Retrait</label><input name="pickup_address" value="{{ delivery.pickup_address }}" class="w-full rounded-lg bg-slate-800 border-white/50 text-slate-300 text-xs px-3 py-2 placeholder-slate-600 focus:border-white focus:ring-2 focus:ring-orange-500/20" placeholder="Adresse de retrait"></div>
-        <div><label class="text-3xs font-semibold uppercase tracking-widest text-slate-500 block mb-1">Livraison</label><input name="delivery_address" value="{{ delivery.delivery_address }}" class="w-full rounded-lg bg-slate-800 border-white/50 text-slate-300 text-xs px-3 py-2 placeholder-slate-600 focus:border-white focus:ring-2 focus:ring-orange-500/20" placeholder="Adresse de livraison"></div>
-        <div><label class="text-3xs font-semibold uppercase tracking-widest text-slate-500 block mb-1">Livreur</label><input name="assigned_to" value="{{ delivery.assigned_to }}" class="w-full rounded-lg bg-slate-800 border-white/50 text-slate-300 text-xs px-3 py-2 placeholder-slate-600 focus:border-white focus:ring-2 focus:ring-orange-500/20" placeholder="Nom / Societe"></div>
-        <div class="flex items-end"><button class="w-full rounded-lg bg-orange-500 py-2 text-xs font-bold text-white hover:bg-orange-600 transition-all" type="submit"><i class="fa-solid fa-floppy-disk mr-1"></i> Enregistrer</button></div>
+        <div><label class="text-xs font-semibold uppercase tracking-widest text-slate-400 block mb-1">Retrait</label><input name="pickup_address" value="{{ delivery.pickup_address }}" class="w-full rounded-lg bg-slate-800 border-slate-600/50 text-slate-300 text-sm px-3 py-2.5 placeholder-slate-600 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20" placeholder="Adresse de retrait"></div>
+        <div><label class="text-xs font-semibold uppercase tracking-widest text-slate-400 block mb-1">Livraison</label><input name="delivery_address" value="{{ delivery.delivery_address }}" class="w-full rounded-lg bg-slate-800 border-slate-600/50 text-slate-300 text-sm px-3 py-2.5 placeholder-slate-600 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20" placeholder="Adresse de livraison"></div>
+        <div><label class="text-xs font-semibold uppercase tracking-widest text-slate-400 block mb-1">Livreur</label><input name="assigned_to" value="{{ delivery.assigned_to }}" class="w-full rounded-lg bg-slate-800 border-slate-600/50 text-slate-300 text-sm px-3 py-2.5 placeholder-slate-600 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20" placeholder="Nom / Societe"></div>
       </div>
-      <div><textarea name="description" rows="2" class="w-full rounded-lg bg-slate-800 border-white/50 text-slate-300 text-xs px-3 py-2 placeholder-slate-600 focus:border-white focus:ring-2 focus:ring-orange-500/20" placeholder="Instructions, reperes...">{{ delivery.description }}</textarea></div>
+      <div><textarea name="description" rows="2" class="w-full rounded-lg bg-slate-800 border-slate-600/50 text-slate-300 text-sm px-3 py-2.5 placeholder-slate-600 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20" placeholder="Instructions, reperes...">{{ delivery.description }}</textarea></div>
+      <div class="flex justify-end gap-2">
+        <button class="inline-flex items-center gap-2 rounded-lg bg-orange-500 px-6 py-2.5 text-sm font-bold text-white hover:bg-orange-600 transition-all shadow-sm" type="submit"><i class="fa-solid fa-floppy-disk"></i> Enregistrer</button>
+      </div>
     </form>
   </div>
   {% empty %}

@@ -19,7 +19,7 @@
 {% endblock %}
 
 {% block dashboard_content %}
-<div class="max-w-3xl mx-auto space-y-3">
+<div class="space-y-3">
   {% for n in notifications %}
   <div class="rounded-xl border {% if not n.is_read %}border-orange-500/30 bg-orange-500/5{% else %}border-slate-700/50 bg-slate-800/40{% endif %} p-5 shadow-sm transition-all hover:border-slate-700">
     <div class="flex items-start gap-4">
