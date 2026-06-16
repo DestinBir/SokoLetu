@@ -457,6 +457,53 @@ class AdminProductForm(forms.ModelForm):
         return description
 
 
+class ShopForm(forms.ModelForm):
+    class Meta:
+        model = Shop
+        fields = ["name", "description", "phone", "address"]
+        widgets = {
+            "name": forms.TextInput(attrs={
+                "placeholder": "Nom de votre boutique",
+                "class": "w-full rounded-lg bg-slate-800 border-white/50 text-slate-200 px-4 py-2.5 text-sm placeholder-slate-500 focus:border-white focus:ring-2 focus:ring-orange-500/20",
+            }),
+            "description": forms.Textarea(attrs={
+                "rows": 4,
+                "placeholder": "Decrivez votre boutique...",
+                "class": "w-full rounded-lg bg-slate-800 border-white/50 text-slate-200 px-4 py-2.5 text-sm placeholder-slate-500 focus:border-white focus:ring-2 focus:ring-orange-500/20",
+            }),
+            "phone": forms.TextInput(attrs={
+                "placeholder": "+243 ... ou 0123456789",
+                "class": "w-full rounded-lg bg-slate-800 border-white/50 text-slate-200 px-4 py-2.5 text-sm placeholder-slate-500 focus:border-white focus:ring-2 focus:ring-orange-500/20",
+            }),
+            "address": forms.TextInput(attrs={
+                "placeholder": "Quartier, rue, repere",
+                "class": "w-full rounded-lg bg-slate-800 border-white/50 text-slate-200 px-4 py-2.5 text-sm placeholder-slate-500 focus:border-white focus:ring-2 focus:ring-orange-500/20",
+            }),
+        }
+
+    def clean_name(self):
+        name = self.cleaned_data.get("name", "").strip()
+        if not name:
+            raise ValidationError("Le nom de la boutique est requis")
+        if len(name) < 3:
+            raise ValidationError("Le nom doit contenir au moins 3 caracteres")
+        if len(name) > 160:
+            raise ValidationError("Le nom ne doit pas depasser 160 caracteres")
+        return name
+
+    def clean_phone(self):
+        phone = self.cleaned_data.get("phone", "").strip()
+        if phone:
+            return validate_phone_number(phone)
+        return phone
+
+    def clean_address(self):
+        address = self.cleaned_data.get("address", "").strip()
+        if address:
+            return validate_address(address)
+        return address
+
+
 class UserRegistrationForm(forms.ModelForm):
     """Form for user registration and account creation"""
     

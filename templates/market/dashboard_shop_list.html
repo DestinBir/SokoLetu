@@ -10,6 +10,9 @@
 {% endblock %}
 
 {% block header_actions %}
+<a href="{% url 'shop_create' %}" class="inline-flex items-center gap-1.5 rounded-lg bg-orange-500 px-3.5 py-2 text-xs font-bold text-white hover:bg-orange-600 transition-all">
+  <i class="fa-solid fa-plus"></i> Nouvelle boutique
+</a>
 <a href="{% url 'product_list' %}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/50 px-3.5 py-2 text-xs font-bold text-slate-300 hover:text-white hover:border-slate-600 transition-all">
   <i class="fa-solid fa-store"></i> Catalogue
 </a>
@@ -39,6 +42,8 @@
     <div class="flex gap-2">
       <a href="{% url 'shop_dashboard' s.slug %}" class="flex-1 text-center rounded-lg bg-slate-800/80 border border-slate-700/50 px-3 py-2 text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-800 hover:border-orange-500/30 transition-all"><i class="fa-solid fa-chart-simple"></i> Dashboard</a>
       <a href="{% url 'dashboard_product_list' %}?q={{ s.name|urlencode }}" class="flex-1 text-center rounded-lg bg-slate-800/80 border border-slate-700/50 px-3 py-2 text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-800 hover:border-orange-500/30 transition-all"><i class="fa-solid fa-box"></i> Produits</a>
+      <a href="{% url 'shop_edit' s.slug %}" class="flex text-center rounded-lg bg-slate-800/80 border border-slate-700/50 px-3 py-2 text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-800 hover:border-orange-500/30 transition-all" title="Modifier"><i class="fa-solid fa-pen"></i></a>
+      <a href="{% url 'shop_delete' s.slug %}" class="flex text-center rounded-lg bg-slate-800/80 border border-slate-700/50 px-3 py-2 text-xs font-bold text-rose-400 hover:text-rose-300 hover:bg-slate-800 hover:border-rose-500/30 transition-all" title="Supprimer"><i class="fa-solid fa-trash-can"></i></a>
     </div>
   </div>
   {% empty %}

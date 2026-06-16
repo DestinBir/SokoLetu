@@ -37,6 +37,10 @@
       <div class="pt-3 pb-1">
         <p class="px-3 text-2xs font-bold uppercase tracking-widest text-slate-600">Actions</p>
       </div>
+      <a href="{% url 'shop_create' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent transition-all duration-150">
+        <i class="fa-solid fa-store w-5 text-center text-base"></i>
+        <span>Creer une boutique</span>
+      </a>
       <a href="{% url 'submit_product' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent transition-all duration-150">
         <i class="fa-solid fa-plus w-5 text-center text-base"></i>
         <span>Soumettre un produit</span>
@@ -164,7 +168,7 @@
               <div class="sm:col-span-2 rounded-xl border border-dashed border-slate-700/50 p-5 text-center text-slate-500">
                 <div class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-slate-800 text-slate-600 mb-2"><i class="fa-solid fa-store"></i></div>
                 <p class="font-bold text-slate-300 text-sm">Aucune boutique liee</p>
-                <p class="text-xs mt-1">Soumettez un produit ou contactez l'equipe.</p>
+                <p class="text-xs mt-1">Creez votre premiere boutique pour commencer.</p>
               </div>
             {% endfor %}
             <a href="{% url 'view_cart' %}" class="dash-card-link rounded-xl border border-slate-700/50 p-4 bg-slate-800/60">
@@ -173,6 +177,15 @@
                 <div>
                   <p class="font-bold text-white text-sm">Panier</p>
                   <p class="text-xs text-slate-400">Voir vos articles</p>
+                </div>
+              </div>
+            </a>
+            <a href="{% url 'shop_create' %}" class="dash-card-link rounded-xl border border-slate-700/50 p-4 bg-slate-800/60">
+              <div class="flex items-center gap-3">
+                <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400 flex-shrink-0"><i class="fa-solid fa-plus"></i></span>
+                <div>
+                  <p class="font-bold text-white text-sm">Creer une boutique</p>
+                  <p class="text-xs text-slate-400">Lancez votre activite</p>
                 </div>
               </div>
             </a>

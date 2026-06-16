@@ -7,9 +7,10 @@ from django.db.models import Count, DecimalField, ExpressionWrapper, F, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.text import slugify
 from django.views.decorators.http import require_POST
 
-from .forms import AdminProductForm, OrderForm, PlatformSettingsForm, ProductMessageForm, ProductSubmissionForm, UserRegistrationForm
+from .forms import AdminProductForm, OrderForm, PlatformSettingsForm, ProductMessageForm, ProductSubmissionForm, ShopForm, UserRegistrationForm
 from .models import Category, Delivery, Order, OrderMessage, Product, ProductMessage, Shop
 from pricing.models import PlatformSettings
 from messaging.models import Notification
@@ -727,6 +728,76 @@ def dashboard_product_edit(request, pk):
         "form": form,
         "product": product,
     })
+
+
+@login_required
+def shop_create(request):
+    if request.method == "POST":
+        form = ShopForm(request.POST)
+        if form.is_valid():
+            shop = form.save(commit=False)
+            shop.owner = request.user
+            shop.slug = slugify(shop.name)
+            count = 1
+            base_slug = shop.slug
+            while Shop.objects.filter(slug=shop.slug).exists():
+                shop.slug = f"{base_slug}-{count}"
+                count += 1
+            shop.save()
+            messages.success(request, f"Boutique « {shop.name} » creee avec succes !")
+            return redirect("shop_dashboard", slug=shop.slug)
+    else:
+        form = ShopForm()
+    return render(request, "market/dashboard_shop_form.html", {"form": form, "creating": True})
+
+
+@login_required
+def shop_edit(request, slug):
+    shop = get_object_or_404(Shop, slug=slug)
+    if not request.user.is_staff and request.user != shop.owner:
+        raise PermissionDenied
+    if request.method == "POST":
+        form = ShopForm(request.POST, instance=shop)
+        if form.is_valid():
+            updated = form.save(commit=False)
+            if updated.name != shop.name:
+                updated.slug = slugify(updated.name)
+                count = 1
+                base_slug = updated.slug
+                while Shop.objects.filter(slug=updated.slug).exclude(pk=shop.pk).exists():
+                    updated.slug = f"{base_slug}-{count}"
+                    count += 1
+            updated.save()
+            messages.success(request, f"Boutique « {updated.name} » modifiee avec succes !")
+            return redirect("shop_dashboard", slug=updated.slug)
+    else:
+        form = ShopForm(instance=shop)
+    return render(request, "market/dashboard_shop_form.html", {"form": form, "shop": shop, "creating": False})
+
+
+@login_required
+def shop_delete(request, slug):
+    shop = get_object_or_404(Shop, slug=slug)
+    if not request.user.is_staff and request.user != shop.owner:
+        raise PermissionDenied
+    if request.method == "POST":
+        name = shop.name
+        shop.delete()
+        messages.success(request, f"Boutique « {name} » supprimee.")
+        return redirect("dashboard")
+    return render(request, "market/dashboard_shop_confirm_delete.html", {"shop": shop})
+
+
+def shop_detail(request, slug):
+    shop = get_object_or_404(
+        Shop.objects.prefetch_related("products__category"),
+        slug=slug,
+        is_active=True,
+    )
+    products = shop.products.filter(
+        status=Product.STATUS_APPROVED, is_available=True
+    ).select_related("category").order_by("-created_at")
+    return render(request, "market/shop_detail.html", {"shop": shop, "products": products})
 
 
 @login_required

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% load static %}
+{% load sokoletu_pricing %}
+
+{% block title %}{{ shop.name }} - SokoLetu{% endblock %}
+{% block meta_description %}{{ shop.description|default:shop.name }}{% endblock %}
+
+{% block og_title %}{{ shop.name }} - SokoLetu{% endblock %}
+{% block og_description %}{{ shop.description|default:shop.name }}{% endblock %}
+
+{% block content %}
+
+<!-- Shop Header -->
+<section class="bg-gray-900 text-white">
+  <div class="container py-10 lg:py-14">
+    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5">
+      <span class="flex h-16 w-16 items-center justify-center rounded-xl bg-orange-500/15 text-orange-400 text-2xl flex-shrink-0">
+        <i class="fa-solid fa-store"></i>
+      </span>
+      <div class="min-w-0 flex-1">
+        <h1 class="text-2xl lg:text-3xl font-extrabold">{{ shop.name }}</h1>
+        {% if shop.description %}
+          <p class="text-gray-400 mt-1 text-sm max-w-2xl">{{ shop.description }}</p>
+        {% endif %}
+        <div class="flex flex-wrap gap-3 mt-3 text-xs text-gray-500">
+          {% if shop.phone %}
+            <span><i class="fa-solid fa-phone mr-1 text-orange-400"></i> {{ shop.phone }}</span>
+          {% endif %}
+          {% if shop.address %}
+            <span><i class="fa-solid fa-location-dot mr-1 text-orange-400"></i> {{ shop.address }}</span>
+          {% endif %}
+          <span><i class="fa-solid fa-box mr-1 text-orange-400"></i> {{ products|length }} produit{{ products|length|pluralize }}</span>
+        </div>
+      </div>
+      {% if user == shop.owner or user.is_staff %}
+        <div class="flex gap-2 flex-shrink-0">
+          <a href="{% url 'shop_dashboard' shop.slug %}" class="btn btn-outline border-gray-600 text-gray-300 hover:border-primary hover:text-primary btn-sm">
+            <i class="fa-solid fa-chart-simple"></i> Dashboard
+          </a>
+          <a href="{% url 'shop_edit' shop.slug %}" class="btn btn-outline border-gray-600 text-gray-300 hover:border-primary hover:text-primary btn-sm">
+            <i class="fa-solid fa-pen"></i> Modifier
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- Products -->
+<section class="container py-8">
+  {% if products %}
+    <div class="products-grid">
+      {% for product in products %}
+        <div class="product-card">
+          <a href="{% url 'product_detail' product.pk %}" class="product-card-img block">
+            {% if product.image %}
+              <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+            {% else %}
+              <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-orange-50 to-orange-100" style="aspect-ratio:4/3">
+                <i class="fa-solid fa-image text-5xl text-orange-200"></i>
+              </div>
+            {% endif %}
+          </a>
+          <div class="product-card-body">
+            {% if product.category %}
+              <span class="badge badge-cyan mb-2">{{ product.category.name }}</span>
+            {% endif %}
+            <a href="{% url 'product_detail' product.pk %}" class="product-card-name hover:text-primary transition-colors">
+              {{ product.name }}
+            </a>
+            <p class="product-card-price">
+              {{ product|cdf_price }}
+            </p>
+            {% if product.stock_quantity > 0 %}
+              <span class="badge badge-success mb-3">
+                <i class="fa-solid fa-circle-check"></i> En stock ({{ product.stock_quantity }})
+              </span>
+            {% else %}
+              <span class="badge badge-danger mb-3">
+                <i class="fa-solid fa-circle-xmark"></i> Rupture
+              </span>
+            {% endif %}
+            <div class="product-card-actions">
+              <a href="{% url 'product_detail' product.pk %}" class="btn btn-outline btn-sm">
+                <i class="fa-solid fa-eye"></i> Voir
+              </a>
+              {% if product.stock_quantity > 0 %}
+                <a href="{% url 'create_order' product.pk %}" class="btn btn-primary btn-sm">
+                  <i class="fa-solid fa-cart-plus"></i> Commander
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="flex flex-col items-center justify-center py-16 text-center">
+      <div class="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-50 text-orange-300 mb-4">
+        <i class="fa-solid fa-box-open text-2xl"></i>
+      </div>
+      <h2 class="text-xl font-bold text-gray-700 mb-2">Aucun produit disponible</h2>
+      <p class="text-gray-500 max-w-md">Cette boutique n'a pas encore de produits publies.</p>
+    </div>
+  {% endif %}
+</section>
+
+{% endblock %}
