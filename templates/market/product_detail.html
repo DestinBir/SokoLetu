@@ -5,6 +5,44 @@
 {% block title %}{{ product.name }} - SokoLetu{% endblock %}
 {% block meta_description %}{{ product.description|truncatechars:160 }}{% endblock %}
 
+{% block og_title %}{{ product.name }} - SokoLetu{% endblock %}
+{% block og_description %}{{ product.description|truncatechars:160 }}{% endblock %}
+{% block og_url %}{{ request.build_absolute_uri }}{% endblock %}
+{% block og_type %}product{% endblock %}
+{% block og_image %}{% if product.image %}{{ request.scheme }}://{{ request.get_host }}{{ product.image.url }}{% else %}{% static 'images/logo_black.png' %}{% endif %}{% endblock %}
+
+{% block twitter_card %}summary_large_image{% endblock %}
+{% block twitter_title %}{{ product.name }} - SokoLetu{% endblock %}
+{% block twitter_description %}{{ product.description|truncatechars:160 }}{% endblock %}
+{% block twitter_image %}{% if product.image %}{{ request.scheme }}://{{ request.get_host }}{{ product.image.url }}{% else %}{% static 'images/logo_black.png' %}{% endif %}{% endblock %}
+
+{% block meta_canonical %}
+<link rel="canonical" href="{{ request.build_absolute_uri }}">
+{% endblock %}
+
+{% block extra_head %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org/",
+  "@type": "Product",
+  "name": "{{ product.name|escapejs }}",
+  "description": "{{ product.description|truncatechars:200|escapejs }}",
+  {% if product.image %}
+  "image": "{{ request.scheme }}://{{ request.get_host }}{{ product.image.url }}",
+  {% endif %}
+  "sku": "{{ product.id }}",
+  {% if product.model %} "model": "{{ product.model|escapejs }}", {% endif %}
+  "offers": {
+    "@type": "Offer",
+    "price": "{{ product.price }}",
+    "priceCurrency": "{{ product.currency }}",
+    "availability": "{% if product.stock_quantity > 0 %}https://schema.org/InStock{% else %}https://schema.org/OutOfStock{% endif %}",
+    "url": "{{ request.build_absolute_uri }}"
+  }
+}
+</script>
+{% endblock %}
+
 {% block extra_js %}
 <script>
   function initGallery() {
@@ -12,6 +50,38 @@
       activeImg: '{{ product.image.url|default:"" }}',
       setImg(url) { this.activeImg = url; }
     }
+  }
+  function shareProduct(platform) {
+    var url = encodeURIComponent(window.location.href);
+    var title = encodeURIComponent("{{ product.name|escapejs }}");
+    var text = encodeURIComponent("{{ product.name|escapejs }} - SokoLetu");
+    var shareUrl = '';
+    switch(platform) {
+      case 'whatsapp':
+        shareUrl = 'https://wa.me/?text=' + text + '%20' + url;
+        break;
+      case 'facebook':
+        shareUrl = 'https://www.facebook.com/sharer/sharer.php?u=' + url;
+        break;
+      case 'twitter':
+        shareUrl = 'https://twitter.com/intent/tweet?text=' + text + '&url=' + url;
+        break;
+      case 'telegram':
+        shareUrl = 'https://t.me/share/url?url=' + url + '&text=' + text;
+        break;
+    }
+    if (shareUrl) window.open(shareUrl, '_blank', 'width=600,height=500');
+  }
+  function copyProductLink() {
+    navigator.clipboard.writeText(window.location.href).then(function() {
+      var btn = document.getElementById('copy-link-btn');
+      btn.innerHTML = '<i class="fa-solid fa-check"></i>';
+      btn.classList.add('text-green-500', 'border-green-500');
+      setTimeout(function() {
+        btn.innerHTML = '<i class="fa-solid fa-link"></i>';
+        btn.classList.remove('text-green-500', 'border-green-500');
+      }, 2000);
+    });
   }
 </script>
 {% endblock %}
@@ -184,6 +254,42 @@
             </div>
           </div>
         {% endif %}
+
+        <!-- Share -->
+        <div class="card">
+          <div class="card-body">
+            <p class="text-sm font-semibold text-gray-600 mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-share-nodes text-primary"></i> Partager ce produit
+            </p>
+            <div class="flex items-center gap-2">
+              <button onclick="shareProduct('whatsapp')"
+                      class="w-10 h-10 rounded-full bg-green-500 text-white hover:bg-green-600 transition-colors flex items-center justify-center"
+                      title="Partager sur WhatsApp">
+                <i class="fa-brands fa-whatsapp"></i>
+              </button>
+              <button onclick="shareProduct('facebook')"
+                      class="w-10 h-10 rounded-full bg-blue-600 text-white hover:bg-blue-700 transition-colors flex items-center justify-center"
+                      title="Partager sur Facebook">
+                <i class="fa-brands fa-facebook-f"></i>
+              </button>
+              <button onclick="shareProduct('twitter')"
+                      class="w-10 h-10 rounded-full bg-black text-white hover:bg-gray-800 transition-colors flex items-center justify-center"
+                      title="Partager sur Twitter / X">
+                <i class="fa-brands fa-x-twitter"></i>
+              </button>
+              <button onclick="shareProduct('telegram')"
+                      class="w-10 h-10 rounded-full bg-blue-500 text-white hover:bg-blue-600 transition-colors flex items-center justify-center"
+                      title="Partager sur Telegram">
+                <i class="fa-brands fa-telegram-plane"></i>
+              </button>
+              <button onclick="copyProductLink()" id="copy-link-btn"
+                      class="w-10 h-10 rounded-full border border-gray-300 text-gray-500 hover:border-primary hover:text-primary transition-colors flex items-center justify-center"
+                      title="Copier le lien">
+                <i class="fa-solid fa-link"></i>
+              </button>
+            </div>
+          </div>
+        </div>
 
         <!-- Continue shopping -->
         <a href="{% url 'product_list' %}" class="flex items-center gap-2 text-sm text-gray-500 hover:text-primary transition-colors">

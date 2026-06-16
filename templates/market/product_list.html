@@ -5,6 +5,18 @@
 {% block title %}Catalogue - SokoLetu{% endblock %}
 {% block meta_description %}Parcourez tous les produits disponibles sur SokoLetu. Filtrez par catégorie, boutique, prix et plus.{% endblock %}
 
+{% block og_title %}Catalogue - SokoLetu{% endblock %}
+{% block og_description %}Parcourez tous les produits disponibles sur SokoLetu. Filtrez par catégorie, boutique, prix et plus.{% endblock %}
+{% block og_url %}{{ request.build_absolute_uri }}{% endblock %}
+{% block og_type %}website{% endblock %}
+
+{% block twitter_title %}Catalogue - SokoLetu{% endblock %}
+{% block twitter_description %}Parcourez tous les produits disponibles sur SokoLetu. Filtrez par catégorie, boutique, prix et plus.{% endblock %}
+
+{% block meta_canonical %}
+<link rel="canonical" href="{% if filters.q or filters.category or filters.shop or filters.currency or filters.min_price or filters.max_price %}{{ request.build_absolute_uri }}{% else %}{% url 'product_list' %}{% endif %}">
+{% endblock %}
+
 {% block content %}
 
 <!-- Hero Section with image slider -->
