@@ -22,21 +22,6 @@
   <form method="POST" class="space-y-6">
     {% csrf_token %}
 
-    <!-- Taux de change -->
-    <div class="rounded-xl border border-slate-700/50 bg-slate-800/40 p-6 shadow-sm">
-      <h2 class="text-sm font-extrabold text-white mb-5 flex items-center gap-2">
-        <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-orange-500/15 text-xs font-bold text-orange-400">
-          <i class="fa-solid fa-money-bill-transfer"></i>
-        </span>
-        Taux de change
-      </h2>
-      <div class="max-w-xs">
-        <label class="block text-sm font-bold text-slate-300 mb-1">{{ form.usd_to_cdf_rate.label }}</label>
-        {{ form.usd_to_cdf_rate }}
-        {% if form.usd_to_cdf_rate.help_text %}<p class="text-xs text-slate-500 mt-1">{{ form.usd_to_cdf_rate.help_text }}</p>{% endif %}
-      </div>
-    </div>
-
     <!-- Frais de livraison -->
     <div class="rounded-xl border border-slate-700/50 bg-slate-800/40 p-6 shadow-sm">
       <h2 class="text-sm font-extrabold text-white mb-5 flex items-center gap-2">
@@ -46,9 +31,9 @@
         Frais de livraison
       </h2>
       <div class="text-xs text-slate-400 mb-4">
-        Si le sous-total est <strong class="text-white">≥ {{ form.delivery_fee_threshold.value|default:"2 000" }} FC</strong>,
+        Si le sous-total est <strong class="text-white">≥ ${{ form.delivery_fee_threshold.value|default:"20" }}</strong>,
         les frais sont de <strong class="text-white">{{ form.delivery_fee_percent.value|default:"10" }}%</strong> du sous-total.
-        Sinon, des frais fixes de <strong class="text-white">{{ form.delivery_flat_fee.value|default:"500" }} FC</strong> s'appliquent.
+        Sinon, des frais fixes de <strong class="text-white">${{ form.delivery_flat_fee.value|default:"5" }}</strong> s'appliquent.
       </div>
       <div class="grid gap-4 sm:grid-cols-3">
         <div>

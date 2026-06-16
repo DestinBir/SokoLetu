@@ -128,7 +128,7 @@
             <div class="space-y-3 mb-4 pb-4 border-b border-gray-100">
               <div class="flex justify-between text-sm">
                 <span class="text-gray-500">Articles ({{ cart_summary.item_count }})</span>
-                <span class="font-semibold">{{ cart_summary.total|cdf_number }} FC</span>
+                <span class="font-semibold">${{ cart_summary.total|cdf_number }}</span>
               </div>
               <div class="flex justify-between text-sm">
                 <span class="text-gray-500">Livraison</span>
@@ -138,7 +138,7 @@
 
             <div class="flex justify-between mb-6">
               <span class="font-bold text-gray-900">Total estimé</span>
-              <span class="font-extrabold text-primary text-xl">{{ cart_summary.total|cdf_number }} FC</span>
+              <span class="font-extrabold text-primary text-xl">${{ cart_summary.total|cdf_number }}</span>
             </div>
 
             <!-- The cart groups by shop/product, so we direct to order page for each item -->

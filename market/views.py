@@ -308,7 +308,7 @@ def create_order(request, pk):
                     )
                 _notify_staff(
                     f"Nouvelle commande #{order.pk}",
-                    f"{order.full_name} - {order.product.name} ({order.quantity}). Total: {order.total_amount} FC.",
+                    f"{order.full_name} - {order.product.name} ({order.quantity}). Total: ${order.total_amount}.",
                     Notification.TYPE_ORDER,
                     reverse("central_dashboard"),
                 )
