@@ -10,7 +10,7 @@ from django.utils import timezone
 from django.utils.text import slugify
 from django.views.decorators.http import require_POST
 
-from .forms import AdminProductForm, OrderForm, PlatformSettingsForm, ProductMessageForm, ProductSubmissionForm, ShopForm, UserRegistrationForm
+from .forms import AdminProductForm, CategoryForm, OrderForm, PlatformSettingsForm, ProductMessageForm, ProductSubmissionForm, ShopForm, UserRegistrationForm
 from .models import Category, Delivery, Order, OrderMessage, Product, ProductMessage, Shop
 from pricing.models import PlatformSettings
 from messaging.models import Notification
@@ -723,6 +723,56 @@ def dashboard_product_edit(request, pk):
         "form": form,
         "product": product,
     })
+
+
+@login_required
+@user_passes_test(lambda user: user.is_staff)
+def dashboard_category_list(request):
+    categories = Category.objects.annotate(
+        product_count=Count("products", filter=Q(products__status=Product.STATUS_APPROVED)),
+    ).order_by("name")
+    return render(request, "market/dashboard_category_list.html", {"categories": categories})
+
+
+@login_required
+@user_passes_test(lambda user: user.is_staff)
+def category_create(request):
+    if request.method == "POST":
+        form = CategoryForm(request.POST)
+        if form.is_valid():
+            category = form.save()
+            messages.success(request, f"Categorie « {category.name} » creee avec succes !")
+            return redirect("dashboard_category_list")
+    else:
+        form = CategoryForm()
+    return render(request, "market/dashboard_category_form.html", {"form": form, "creating": True})
+
+
+@login_required
+@user_passes_test(lambda user: user.is_staff)
+def category_edit(request, slug):
+    category = get_object_or_404(Category, slug=slug)
+    if request.method == "POST":
+        form = CategoryForm(request.POST, instance=category)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f"Categorie « {category.name} » modifiee avec succes !")
+            return redirect("dashboard_category_list")
+    else:
+        form = CategoryForm(instance=category)
+    return render(request, "market/dashboard_category_form.html", {"form": form, "category": category, "creating": False})
+
+
+@login_required
+@user_passes_test(lambda user: user.is_staff)
+def category_delete(request, slug):
+    category = get_object_or_404(Category, slug=slug)
+    if request.method == "POST":
+        name = category.name
+        category.delete()
+        messages.success(request, f"Categorie « {name} » supprimee.")
+        return redirect("dashboard_category_list")
+    return render(request, "market/dashboard_category_confirm_delete.html", {"category": category})
 
 
 @login_required

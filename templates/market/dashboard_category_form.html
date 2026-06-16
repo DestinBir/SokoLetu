@@ -1,0 +1,59 @@
+{% extends "market/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}{% if creating %}Nouvelle categorie{% else %}Modifier {{ category.name }}{% endif %} - Gestion SokoLetu{% endblock %}
+
+{% block header_title %}
+<div>
+  <h1 class="text-lg font-extrabold text-white tracking-tight">{% if creating %}Nouvelle categorie{% else %}{{ category.name }}{% endif %}</h1>
+</div>
+{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'dashboard_category_list' %}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/50 px-3.5 py-2 text-xs font-bold text-slate-300 hover:text-white hover:border-slate-600 transition-all">
+  <i class="fa-solid fa-arrow-left"></i> Retour
+</a>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="max-w-2xl mx-auto">
+  <form method="POST" novalidate class="space-y-6">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      {% for err in form.non_field_errors %}
+        <div class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-5 py-3 text-sm font-semibold text-rose-400 flex items-center gap-3"><i class="fa-solid fa-circle-xmark"></i> {{ err }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="rounded-xl border border-slate-700/50 bg-slate-800/40 p-6 shadow-sm">
+      <h2 class="text-sm font-extrabold text-white mb-5 flex items-center gap-2">
+        <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-orange-500/15 text-xs font-bold text-orange-400">1</span>
+        Informations
+      </h2>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-bold text-slate-300 mb-1" for="{{ form.name.id_for_label }}">Nom *</label>
+          <input type="text" id="{{ form.name.id_for_label }}" name="name" value="{{ form.name.value|default:'' }}" class="w-full rounded-lg bg-slate-800 border-white/50 text-slate-200 px-4 py-2.5 text-sm placeholder-slate-500 focus:border-white focus:ring-2 focus:ring-orange-500/20 {% if form.name.errors %}border-rose-500/50{% endif %}">
+          {% for err in form.name.errors %}<p class="mt-1 text-xs text-rose-400">{{ err }}</p>{% endfor %}
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-300 mb-1" for="{{ form.slug.id_for_label }}">Slug *</label>
+          <input type="text" id="{{ form.slug.id_for_label }}" name="slug" value="{{ form.slug.value|default:'' }}" class="w-full rounded-lg bg-slate-800 border-white/50 text-slate-200 px-4 py-2.5 text-sm placeholder-slate-500 focus:border-white focus:ring-2 focus:ring-orange-500/20 {% if form.slug.errors %}border-rose-500/50{% endif %}">
+          <p class="text-xs text-slate-500 mt-1">Identifiant unique pour l'URL (lettres minuscules, chiffres et tirets).</p>
+          {% for err in form.slug.errors %}<p class="mt-1 text-xs text-rose-400">{{ err }}</p>{% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="flex gap-3">
+      <button type="submit" class="inline-flex items-center gap-2 rounded-lg bg-orange-500 px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-orange-600 transition-all">
+        <i class="fa-solid fa-floppy-disk"></i> {% if creating %}Creer la categorie{% else %}Enregistrer{% endif %}
+      </button>
+      <a href="{% url 'dashboard_category_list' %}" class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/50 px-6 py-3 text-sm font-bold text-slate-300 hover:text-white hover:border-slate-600 transition-all">
+        Annuler
+      </a>
+    </div>
+  </form>
+</div>
+{% endblock %}

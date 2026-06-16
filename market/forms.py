@@ -4,7 +4,7 @@ from django.core.exceptions import ValidationError
 from django.contrib.auth.models import User
 import re
 
-from .models import Order, Product, ProductMessage, Shop
+from .models import Category, Order, Product, ProductMessage, Shop
 
 
 def validate_phone_number(value):
@@ -451,6 +451,40 @@ class AdminProductForm(forms.ModelForm):
         if len(description) > 2000:
             raise ValidationError("Description must not exceed 2000 characters")
         return description
+
+
+class CategoryForm(forms.ModelForm):
+    class Meta:
+        model = Category
+        fields = ["name", "slug"]
+        widgets = {
+            "name": forms.TextInput(attrs={
+                "placeholder": "Nom de la categorie",
+                "class": "w-full rounded-lg bg-slate-800 border-white/50 text-slate-200 px-4 py-2.5 text-sm placeholder-slate-500 focus:border-white focus:ring-2 focus:ring-orange-500/20",
+            }),
+            "slug": forms.TextInput(attrs={
+                "placeholder": "slug-de-la-categorie",
+                "class": "w-full rounded-lg bg-slate-800 border-white/50 text-slate-200 px-4 py-2.5 text-sm placeholder-slate-500 focus:border-white focus:ring-2 focus:ring-orange-500/20",
+            }),
+        }
+
+    def clean_name(self):
+        name = self.cleaned_data.get("name", "").strip()
+        if not name:
+            raise ValidationError("Le nom de la categorie est requis")
+        if len(name) < 2:
+            raise ValidationError("Le nom doit contenir au moins 2 caracteres")
+        if len(name) > 120:
+            raise ValidationError("Le nom ne doit pas depasser 120 caracteres")
+        return name
+
+    def clean_slug(self):
+        slug = self.cleaned_data.get("slug", "").strip()
+        if not slug:
+            raise ValidationError("Le slug est requis")
+        if not re.match(r'^[a-z0-9]+(?:-[a-z0-9]+)*$', slug):
+            raise ValidationError("Le slug doit contenir uniquement des lettres minuscules, chiffres et tirets")
+        return slug
 
 
 class ShopForm(forms.ModelForm):
