@@ -10,7 +10,7 @@ from django.utils import timezone
 from django.utils.text import slugify
 from django.views.decorators.http import require_POST
 
-from .forms import AdminProductForm, CategoryForm, OrderForm, PlatformSettingsForm, ProductMessageForm, ProductSubmissionForm, ShopForm, UserRegistrationForm
+from .forms import AdminProductForm, CategoryForm, OrderForm, PlatformSettingsForm, ProductMessageForm, ProductSubmissionForm, ShopForm, ShopProductForm, UserRegistrationForm
 from .models import Category, Delivery, Order, OrderMessage, Product, ProductMessage, Shop
 from pricing.models import PlatformSettings
 from messaging.models import Notification
@@ -505,8 +505,6 @@ def update_order_status(request, pk):
 
     new_status = request.POST.get("status")
     dashboard_url = "central_dashboard"
-    if order.product.shop and not request.user.is_staff:
-        dashboard_url = reverse("shop_dashboard", kwargs={"slug": order.product.shop.slug})
 
     try:
         new_status_label = dict(Order.STATUS_CHOICES).get(new_status, new_status)
@@ -683,6 +681,18 @@ def logout_view(request):
     return redirect("product_list")
 
 
+@login_required
+def user_profile(request):
+    user_shops = Shop.objects.filter(owner=request.user).order_by("name")
+    notifications = _notifications_for_user(request.user)[:6]
+    unread_notifications = _notifications_for_user(request.user).filter(is_read=False).count()
+    return render(request, "market/profile.html", {
+        "user_shops": user_shops,
+        "notifications": notifications,
+        "unread_notifications": unread_notifications,
+    })
+
+
 # ─── Custom dashboard management views (replacing Django admin) ───────────────
 
 @login_required
@@ -831,6 +841,74 @@ def shop_delete(request, slug):
         messages.success(request, f"Boutique « {name} » supprimee.")
         return redirect("dashboard")
     return render(request, "market/dashboard_shop_confirm_delete.html", {"shop": shop})
+
+
+@login_required
+def shop_product_create(request, slug):
+    shop = get_object_or_404(Shop, slug=slug)
+    if not request.user.is_staff and request.user != shop.owner:
+        raise PermissionDenied
+    if request.method == "POST":
+        form = ShopProductForm(request.POST, request.FILES)
+        if form.is_valid():
+            product = form.save(commit=False)
+            product.shop = shop
+            product.status = Product.STATUS_APPROVED
+            product.is_available = product.stock_quantity > 0
+            product.submitted_by_name = request.user.get_full_name() or request.user.username
+            product.submitted_phone = request.user.email
+            product.save()
+            messages.success(request, f'Produit "{product.name}" publie dans {shop.name}.')
+            return redirect("shop_dashboard", slug=shop.slug)
+    else:
+        form = ShopProductForm()
+    return render(request, "market/shop_product_form.html", {
+        "form": form,
+        "shop": shop,
+        "creating": True,
+    })
+
+
+@login_required
+def shop_product_edit(request, slug, pk):
+    shop = get_object_or_404(Shop, slug=slug)
+    if not request.user.is_staff and request.user != shop.owner:
+        raise PermissionDenied
+    product = get_object_or_404(Product, pk=pk, shop=shop)
+    if request.method == "POST":
+        form = ShopProductForm(request.POST, request.FILES, instance=product)
+        if form.is_valid():
+            p = form.save(commit=False)
+            p.is_available = p.stock_quantity > 0
+            p.status = Product.STATUS_APPROVED
+            p.save()
+            messages.success(request, f'Produit "{p.name}" mis a jour.')
+            return redirect("shop_dashboard", slug=shop.slug)
+    else:
+        form = ShopProductForm(instance=product)
+    return render(request, "market/shop_product_form.html", {
+        "form": form,
+        "shop": shop,
+        "product": product,
+        "creating": False,
+    })
+
+
+@login_required
+def shop_product_delete(request, slug, pk):
+    shop = get_object_or_404(Shop, slug=slug)
+    if not request.user.is_staff and request.user != shop.owner:
+        raise PermissionDenied
+    product = get_object_or_404(Product, pk=pk, shop=shop)
+    if request.method == "POST":
+        name = product.name
+        product.delete()
+        messages.success(request, f'Produit "{name}" supprime de {shop.name}.')
+        return redirect("shop_dashboard", slug=shop.slug)
+    return render(request, "market/shop_product_confirm_delete.html", {
+        "shop": shop,
+        "product": product,
+    })
 
 
 def shop_detail(request, slug):

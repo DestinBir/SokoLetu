@@ -15,8 +15,8 @@
         <p class="mt-2 max-w-2xl text-sm text-slate-300">{{ shop.description|default:"Tableau de bord boutique pour suivre les produits, commandes et messages." }}</p>
       </div>
       <div class="flex flex-wrap gap-2">
-        <a href="{% url 'submit_product' %}" class="inline-flex items-center gap-2 rounded-md bg-orange-500 px-4 py-2 text-sm font-bold text-white hover:bg-orange-600">
-          <i class="fa-solid fa-plus"></i> Produit
+        <a href="{% url 'shop_product_create' shop.slug %}" class="inline-flex items-center gap-2 rounded-md bg-orange-500 px-4 py-2 text-sm font-bold text-white hover:bg-orange-600">
+          <i class="fa-solid fa-plus"></i> Nouveau produit
         </a>
         <a href="{% url 'product_list' %}?shop={{ shop.slug }}" class="inline-flex items-center gap-2 rounded-md bg-white px-4 py-2 text-sm font-bold text-slate-950 hover:bg-orange-100">
           <i class="fa-solid fa-eye"></i> Voir boutique
@@ -89,7 +89,7 @@
         <div class="overflow-x-auto">
           <table class="min-w-full divide-y divide-slate-200 text-sm">
             <thead class="bg-slate-50 text-left text-xs font-bold uppercase text-slate-500">
-              <tr><th class="px-5 py-3">Produit</th><th class="px-5 py-3">Prix</th><th class="px-5 py-3">Stock</th><th class="px-5 py-3">Statut</th></tr>
+              <tr><th class="px-5 py-3">Produit</th><th class="px-5 py-3">Prix</th><th class="px-5 py-3">Stock</th><th class="px-5 py-3">Statut</th><th class="px-5 py-3"></th></tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
               {% for p in products %}
@@ -115,9 +115,18 @@
                       <span class="rounded-full bg-rose-100 px-2 py-1 text-xs font-bold text-rose-700">Rejete</span>
                     {% endif %}
                   </td>
+                  <td class="px-5 py-3">
+                    <div class="flex items-center gap-2">
+                      <a href="{% url 'shop_product_edit' shop.slug p.pk %}" class="rounded-md bg-slate-100 px-2.5 py-1.5 text-xs font-bold text-slate-600 hover:bg-orange-100 hover:text-orange-700 transition" title="Modifier"><i class="fa-solid fa-pen"></i></a>
+                      <form method="POST" action="{% url 'shop_product_delete' shop.slug p.pk %}" onsubmit="return confirm('Supprimer {{ p.name|escapejs }} ?')">
+                        {% csrf_token %}
+                        <button class="rounded-md bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-100 transition" title="Supprimer"><i class="fa-solid fa-trash-can"></i></button>
+                      </form>
+                    </div>
+                  </td>
                 </tr>
               {% empty %}
-                <tr><td colspan="4" class="px-5 py-10 text-center text-slate-500">Aucun produit.</td></tr>
+                <tr><td colspan="5" class="px-5 py-10 text-center text-slate-500">Aucun produit.</td></tr>
               {% endfor %}
             </tbody>
           </table>

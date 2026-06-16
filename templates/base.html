@@ -102,11 +102,6 @@
         <a href="{% url 'product_list' %}" class="{% if request.resolver_match.url_name == 'product_list' %}active{% endif %}">
           <i class="fa-solid fa-shop mr-1"></i>Catalogue
         </a>
-        {% if user.is_authenticated %}
-          <a href="{% url 'submit_product' %}">
-            <i class="fa-solid fa-plus mr-1"></i>Soumettre
-          </a>
-        {% endif %}
         {% if user.is_staff %}
           <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' or request.resolver_match.url_name == 'central_dashboard' %}active{% endif %}">
             <i class="fa-solid fa-gauge mr-1"></i>Dashboard
@@ -144,14 +139,14 @@
                 <p class="font-semibold text-sm text-gray-900">{{ user.get_full_name|default:user.username }}</p>
                 <p class="text-xs text-gray-500">{{ user.email }}</p>
               </div>
+              <a href="{% url 'user_profile' %}" class="flex items-center gap-2 px-4 py-2 text-sm hover:bg-orange-50 hover:text-primary transition-colors">
+                <i class="fa-solid fa-user w-4"></i>Mon Profil
+              </a>
               {% if user.is_staff %}
                 <a href="{% url 'dashboard' %}" class="flex items-center gap-2 px-4 py-2 text-sm hover:bg-orange-50 hover:text-primary transition-colors">
                   <i class="fa-solid fa-gauge w-4"></i>Dashboard
                 </a>
               {% endif %}
-              <a href="{% url 'submit_product' %}" class="flex items-center gap-2 px-4 py-2 text-sm hover:bg-orange-50 hover:text-primary transition-colors">
-                <i class="fa-solid fa-plus w-4"></i>Soumettre produit
-              </a>
               <a href="{% url 'logout' %}" class="flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors">
                 <i class="fa-solid fa-right-from-bracket w-4"></i>Déconnexion
               </a>
@@ -188,6 +183,7 @@
       </form>
       <a href="{% url 'product_list' %}"><i class="fa-solid fa-shop mr-2"></i>Catalogue</a>
       {% if user.is_authenticated %}
+        <a href="{% url 'user_profile' %}"><i class="fa-solid fa-user mr-2"></i>Mon Profil</a>
         <a href="{% url 'view_cart' %}"><i class="fa-solid fa-cart-shopping mr-2"></i>Panier</a>
         <a href="{% url 'submit_product' %}"><i class="fa-solid fa-plus mr-2"></i>Soumettre un produit</a>
         {% if user.is_staff %}
@@ -247,19 +243,14 @@
           <a href="{% url 'faq' %}" class="nav-link">FAQ / Aide</a>
         </div>
 
-        <!-- Compte 
+        <!-- Contact -->
         <div>
-          <h4>Compte</h4>
-          {% if user.is_authenticated %}
-            <a href="{% url 'logout' %}" class="nav-link">Déconnexion</a>
-            {% if user.is_staff %}
-              <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
-            {% endif %}
-          {% else %}
-            <a href="{% url 'login' %}" class="nav-link">Connexion</a>
-            <a href="{% url 'register' %}" class="nav-link">Créer un compte</a>
-          {% endif %}
-        </div>-->
+          <h4>Contact</h4>
+          <a href="https://wa.me/243994507141" target="_blank" rel="noopener noreferrer" class="nav-link">
+            <i class="fa-brands fa-whatsapp text-green-500 mr-1"></i> +243 994 507 141
+          </a>
+          <p class="text-xs text-gray-500 mt-1">Lun-Ven 8h-18h</p>
+        </div>
 
         <!-- Contact & Social -->
         <div>

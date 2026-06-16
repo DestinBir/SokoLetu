@@ -36,10 +36,6 @@
         <i class="fa-solid fa-store w-5 text-center text-base"></i>
         <span>Boutiques</span>
       </a>
-      <a href="{% url 'shop_create' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition-all duration-150 {% if request.resolver_match.url_name == 'shop_create' %}bg-orange-500/10 text-orange-400 border border-orange-500/20{% else %}text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent{% endif %}">
-        <i class="fa-solid fa-plus w-5 text-center text-base"></i>
-        <span>Nouvelle boutique</span>
-      </a>
       <a href="{% url 'dashboard_category_list' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition-all duration-150 {% if request.resolver_match.url_name == 'dashboard_category_list' or request.resolver_match.url_name == 'category_create' or request.resolver_match.url_name == 'category_edit' %}bg-orange-500/10 text-orange-400 border border-orange-500/20{% else %}text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent{% endif %}">
         <i class="fa-solid fa-tags w-5 text-center text-base"></i>
         <span>Categories</span>

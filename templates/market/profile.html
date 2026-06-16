@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Mon Profil - SokoLetu{% endblock %}
+
+{% block content %}
+<section class="bg-slate-950 text-white">
+  <div class="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+    <div class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+      <div>
+        <p class="text-sm font-semibold uppercase tracking-[0.16em] text-orange-300">SokoLetu</p>
+        <h1 class="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Mon Profil</h1>
+      </div>
+      <a href="{% url 'shop_create' %}" class="inline-flex items-center gap-2 rounded-lg bg-orange-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-orange-600 transition-all shadow-sm">
+        <i class="fa-solid fa-plus"></i> Creer une boutique
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+  <div class="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
+    <!-- User info card -->
+    <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div class="flex flex-col items-center text-center">
+        <div class="flex h-20 w-20 items-center justify-center rounded-full bg-orange-100 text-orange-600 text-3xl font-extrabold">{{ user.first_name|default:user.username|first|upper }}</div>
+        <h2 class="mt-4 text-xl font-extrabold text-slate-900">{{ user.get_full_name|default:user.username }}</h2>
+        <p class="text-sm text-slate-500">@{{ user.username }}</p>
+        {% if user.email %}
+          <p class="mt-1 text-sm text-slate-500">{{ user.email }}</p>
+        {% endif %}
+        <div class="mt-4 flex flex-wrap gap-2 justify-center">
+          {% if user.is_staff %}
+            <span class="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-3 py-1 text-xs font-bold text-indigo-700"><i class="fa-solid fa-shield-halved"></i> Administrateur</span>
+          {% endif %}
+          <span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700"><i class="fa-solid fa-store"></i> {{ user_shops|length }} boutique{{ user_shops|length|pluralize }}</span>
+        </div>
+      </div>
+      <div class="mt-6 space-y-2">
+        <a href="{% url 'dashboard' %}" class="flex items-center gap-3 rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-all">
+          <i class="fa-solid fa-gauge w-4 text-slate-400"></i> Tableau de bord
+        </a>
+        <a href="{% url 'view_cart' %}" class="flex items-center gap-3 rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-all">
+          <i class="fa-solid fa-cart-shopping w-4 text-slate-400"></i> Mon panier
+        </a>
+        <a href="{% url 'submit_product' %}" class="flex items-center gap-3 rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-all">
+          <i class="fa-solid fa-plus w-4 text-slate-400"></i> Soumettre un produit
+        </a>
+        <a href="{% url 'logout' %}" class="flex items-center gap-3 rounded-lg border border-red-200 px-4 py-2.5 text-sm font-bold text-red-600 hover:bg-red-50 transition-all">
+          <i class="fa-solid fa-right-from-bracket w-4"></i> Deconnexion
+        </a>
+      </div>
+    </div>
+
+    <!-- Shops list -->
+    <div class="space-y-4">
+      <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-extrabold text-slate-900">Mes boutiques</h2>
+          <a href="{% url 'shop_create' %}" class="text-sm font-bold text-orange-500 hover:text-orange-600 transition-all">
+            <i class="fa-solid fa-plus mr-1"></i> Nouvelle
+          </a>
+        </div>
+        {% for shop in user_shops %}
+          <a href="{% url 'shop_dashboard' shop.slug %}" class="flex items-center gap-4 rounded-lg border border-slate-100 p-4 hover:border-orange-200 hover:bg-orange-50/50 transition-all {% if not forloop.first %}mt-3{% endif %}">
+            <span class="flex h-12 w-12 items-center justify-center rounded-lg bg-orange-100 text-orange-600 flex-shrink-0"><i class="fa-solid fa-store text-lg"></i></span>
+            <div class="min-w-0 flex-1">
+              <p class="font-bold text-slate-900 truncate">{{ shop.name }}</p>
+              <p class="text-xs text-slate-500 mt-0.5">
+                {% if shop.is_active %}<span class="text-emerald-600 font-semibold">Active</span>{% else %}<span class="text-slate-400">Inactive</span>{% endif %}
+                {% if shop.phone %} &middot; {{ shop.phone }}{% endif %}
+              </p>
+            </div>
+            <i class="fa-solid fa-chevron-right text-slate-300 flex-shrink-0"></i>
+          </a>
+        {% empty %}
+          <div class="rounded-lg border border-dashed border-slate-200 p-8 text-center">
+            <div class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400 mb-3"><i class="fa-solid fa-store text-lg"></i></div>
+            <p class="font-bold text-slate-600">Aucune boutique</p>
+            <p class="text-sm text-slate-400 mt-1">Vous n'avez pas encore de boutique. Creez-en une pour vendre vos produits.</p>
+            <a href="{% url 'shop_create' %}" class="mt-4 inline-flex items-center gap-2 rounded-lg bg-orange-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-orange-600 transition-all shadow-sm">
+              <i class="fa-solid fa-plus"></i> Creer ma boutique
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+
+      <!-- Notifications -->
+      <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-extrabold text-slate-900">Notifications</h2>
+          {% if unread_notifications > 0 %}
+            <form method="post" action="{% url 'mark_all_notifications_read' %}">
+              {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button class="text-sm font-bold text-orange-500 hover:text-orange-600 transition" type="submit">Tout lire</button>
+            </form>
+          {% endif %}
+        </div>
+        <div class="divide-y divide-slate-100">
+          {% for n in notifications %}
+            <div class="flex items-start gap-3 py-3 {% if not n.is_read %}bg-orange-50/50 -mx-2 px-2 rounded{% endif %}">
+              <span class="mt-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 text-xs flex-shrink-0"><i class="fa-solid fa-bell"></i></span>
+              <div class="min-w-0 flex-1">
+                {% if n.action_url %}<a href="{{ n.action_url }}" class="text-sm font-bold text-slate-900 hover:text-orange-600 transition block truncate">{{ n.title }}</a>{% else %}<p class="text-sm font-bold text-slate-900 truncate">{{ n.title }}</p>{% endif %}
+                <p class="text-xs text-slate-500 mt-0.5 line-clamp-2">{{ n.body|truncatechars:80 }}</p>
+                <p class="text-2xs text-slate-400 mt-0.5">{{ n.created_at|date:"d/m/Y H:i" }}</p>
+              </div>
+              {% if not n.is_read %}
+                <form method="post" action="{% url 'mark_notification_read' n.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="text-slate-400 hover:text-emerald-500 transition" type="submit"><i class="fa-solid fa-circle-check"></i></button></form>
+              {% endif %}
+            </div>
+          {% empty %}
+            <p class="py-4 text-center text-sm text-slate-400">Aucune notification.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

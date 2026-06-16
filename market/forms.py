@@ -453,6 +453,61 @@ class AdminProductForm(forms.ModelForm):
         return description
 
 
+class ShopProductForm(forms.ModelForm):
+    """
+    Product form for shop owners.
+    - Shop is auto-set to the owner's shop
+    - Product is auto-approved
+    """
+
+    class Meta:
+        model = Product
+        fields = [
+            "name",
+            "model",
+            "description",
+            "price",
+            "stock_quantity",
+            "category",
+            "image",
+            "image_2",
+            "image_3",
+            "image_4",
+            "image_5",
+            "image_6",
+        ]
+        widgets = {
+            "name": forms.TextInput(attrs={"placeholder": "Nom du produit"}),
+            "model": forms.TextInput(attrs={"placeholder": "Modèle ou référence"}),
+            "description": forms.Textarea(attrs={"rows": 4, "placeholder": "Description détaillée du produit..."}),
+            "price": forms.NumberInput(attrs={"min": 0, "step": "0.01"}),
+            "stock_quantity": forms.NumberInput(attrs={"min": 0}),
+            "category": forms.Select(attrs={"class": "w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"}),
+        }
+
+    def clean_price(self):
+        price = self.cleaned_data.get("price")
+        if price is not None and price < 0:
+            raise ValidationError("Price cannot be negative")
+        return price
+
+    def clean_stock_quantity(self):
+        quantity = self.cleaned_data.get("stock_quantity")
+        if quantity is not None and quantity < 0:
+            raise ValidationError("Stock quantity cannot be negative")
+        return quantity
+
+    def clean_description(self):
+        description = self.cleaned_data.get("description", "").strip()
+        if not description:
+            raise ValidationError("Product description is required")
+        if len(description) < 10:
+            raise ValidationError("Description must be at least 10 characters long")
+        if len(description) > 2000:
+            raise ValidationError("Description must not exceed 2000 characters")
+        return description
+
+
 class CategoryForm(forms.ModelForm):
     class Meta:
         model = Category
@@ -570,6 +625,8 @@ class UserRegistrationForm(forms.ModelForm):
     def clean_email(self):
         """Validate email uniqueness"""
         email = self.cleaned_data.get('email')
+        if not email:
+            return email
         if User.objects.filter(email=email).exists():
             raise ValidationError("This email address is already registered. Please log in or use another email.")
         return email
