@@ -157,7 +157,6 @@ class ProductSubmissionForm(forms.ModelForm):
             "model",
             "description",
             "price",
-            "currency",
             "stock_quantity",
             "category",
             "shop",
@@ -196,7 +195,6 @@ class ProductSubmissionForm(forms.ModelForm):
         self.fields["shop"].queryset = Shop.objects.filter(is_active=True)
         self.fields["shop"].required = False
         self.fields["shop"].empty_label = "Aucune boutique"
-        self.fields["currency"].widget = forms.Select()
 
     def clean_price(self):
         """Validate price is positive"""
@@ -385,7 +383,6 @@ class AdminProductForm(forms.ModelForm):
             "model",
             "description",
             "price",
-            "currency",
             "stock_quantity",
             "category",
             "shop",
@@ -413,9 +410,8 @@ class AdminProductForm(forms.ModelForm):
         self.fields["shop"].queryset = Shop.objects.filter(is_active=True)
         self.fields["shop"].required = False
         self.fields["shop"].empty_label = "Aucune boutique (produit SokoLetu)"
-        self.fields["currency"].widget = forms.Select(attrs={"class": "w-full rounded-lg bg-slate-800 border-white/50 text-slate-200 px-4 py-2.5 text-sm appearance-auto focus:border-white focus:ring-2 focus:ring-orange-500/20"})
-        self.fields["category"].widget.attrs["class"] = "w-full rounded-lg bg-slate-800 border-white/50 text-slate-200 px-4 py-2.5 text-sm appearance-auto focus:border-white focus:ring-2 focus:ring-orange-500/20"
-        self.fields["shop"].widget.attrs["class"] = "w-full rounded-lg bg-slate-800 border-white/50 text-slate-200 px-4 py-2.5 text-sm appearance-auto focus:border-white focus:ring-2 focus:ring-orange-500/20"
+        self.fields["category"].widget.attrs["class"] = "w-full rounded-lg bg-slate-800 border-white/50 text-slate-200 px-4 py-2.5 text-sm focus:border-white focus:ring-2 focus:ring-orange-500/20"
+        self.fields["shop"].widget.attrs["class"] = "w-full rounded-lg bg-slate-800 border-white/50 text-slate-200 px-4 py-2.5 text-sm focus:border-white focus:ring-2 focus:ring-orange-500/20"
         self.fields["description"].required = False
 
     @property

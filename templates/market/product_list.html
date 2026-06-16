@@ -137,19 +137,6 @@
             </select>
           </div>
 
-          <!-- Currency -->
-          <div class="filter-group">
-            <label for="currency-select"><i class="fa-solid fa-coins mr-1"></i>Devise</label>
-            <select id="currency-select" name="currency" class="form-control" data-auto-submit>
-              <option value="">Toutes les devises</option>
-              {% for code, label in currencies %}
-                <option value="{{ code }}" {% if filters.currency == code %}selected{% endif %}>
-                  {{ label }}
-                </option>
-              {% endfor %}
-            </select>
-          </div>
-
           <!-- Price Range -->
           <div class="filter-group">
             <label><i class="fa-solid fa-circle-dollar-sign mr-1"></i>Prix</label>
@@ -163,7 +150,7 @@
             </div>
           </div>
 
-          {% if filters.q or filters.category or filters.shop or filters.currency or filters.min_price or filters.max_price %}
+          {% if filters.q or filters.category or filters.shop or filters.min_price or filters.max_price %}
             <a href="{% url 'product_list' %}" class="btn btn-outline btn-full mt-2" style="font-size:.83rem;">
               <i class="fa-solid fa-xmark"></i> Effacer les filtres
             </a>

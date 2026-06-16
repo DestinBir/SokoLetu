@@ -53,10 +53,8 @@ class Product(models.Model):
     ]
 
     CURRENCY_USD = "USD"
-    CURRENCY_FC = "FC"
     CURRENCY_CHOICES = [
         (CURRENCY_USD, "Dollar americain"),
-        (CURRENCY_FC, "Franc congolais"),
     ]
 
     shop = models.ForeignKey(
@@ -81,7 +79,7 @@ class Product(models.Model):
         "devise",
         max_length=3,
         choices=CURRENCY_CHOICES,
-        default=CURRENCY_FC,
+        default=CURRENCY_USD,
     )
     stock_quantity = models.PositiveIntegerField("quantite en stock", default=0)
     image = models.ImageField("image", upload_to="products/", blank=True)

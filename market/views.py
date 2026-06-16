@@ -102,7 +102,6 @@ def product_list(request):
     category = request.GET.get("category", "").strip()
     shop = request.GET.get("shop", "").strip()
     model = request.GET.get("model", "").strip()
-    currency = request.GET.get("currency", "").strip()
     min_price = request.GET.get("min_price", "").strip()
     max_price = request.GET.get("max_price", "").strip()
 
@@ -114,8 +113,6 @@ def product_list(request):
         products = products.filter(shop__slug=shop)
     if model:
         products = products.filter(model=model)
-    if currency:
-        products = products.filter(currency=currency)
     
     # Use selector for price filtering
     if min_price or max_price:
@@ -140,13 +137,11 @@ def product_list(request):
         "categories": categories,
         "shops": shops,
         "models": models,
-        "currencies": Product.CURRENCY_CHOICES,
         "filters": {
             "q": query,
             "category": category,
             "shop": shop,
             "model": model,
-            "currency": currency,
             "min_price": min_price,
             "max_price": max_price,
         },
@@ -217,7 +212,7 @@ def submit_product(request):
             action_url = reverse("central_dashboard")
             _notify_staff(
                 f"Nouveau produit a verifier: {product.name}",
-                f"Soumis par {product.submitted_by_name or 'un client'} pour {product.price} {product.currency}.",
+                f"Soumis par {product.submitted_by_name or 'un client'} pour ${product.price}.",
                 Notification.TYPE_PRODUCT,
                 action_url,
             )
@@ -251,7 +246,7 @@ def admin_add_product(request):
             product.save()
             _notify_staff(
                 f"Produit publie par {request.user.username}: {product.name}",
-                f"{product.price} {product.currency} - {'Aucune boutique' if not product.shop else product.shop.name}",
+                f"${product.price} - {'Aucune boutique' if not product.shop else product.shop.name}",
                 Notification.TYPE_PRODUCT,
                 reverse("product_detail", kwargs={"pk": product.pk}),
             )
