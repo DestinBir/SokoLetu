@@ -3,12 +3,6 @@ from decimal import Decimal
 
 
 class PlatformSettings(models.Model):
-    usd_to_cdf_rate = models.DecimalField(
-        "Taux USD → CDF",
-        max_digits=12, decimal_places=2,
-        default=2900.00,
-        help_text="Taux de conversion du dollar americain en franc congolais",
-    )
     delivery_fee_percent = models.DecimalField(
         "% frais de livraison",
         max_digits=5, decimal_places=2,
@@ -16,15 +10,15 @@ class PlatformSettings(models.Model):
         help_text="Pourcentage du sous-total applique comme frais de livraison",
     )
     delivery_fee_threshold = models.DecimalField(
-        "Seuil livraison",
+        "Seuil livraison ($)",
         max_digits=12, decimal_places=2,
-        default=Decimal("2000.00"),
+        default=Decimal("20.00"),
         help_text="Au-dessus de ce montant, les frais de livraison sont calcules en pourcentage",
     )
     delivery_flat_fee = models.DecimalField(
-        "Frais fixes livraison",
+        "Frais fixes livraison ($)",
         max_digits=12, decimal_places=2,
-        default=Decimal("500.00"),
+        default=Decimal("5.00"),
         help_text="Frais de livraison fixes applicables en dessous du seuil",
     )
     platform_commission_percent = models.DecimalField(
@@ -51,14 +45,8 @@ class PlatformSettings(models.Model):
     def __str__(self):
         return "Parametres plateforme"
 
-    def convert_to_cdf(self, amount, currency):
-        amount = Decimal(str(amount))
-        if currency == "USD":
-            return amount * self.usd_to_cdf_rate
-        return amount
-
-    def calculate_delivery_fee(self, subtotal_cdf):
-        subtotal_cdf = Decimal(str(subtotal_cdf))
-        if subtotal_cdf < self.delivery_fee_threshold:
+    def calculate_delivery_fee(self, subtotal):
+        subtotal = Decimal(str(subtotal))
+        if subtotal < self.delivery_fee_threshold:
             return self.delivery_flat_fee
-        return subtotal_cdf * self.delivery_fee_percent / Decimal("100")
+        return subtotal * self.delivery_fee_percent / Decimal("100")
