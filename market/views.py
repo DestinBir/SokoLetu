@@ -1010,6 +1010,59 @@ def dashboard_notification_list(request):
     })
 
 
+@login_required
+@user_passes_test(lambda user: user.is_staff)
+def dashboard_user_list(request):
+    q = request.GET.get("q", "").strip()
+    role = request.GET.get("role", "").strip()
+    users = User.objects.select_related("profile").order_by("-date_joined")
+    if q:
+        users = users.filter(Q(username__icontains=q) | Q(email__icontains=q) | Q(first_name__icontains=q) | Q(last_name__icontains=q))
+    if role == "staff":
+        users = users.filter(is_staff=True)
+    elif role == "active":
+        users = users.filter(is_active=True)
+    elif role == "inactive":
+        users = users.filter(is_active=False)
+    elif role == "seller":
+        users = users.filter(shops__isnull=False).distinct()
+    return render(request, "market/dashboard_user_list.html", {
+        "users": users,
+        "q": q,
+        "current_role": role,
+    })
+
+
+@login_required
+@user_passes_test(lambda user: user.is_staff)
+@require_POST
+def user_toggle_active(request, pk):
+    target = get_object_or_404(User, pk=pk)
+    if target == request.user:
+        messages.error(request, "Vous ne pouvez pas desactiver votre propre compte.")
+        return redirect("dashboard_user_list")
+    target.is_active = not target.is_active
+    target.save()
+    status = "active" if target.is_active else "inactive"
+    messages.success(request, f"Utilisateur « {target.username} » est maintenant {status}.")
+    return redirect("dashboard_user_list")
+
+
+@login_required
+@user_passes_test(lambda user: user.is_staff)
+@require_POST
+def user_toggle_staff(request, pk):
+    target = get_object_or_404(User, pk=pk)
+    if target == request.user:
+        messages.error(request, "Vous ne pouvez pas modifier vos propres privileges.")
+        return redirect("dashboard_user_list")
+    target.is_staff = not target.is_staff
+    target.save()
+    role = "administrateur" if target.is_staff else "utilisateur standard"
+    messages.success(request, f"« {target.username} » est maintenant {role}.")
+    return redirect("dashboard_user_list")
+
+
 def faq(request):
     return render(request, "market/faq.html")
 
