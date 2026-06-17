@@ -1,30 +1,30 @@
-<div class="rounded-lg border border-slate-200 bg-white shadow-sm">
-  <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+<div class="rounded-lg border border-slate-700/60 bg-slate-900 shadow-sm">
+  <div class="flex items-center justify-between border-b border-slate-800 px-5 py-4">
     <div>
-      <h2 class="text-lg font-extrabold text-slate-950">Notifications</h2>
+      <h2 class="text-lg font-extrabold text-white">Notifications</h2>
       <p class="text-sm text-slate-500">{{ unread_notifications }} non lue{{ unread_notifications|pluralize }}</p>
     </div>
     <form method="post" action="{% url 'mark_all_notifications_read' %}">
       {% csrf_token %}
       <input type="hidden" name="next" value="{{ request.get_full_path }}">
-      <button class="text-xs font-bold text-orange-600 hover:text-orange-800" type="submit">Tout lire</button>
+      <button class="text-xs font-bold text-orange-400 hover:text-orange-300" type="submit">Tout lire</button>
     </form>
   </div>
-  <div class="divide-y divide-slate-100">
+  <div class="divide-y divide-slate-800">
     {% for n in notifications %}
-      <div class="px-5 py-4 {% if not n.is_read %}bg-orange-50/60{% endif %}">
+      <div class="px-5 py-4 {% if not n.is_read %}bg-orange-500/5{% endif %}">
         <div class="flex items-start gap-3">
-          <span class="mt-1 rounded-md bg-slate-950 px-2 py-1 text-xs text-white"><i class="fa-solid fa-bell"></i></span>
+          <span class="mt-1 rounded-md bg-slate-800 px-2 py-1 text-xs text-slate-400"><i class="fa-solid fa-bell"></i></span>
           <div class="min-w-0 flex-1">
-            {% if n.action_url %}<a href="{{ n.action_url }}" class="font-bold text-slate-950 hover:text-orange-600">{{ n.title }}</a>{% else %}<p class="font-bold text-slate-950">{{ n.title }}</p>{% endif %}
-            <p class="mt-1 text-sm text-slate-500">{{ n.body|truncatechars:100 }}</p>
-            <p class="mt-1 text-xs text-slate-400">{{ n.created_at|date:"d/m/Y H:i" }}</p>
+            {% if n.action_url %}<a href="{{ n.action_url }}" class="font-bold text-white hover:text-orange-400">{{ n.title }}</a>{% else %}<p class="font-bold text-white">{{ n.title }}</p>{% endif %}
+            <p class="mt-1 text-sm text-slate-400">{{ n.body|truncatechars:100 }}</p>
+            <p class="mt-1 text-xs text-slate-500">{{ n.created_at|date:"d/m/Y H:i" }}</p>
           </div>
           {% if not n.is_read %}
             <form method="post" action="{% url 'mark_notification_read' n.pk %}">
               {% csrf_token %}
               <input type="hidden" name="next" value="{{ request.get_full_path }}">
-              <button class="text-slate-400 hover:text-emerald-600" type="submit"><i class="fa-solid fa-check"></i></button>
+              <button class="text-slate-500 hover:text-emerald-400" type="submit"><i class="fa-solid fa-check"></i></button>
             </form>
           {% endif %}
         </div>
