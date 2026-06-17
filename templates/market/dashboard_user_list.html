@@ -1,0 +1,115 @@
+{% extends "market/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}Gestion des utilisateurs - SokoLetu{% endblock %}
+
+{% block sidebar_header %}
+<div class="px-3 pb-3">
+  <h2 class="text-xl font-extrabold text-white tracking-tight">Utilisateurs</h2>
+  <p class="text-xs text-slate-500 mt-0.5">{{ users|length }} utilisateur{{ users|length|pluralize }}</p>
+</div>
+{% endblock %}
+
+{% block sidebar_nav %}{{ block.super }}{% endblock %}
+
+{% block dashboard_content %}
+<div class="p-6">
+
+  <!-- Search -->
+  <form method="GET" class="mb-6">
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="relative flex-1 min-w-[200px]">
+        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
+        <input type="text" name="q" placeholder="Rechercher par nom, email ou username..." value="{{ request.GET.q }}" class="w-full rounded-lg border border-slate-700 bg-slate-900 py-2.5 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 transition">
+      </div>
+      <select name="role" class="rounded-lg border border-slate-700 bg-slate-900 py-2.5 px-3 text-sm text-white focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 transition">
+        <option value="">Tous les roles</option>
+        <option value="staff" {% if request.GET.role == 'staff' %}selected{% endif %}>Administrateurs</option>
+        <option value="active" {% if request.GET.role == 'active' %}selected{% endif %}>Actifs</option>
+        <option value="inactive" {% if request.GET.role == 'inactive' %}selected{% endif %}>Inactifs</option>
+      </select>
+      <button type="submit" class="rounded-lg bg-orange-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-orange-600 transition shadow-sm">
+        <i class="fa-solid fa-filter mr-1"></i> Filtrer
+      </button>
+      {% if request.GET.q or request.GET.role %}
+      <a href="{% url 'dashboard_user_list' %}" class="rounded-lg border border-slate-700 px-4 py-2.5 text-sm font-semibold text-slate-400 hover:text-white hover:border-slate-600 transition">
+        <i class="fa-solid fa-xmark mr-1"></i> Effacer
+      </a>
+      {% endif %}
+    </div>
+  </form>
+
+  <!-- Table -->
+  <div class="relative overflow-x-auto bg-neutral-primary shadow-xs rounded-base border border-default">
+    <table class="w-full text-sm text-left rtl:text-right text-slate-300">
+      <thead class="text-sm text-slate-300 border-b border-default">
+        <tr>
+          <th scope="col" class="px-6 py-3 bg-neutral-secondary-soft font-medium">Utilisateur</th>
+          <th scope="col" class="px-6 py-3 font-medium">Contact</th>
+          <th scope="col" class="px-6 py-3 bg-neutral-secondary-soft font-medium">Role</th>
+          <th scope="col" class="px-6 py-3 font-medium">Statut</th>
+          <th scope="col" class="px-6 py-3 bg-neutral-secondary-soft font-medium">Date</th>
+          <th scope="col" class="px-6 py-3 font-medium">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr class="border-b border-default">
+          <th scope="row" class="px-6 py-4 font-medium text-white whitespace-nowrap bg-neutral-secondary-soft">
+            <div class="flex items-center gap-3">
+              <div class="flex h-9 w-9 items-center justify-center rounded-full bg-orange-500/20 text-orange-400 text-xs font-extrabold flex-shrink-0">{{ u.first_name|default:u.username|first|upper }}</div>
+              <div>
+                <p class="font-medium text-white">{{ u.get_full_name|default:u.username }}</p>
+                <p class="text-xs text-slate-400">@{{ u.username }}</p>
+              </div>
+            </div>
+          </th>
+          <td class="px-6 py-4 text-slate-400">{{ u.email|default:"-" }}</td>
+          <td class="px-6 py-4 bg-neutral-secondary-soft">
+            {% if u.is_staff %}
+            <span class="inline-flex items-center gap-1 rounded-full bg-indigo-500/10 px-2.5 py-1 text-xs font-bold text-indigo-400"><i class="fa-solid fa-shield"></i> Admin</span>
+            {% else %}
+            <span class="inline-flex items-center gap-1 rounded-full bg-slate-700/50 px-2.5 py-1 text-xs font-bold text-slate-400"><i class="fa-solid fa-user"></i> Utilisateur</span>
+            {% endif %}
+          </td>
+          <td class="px-6 py-4">
+            {% if u.is_active %}
+            <span class="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-bold text-emerald-400"><i class="fa-solid fa-circle text-[6px]"></i> Actif</span>
+            {% else %}
+            <span class="inline-flex items-center gap-1 rounded-full bg-rose-500/10 px-2.5 py-1 text-xs font-bold text-rose-400"><i class="fa-solid fa-circle text-[6px]"></i> Inactif</span>
+            {% endif %}
+          </td>
+          <td class="px-6 py-4 text-xs text-slate-400 bg-neutral-secondary-soft">{{ u.date_joined|date:"d/m/Y" }}</td>
+          <td class="px-6 py-4">
+            <div class="flex items-center gap-1">
+              <form method="post" action="{% url 'user_toggle_active' u.pk %}" class="inline" onsubmit="return confirm('{% if u.is_active %}Desactiver{% else %}Activer{% endif %} cet utilisateur ?')">
+                {% csrf_token %}
+                <button class="rounded-lg border border-default px-3 py-1.5 text-xs font-bold transition hover:border-rose-500/30 hover:text-rose-400 hover:bg-rose-500/10" title="{% if u.is_active %}Desactiver{% else %}Activer{% endif %}">
+                  {% if u.is_active %}<i class="fa-solid fa-ban mr-1"></i>Desactiver{% else %}<i class="fa-solid fa-check mr-1"></i>Activer{% endif %}
+                </button>
+              </form>
+              {% if u.is_active %}
+              <form method="post" action="{% url 'user_toggle_staff' u.pk %}" class="inline" onsubmit="return confirm('{% if u.is_staff %}Retirer le role admin a{% else %}Donner le role admin a{% endif %} {{ u.username }} ?')">
+                {% csrf_token %}
+                <button class="rounded-lg border border-default px-3 py-1.5 text-xs font-bold transition hover:border-indigo-500/30 hover:text-indigo-400 hover:bg-indigo-500/10" title="{% if u.is_staff %}Retirer admin{% else %}Donner admin{% endif %}">
+                  {% if u.is_staff %}<i class="fa-solid fa-user-minus mr-1"></i>Retirer admin{% else %}<i class="fa-solid fa-shield mr-1"></i>Admin{% endif %}
+                </button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr class="border-b border-default">
+          <td colspan="6" class="px-6 py-12 text-center text-slate-400 bg-neutral-secondary-soft">
+            <div class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-slate-800 text-slate-500 mb-3"><i class="fa-solid fa-users text-lg"></i></div>
+            <p class="font-bold text-white">Aucun utilisateur trouve</p>
+            <p class="text-sm text-slate-400 mt-1">Essayez de modifier vos filtres de recherche.</p>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
