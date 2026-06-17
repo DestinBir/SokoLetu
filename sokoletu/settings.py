@@ -8,7 +8,7 @@ SECRET_KEY = os.environ.get(
     'SECRET_KEY',
     'django-insecure-dev-key-change-in-production'
 )
-DEBUG = os.environ.get('DEBUG', 'False').lower() == 'true'
+DEBUG = os.environ.get('DEBUG', 'True').lower() == 'true'
 ALLOWED_HOSTS = os.environ.get(
     'ALLOWED_HOSTS',
     '127.0.0.1,localhost,192.168.191.60'
@@ -59,6 +59,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "core.context_processors.cart_summary",
             ],
         },
     },
