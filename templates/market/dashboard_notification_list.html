@@ -19,36 +19,58 @@
 {% endblock %}
 
 {% block dashboard_content %}
-<div class="space-y-3">
-  {% for n in notifications %}
-  <div class="rounded-xl border {% if not n.is_read %}border-orange-500/30 bg-orange-500/5{% else %}border-slate-700/50 bg-slate-800/40{% endif %} p-5 shadow-sm transition-all hover:border-slate-700">
-    <div class="flex items-start gap-4">
-      <span class="mt-0.5 flex h-9 w-9 items-center justify-center rounded-lg text-sm flex-shrink-0 {% if n.notification_type == 'order' %}bg-orange-500/15 text-orange-400{% elif n.notification_type == 'product' %}bg-amber-500/15 text-amber-400{% elif n.notification_type == 'message' %}bg-cyan-500/15 text-cyan-400{% else %}bg-slate-700 text-slate-400{% endif %}">
-        <i class="fa-solid {% if n.notification_type == 'order' %}fa-clipboard-list{% elif n.notification_type == 'product' %}fa-box-open{% elif n.notification_type == 'message' %}fa-comment{% else %}fa-bell{% endif %}"></i>
-      </span>
-      <div class="min-w-0 flex-1">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            {% if n.action_url %}<a href="{{ n.action_url }}" class="text-sm font-bold text-white hover:text-orange-400 transition block">{{ n.title }}</a>{% else %}<p class="text-sm font-bold text-white">{{ n.title }}</p>{% endif %}
-            {% if n.body %}<p class="text-xs text-slate-400 mt-0.5">{{ n.body }}</p>{% endif %}
-          </div>
-          {% if not n.is_read %}
-          <form method="post" action="{% url 'mark_notification_read' n.pk %}" class="flex-shrink-0">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="rounded-lg bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1.5 text-xs font-bold text-emerald-400 hover:bg-emerald-500/20 transition-all" type="submit"><i class="fa-solid fa-check"></i> Lue</button></form>
+<div class="relative overflow-x-auto bg-neutral-primary shadow-xs rounded-base border border-default">
+  <table class="w-full text-sm text-left rtl:text-right text-slate-300">
+    <thead class="text-sm text-slate-300 border-b border-default">
+      <tr>
+        <th scope="col" class="px-6 py-3 bg-neutral-secondary-soft font-medium">Type</th>
+        <th scope="col" class="px-6 py-3 font-medium">Titre</th>
+        <th scope="col" class="px-6 py-3 bg-neutral-secondary-soft font-medium">Message</th>
+        <th scope="col" class="px-6 py-3 font-medium">Statut</th>
+        <th scope="col" class="px-6 py-3 bg-neutral-secondary-soft font-medium">Date</th>
+        <th scope="col" class="px-6 py-3 font-medium">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for n in notifications %}
+      <tr class="border-b border-default {% if not n.is_read %}bg-amber-500/[0.02]{% endif %}">
+        <th scope="row" class="px-6 py-4 font-medium text-white whitespace-nowrap bg-neutral-secondary-soft">
+          <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold {% if n.notification_type == 'order' %}bg-orange-500/15 text-orange-400{% elif n.notification_type == 'product' %}bg-amber-500/15 text-amber-400{% elif n.notification_type == 'message' %}bg-cyan-500/15 text-cyan-400{% else %}bg-slate-700 text-slate-400{% endif %}">
+            <i class="fa-solid {% if n.notification_type == 'order' %}fa-clipboard-list{% elif n.notification_type == 'product' %}fa-box-open{% elif n.notification_type == 'message' %}fa-comment{% else %}fa-bell{% endif %}"></i>
+            {{ n.get_notification_type_display }}
+          </span>
+        </th>
+        <td class="px-6 py-4">
+          {% if n.action_url %}<a href="{{ n.action_url }}" class="font-medium text-white hover:text-orange-400 transition">{{ n.title }}</a>{% else %}<span class="font-medium text-white">{{ n.title }}</span>{% endif %}
+        </td>
+        <td class="px-6 py-4 bg-neutral-secondary-soft text-slate-400 text-sm max-w-xs truncate">{{ n.body|default:"—" }}</td>
+        <td class="px-6 py-4">
+          {% if n.is_read %}
+          <span class="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-bold text-emerald-400"><i class="fa-solid fa-check"></i> Lue</span>
+          {% else %}
+          <span class="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-bold text-amber-400"><i class="fa-solid fa-circle text-[6px]"></i> Non lue</span>
           {% endif %}
-        </div>
-        <div class="mt-2 flex flex-wrap gap-2 text-xs text-slate-500">
-          <span><i class="fa-regular fa-clock mr-0.5"></i>{{ n.created_at|date:"d/m/Y H:i" }}</span>
-          <span class="rounded-full bg-slate-800 px-2 py-0.5 text-slate-400">{{ n.get_notification_type_display }}</span>
-          {% if n.recipient %}<span>Pour : {{ n.recipient.get_full_name|default:n.recipient.username }}</span>{% endif %}
-        </div>
-      </div>
-    </div>
-  </div>
-  {% empty %}
-  <div class="rounded-xl border border-dashed border-slate-700/50 p-12 text-center">
-    <div class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-slate-800 text-slate-600 mb-3"><i class="fa-solid fa-bell-slash text-xl"></i></div>
-    <p class="font-bold text-slate-300 text-sm">Aucune notification</p>
-  </div>
-  {% endfor %}
+        </td>
+        <td class="px-6 py-4 bg-neutral-secondary-soft text-xs text-slate-400">{{ n.created_at|date:"d/m/Y H:i" }}</td>
+        <td class="px-6 py-4">
+          {% if not n.is_read %}
+          <form method="post" action="{% url 'mark_notification_read' n.pk %}" class="inline">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button class="rounded-lg border border-default px-3 py-1.5 text-xs font-bold text-slate-400 hover:text-emerald-400 hover:border-emerald-500/30 transition-all" type="submit"><i class="fa-solid fa-check"></i> Marquer lue</button>
+          </form>
+          {% else %}
+          <span class="text-xs text-slate-400">—</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr class="border-b border-default">
+        <td colspan="6" class="px-6 py-12 text-center text-slate-400 bg-neutral-secondary-soft">
+          <div class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-slate-800 text-slate-600 mb-3"><i class="fa-solid fa-bell-slash text-xl"></i></div>
+          <p class="font-bold text-white text-sm">Aucune notification</p>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
 </div>
 {% endblock %}
