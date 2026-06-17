@@ -685,10 +685,42 @@ def logout_view(request):
 
 @login_required
 def user_profile(request):
+    profile, _ = Profile.objects.get_or_create(user=request.user)
+    if request.method == "POST":
+        first_name = request.POST.get("first_name", "").strip()
+        last_name = request.POST.get("last_name", "").strip()
+        email = request.POST.get("email", "").strip()
+        phone = request.POST.get("phone", "").strip()
+        address = request.POST.get("address", "").strip()
+        bio = request.POST.get("bio", "").strip()
+        avatar = request.FILES.get("avatar")
+
+        if first_name:
+            request.user.first_name = first_name
+        if last_name:
+            request.user.last_name = last_name
+        if email:
+            request.user.email = email
+
+        if phone:
+            profile.phone = phone
+        if address:
+            profile.address = address
+        if bio:
+            profile.bio = bio
+        if avatar:
+            profile.avatar = avatar
+
+        request.user.save()
+        profile.save()
+        messages.success(request, "Profil mis a jour avec succes.")
+        return redirect("user_profile")
+
     user_shops = Shop.objects.filter(owner=request.user).order_by("name")
     notifications = _notifications_for_user(request.user)[:6]
     unread_notifications = _notifications_for_user(request.user).filter(is_read=False).count()
     return render(request, "market/profile.html", {
+        "profile": profile,
         "user_shops": user_shops,
         "notifications": notifications,
         "unread_notifications": unread_notifications,
