@@ -3,6 +3,7 @@ from decimal import Decimal, InvalidOperation
 from django.core.exceptions import PermissionDenied
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.auth.models import User
 from django.db.models import Count, DecimalField, ExpressionWrapper, F, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -12,6 +13,7 @@ from django.views.decorators.http import require_POST
 
 from .forms import AdminProductForm, CategoryForm, OrderForm, PlatformSettingsForm, ProductMessageForm, ProductSubmissionForm, ShopForm, ShopProductForm, UserRegistrationForm
 from .models import Category, Delivery, Order, OrderMessage, Product, ProductMessage, Shop
+from core.models import Profile
 from pricing.models import PlatformSettings
 from messaging.models import Notification
 
