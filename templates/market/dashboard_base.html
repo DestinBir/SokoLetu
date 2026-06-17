@@ -20,6 +20,11 @@
 
     <!-- Navigation -->
     <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+      {% block sidebar_header %}{% endblock %}
+      <a href="{% url 'user_profile' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition-all duration-150 {% if request.resolver_match.url_name == 'user_profile' %}bg-orange-500/10 text-orange-400 border border-orange-500/20{% else %}text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent{% endif %}">
+        <i class="fa-solid fa-user w-5 text-center text-base"></i>
+        <span>Mon Profil</span>
+      </a>
       {% block sidebar_nav %}
       <a href="{% url 'central_dashboard' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition-all duration-150 {% if request.resolver_match.url_name == 'central_dashboard' or request.resolver_match.url_name == 'central_dashboard_legacy' %}bg-orange-500/10 text-orange-400 border border-orange-500/20{% else %}text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent{% endif %}">
         <i class="fa-solid fa-chart-pie w-5 text-center text-base"></i>
@@ -52,6 +57,12 @@
         <i class="fa-solid fa-bell w-5 text-center text-base"></i>
         <span>Notifications</span>
       </a>
+      {% if user.is_staff %}
+      <a href="{% url 'dashboard_user_list' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition-all duration-150 {% if request.resolver_match.url_name == 'dashboard_user_list' %}bg-orange-500/10 text-orange-400 border border-orange-500/20{% else %}text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent{% endif %}">
+        <i class="fa-solid fa-users w-5 text-center text-base"></i>
+        <span>Utilisateurs</span>
+      </a>
+      {% endif %}
       <div class="pt-3 pb-1">
         <p class="px-3 text-2xs font-bold uppercase tracking-widest text-slate-600">Configuration</p>
       </div>
