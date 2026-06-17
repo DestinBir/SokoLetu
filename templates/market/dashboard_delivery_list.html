@@ -26,37 +26,46 @@
   </button>
 </form>
 
-<div class="space-y-4">
-  {% for delivery in deliveries %}
-  <div class="rounded-xl border border-slate-700/50 bg-slate-800/40 p-5 shadow-sm transition-all hover:border-slate-700">
-    <form method="post" action="{% url 'update_delivery' delivery.pk %}" class="space-y-4">
-      {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
-      <div class="flex flex-wrap items-start justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-500/10 text-orange-400 flex-shrink-0"><i class="fa-solid fa-truck"></i></span>
-          <div>
-            <h3 class="font-extrabold text-white text-sm">Commande #{{ delivery.order_id }}</h3>
-            <p class="text-xs text-slate-400">{{ delivery.order.full_name }} · {{ delivery.order.product.name }}{% if delivery.order.product.shop %} ({{ delivery.order.product.shop.name }}){% endif %}</p>
-          </div>
-        </div>
-        <select name="status" class="rounded-lg bg-slate-800 border-slate-600/50 text-slate-300 text-xs py-1.5 pl-2.5 pr-7 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20">{% for v,l in delivery_status_choices %}<option value="{{ v }}" {% if v == delivery.status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
-      </div>
-      <div class="grid gap-3 sm:grid-cols-2">
-        <div><label class="text-xs font-semibold uppercase tracking-widest text-slate-400 block mb-1">Retrait</label><input name="pickup_address" value="{{ delivery.pickup_address }}" class="w-full rounded-lg bg-slate-800 border-slate-600/50 text-slate-300 text-sm px-3 py-2.5 placeholder-slate-600 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20" placeholder="Adresse de retrait"></div>
-        <div><label class="text-xs font-semibold uppercase tracking-widest text-slate-400 block mb-1">Livraison</label><input name="delivery_address" value="{{ delivery.delivery_address }}" class="w-full rounded-lg bg-slate-800 border-slate-600/50 text-slate-300 text-sm px-3 py-2.5 placeholder-slate-600 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20" placeholder="Adresse de livraison"></div>
-        <div><label class="text-xs font-semibold uppercase tracking-widest text-slate-400 block mb-1">Livreur</label><input name="assigned_to" value="{{ delivery.assigned_to }}" class="w-full rounded-lg bg-slate-800 border-slate-600/50 text-slate-300 text-sm px-3 py-2.5 placeholder-slate-600 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20" placeholder="Nom / Societe"></div>
-      </div>
-      <div><textarea name="description" rows="2" class="w-full rounded-lg bg-slate-800 border-slate-600/50 text-slate-300 text-sm px-3 py-2.5 placeholder-slate-600 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20" placeholder="Instructions, reperes...">{{ delivery.description }}</textarea></div>
-      <div class="flex justify-end gap-2">
-        <button class="inline-flex items-center gap-2 rounded-lg bg-orange-500 px-6 py-2.5 text-sm font-bold text-white hover:bg-orange-600 transition-all shadow-sm" type="submit"><i class="fa-solid fa-floppy-disk"></i> Enregistrer</button>
-      </div>
-    </form>
-  </div>
-  {% empty %}
-  <div class="rounded-xl border border-dashed border-slate-700/50 p-12 text-center">
-    <div class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-slate-800 text-slate-600 mb-3"><i class="fa-solid fa-truck-fast text-xl"></i></div>
-    <p class="font-bold text-slate-300 text-sm">Aucune livraison en cours</p>
-  </div>
-  {% endfor %}
+<div class="relative overflow-x-auto bg-neutral-primary shadow-xs rounded-base border border-default">
+  <table class="w-full text-sm text-left rtl:text-right text-slate-300">
+    <thead class="text-sm text-slate-300 border-b border-default">
+      <tr>
+        <th scope="col" class="px-6 py-3 bg-neutral-secondary-soft font-medium">Commande</th>
+        <th scope="col" class="px-6 py-3 font-medium">Client</th>
+        <th scope="col" class="px-6 py-3 bg-neutral-secondary-soft font-medium">Produit</th>
+        <th scope="col" class="px-6 py-3 font-medium">Statut</th>
+        <th scope="col" class="px-6 py-3 bg-neutral-secondary-soft font-medium">Retrait</th>
+        <th scope="col" class="px-6 py-3 font-medium">Livraison</th>
+        <th scope="col" class="px-6 py-3 bg-neutral-secondary-soft font-medium">Livreur</th>
+        <th scope="col" class="px-6 py-3 font-medium">Derniere modif.</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in deliveries %}
+      <tr class="border-b border-default">
+        <th scope="row" class="px-6 py-4 font-medium text-white whitespace-nowrap bg-neutral-secondary-soft">#{{ d.order_id }}</th>
+        <td class="px-6 py-4"><p class="font-semibold text-white">{{ d.order.full_name }}</p><p class="text-xs text-slate-400">{{ d.order.phone }}</p></td>
+        <td class="px-6 py-4 bg-neutral-secondary-soft text-slate-400">{{ d.order.product.name }}{% if d.order.product.shop %} <span class="text-xs">({{ d.order.product.shop.name }})</span>{% endif %}</td>
+        <td class="px-6 py-4">
+          <form method="post" action="{% url 'update_delivery' d.pk %}" class="flex gap-1">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <select name="status" class="rounded-lg bg-slate-800 border-slate-600/50 text-slate-300 text-xs py-1 pl-2 pr-6 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20">{% for v,l in delivery_status_choices %}<option value="{{ v }}" {% if v == d.status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+            <button class="rounded-lg bg-orange-500 px-2 py-1 text-xs font-bold text-white hover:bg-orange-600 transition" type="submit">OK</button>
+          </form>
+        </td>
+        <td class="px-6 py-4 bg-neutral-secondary-soft text-slate-400 text-sm max-w-[160px] truncate">{{ d.pickup_address|default:"—" }}</td>
+        <td class="px-6 py-4 text-slate-400 text-sm max-w-[160px] truncate">{{ d.delivery_address|default:"—" }}</td>
+        <td class="px-6 py-4 bg-neutral-secondary-soft text-slate-400">{{ d.assigned_to|default:"—" }}</td>
+        <td class="px-6 py-4 text-xs text-slate-400">{{ d.updated_at|date:"d/m/Y H:i" }}</td>
+      </tr>
+      {% empty %}
+      <tr class="border-b border-default">
+        <td colspan="8" class="px-6 py-12 text-center text-slate-400 bg-neutral-secondary-soft">
+          <div class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-slate-800 text-slate-600 mb-3"><i class="fa-solid fa-truck-fast text-xl"></i></div>
+          <p class="font-bold text-white text-sm">Aucune livraison en cours</p>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
 </div>
 {% endblock %}
