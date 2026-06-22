@@ -114,14 +114,24 @@ class Product(models.Model):
         return self.stock_quantity > 0
 
     @property
+    def image_url(self):
+        return self._safe_url(self.image)
+
+    def _safe_url(self, field):
+        try:
+            return field.url
+        except (ValueError, FileNotFoundError):
+            return None
+
+    @property
     def gallery_images(self):
         return [
-            {"label": "Photo principale", "image": self.image},
-            {"label": "Photo 2", "image": self.image_2},
-            {"label": "Photo 3", "image": self.image_3},
-            {"label": "Photo 4", "image": self.image_4},
-            {"label": "Photo 5", "image": self.image_5},
-            {"label": "Photo 6", "image": self.image_6},
+            {"label": "Photo principale", "url": self._safe_url(self.image)},
+            {"label": "Photo 2", "url": self._safe_url(self.image_2)},
+            {"label": "Photo 3", "url": self._safe_url(self.image_3)},
+            {"label": "Photo 4", "url": self._safe_url(self.image_4)},
+            {"label": "Photo 5", "url": self._safe_url(self.image_5)},
+            {"label": "Photo 6", "url": self._safe_url(self.image_6)},
         ]
 
     @property
