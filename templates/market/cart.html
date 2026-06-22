@@ -42,8 +42,8 @@
                       <!-- Product -->
                       <td class="p-4">
                         <div class="flex items-center gap-4">
-                          {% if item.product.image %}
-                            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}"
+                          {% if item.product.image_url %}
+                            <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}"
                                  class="w-16 h-16 rounded-xl object-cover flex-shrink-0">
                           {% else %}
                             <div class="w-16 h-16 rounded-xl bg-gray-100 flex items-center justify-center flex-shrink-0">
