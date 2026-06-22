@@ -10,6 +10,8 @@ import logging
 from datetime import datetime
 from django.db import transaction
 from django.core.exceptions import ValidationError
+from django.urls import reverse
+from messaging.models import Notification
 from .models import Delivery, Order, OrderMessage
 
 logger = logging.getLogger(__name__)
@@ -129,6 +131,14 @@ class OrderService:
         product.stock_quantity -= quantity
         if product.stock_quantity == 0:
             product.is_available = False
+            if product.shop and product.shop.owner:
+                Notification.objects.create(
+                    recipient=product.shop.owner,
+                    title=f"Stock epuise : {product.name}",
+                    body=f"Le produit « {product.name} » est en rupture de stock dans la boutique « {product.shop.name} ». Pensez a le reapprovisionner.",
+                    notification_type=Notification.TYPE_SYSTEM,
+                    action_url=reverse("shop_dashboard", kwargs={"slug": product.shop.slug}),
+                )
         product.save(update_fields=["stock_quantity", "is_available"])
         
         logger.info(
