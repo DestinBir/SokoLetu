@@ -4,18 +4,20 @@ Tests for PricingService
 from decimal import Decimal
 from django.test import TestCase
 from pricing import PricingService
+from pricing.models import PlatformSettings
 
 
 class PricingServiceTestCase(TestCase):
     """Test suite for PricingService"""
 
     def setUp(self):
-        """Initialize pricing service with standard configuration"""
-        self.pricing_service = PricingService(
-            platform_margin_percent=Decimal("10"),
-            logistics_fee=Decimal("500"),
-            min_margin_percent=Decimal("5"),
+        PlatformSettings.objects.create(
+            delivery_fee_percent=Decimal("10.00"),
+            delivery_fee_threshold=Decimal("20.00"),
+            delivery_flat_fee=Decimal("500.00"),
+            platform_commission_percent=Decimal("10.00"),
         )
+        self.pricing_service = PricingService()
 
     def test_calculate_product_total_basic(self):
         """Test basic product total calculation"""
@@ -30,8 +32,10 @@ class PricingServiceTestCase(TestCase):
         self.assertEqual(result["subtotal_after_discount"], Decimal("2000"))
         # Commission: 2000 * 10% = 200
         self.assertEqual(result["platform_commission"], Decimal("200"))
-        # Total: 2000 + 500 + 200 = 2700
-        self.assertEqual(result["total"], Decimal("2700"))
+        # Delivery base: 2000 + 200 = 2200, fee: 2200 * 10% = 220
+        self.assertEqual(result["delivery_fee"], Decimal("220"))
+        # Total: 2000 + 220 + 200 = 2420
+        self.assertEqual(result["total"], Decimal("2420"))
 
     def test_calculate_product_total_with_discount(self):
         """Test product total with discount applied"""
@@ -46,8 +50,25 @@ class PricingServiceTestCase(TestCase):
         self.assertEqual(result["subtotal_after_discount"], Decimal("1800"))
         # Commission: 1800 * 10% = 180
         self.assertEqual(result["platform_commission"], Decimal("180"))
-        # Total: 1800 + 500 + 180 = 2480
-        self.assertEqual(result["total"], Decimal("2480"))
+        # Delivery base: 1800 + 180 = 1980, fee: 1980 * 10% = 198
+        self.assertEqual(result["delivery_fee"], Decimal("198"))
+        # Total: 1800 + 198 + 180 = 2178
+        self.assertEqual(result["total"], Decimal("2178"))
+
+    def test_calculate_product_total_below_threshold(self):
+        """Test product total when subtotal + commission is below delivery threshold"""
+        result = self.pricing_service.calculate_product_total(
+            product_price=Decimal("10"),
+            quantity=1,
+        )
+        self.assertEqual(result["subtotal"], Decimal("10"))
+        self.assertEqual(result["subtotal_after_discount"], Decimal("10"))
+        # Commission: 10 * 10% = 1
+        self.assertEqual(result["platform_commission"], Decimal("1"))
+        # Delivery base: 10 + 1 = 11, which is < 20, flat fee 500 applies
+        self.assertEqual(result["delivery_fee"], Decimal("500"))
+        # Total: 10 + 500 + 1 = 511
+        self.assertEqual(result["total"], Decimal("511"))
 
     def test_calculate_seller_revenue_basic(self):
         """Test seller revenue calculation"""
