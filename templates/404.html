@@ -31,22 +31,6 @@
   <link rel="stylesheet" href="{% static 'css/sokoletu.css' %}">
 </head>
 <body class="bg-gray-50 font-sans text-gray-900 min-h-screen flex flex-col">
-  <header class="sk-header">
-    <div class="sk-header-inner">
-      <a href="{% url 'product_list' %}" class="sk-logo flex-shrink-0">
-        <img src="{% static 'images/logo_black.png' %}" alt="SokoLetu" class="h-12 w-auto mr-2">
-        <span>Soko<span class="accent">Letu</span></span>
-      </a>
-      <nav class="sk-nav hidden lg:flex">
-        <a href="{% url 'product_list' %}"><i class="fa-solid fa-shop mr-1"></i>Catalogue</a>
-      </nav>
-      <div class="sk-nav-actions hidden lg:flex">
-        <a href="{% url 'login' %}" class="btn btn-outline border-gray-600 text-gray-300 hover:border-primary hover:text-primary btn-sm">Connexion</a>
-        <a href="{% url 'register' %}" class="btn btn-primary btn-sm">S'inscrire</a>
-      </div>
-    </div>
-  </header>
-
   <main class="flex-1 flex items-center justify-center py-16">
     <div class="max-w-2xl mx-auto text-center px-4">
       <img src="{% static 'images/404.jpg' %}" alt="Page introuvable"
@@ -63,12 +47,5 @@
       </div>
     </div>
   </main>
-
-  <footer class="sk-footer">
-    <div class="sk-footer-bottom">
-      <p>&copy; {% now "Y" %} SokoLetu. Tous droits réservés.</p>
-      <p>Marché local · Commerce équitable</p>
-    </div>
-  </footer>
 </body>
 </html>
