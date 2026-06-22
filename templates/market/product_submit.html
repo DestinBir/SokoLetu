@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block title %}Soumettre un produit - SokoLetu{% endblock %}
-{% block meta_description %}Proposez votre produit à nos boutiques partenaires sur SokoLetu.{% endblock %}
+{% block meta_description %}Ajoutez un nouveau produit à votre boutique sur SokoLetu.{% endblock %}
 
 {% block content %}
 
@@ -12,7 +12,7 @@
     <h1 class="text-2xl lg:text-3xl font-extrabold mb-1">
       <i class="fa-solid fa-plus-circle text-primary mr-2"></i>Soumettre un produit
     </h1>
-    <p class="text-gray-400 text-sm">Proposez votre article à une boutique partenaire pour publication</p>
+    <p class="text-gray-400 text-sm">Ajoutez un nouveau produit à votre boutique</p>
   </div>
 </div>
 
@@ -91,9 +91,8 @@
             </div>
 
             <div class="form-group">
-              <label class="form-label" for="{{ form.shop.id_for_label }}">Boutique</label>
+              <label class="form-label" for="{{ form.shop.id_for_label }}">Boutique *</label>
               {{ form.shop }}
-              <p class="text-xs text-gray-500 mt-1">Optionnel: la boutique sera contactée pour valider votre produit</p>
               {% for err in form.shop.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
             </div>
           </div>
@@ -143,42 +142,6 @@
           </div>
         </div>
 
-        <!-- Infos soumetteur -->
-        <div class="card mb-6">
-          <div class="card-body">
-            <h2 class="text-base font-bold text-gray-800 mb-4 flex items-center gap-2">
-              <span class="w-7 h-7 bg-primary rounded-full flex items-center justify-center text-white text-xs font-bold">3</span>
-              Vos coordonnées
-            </h2>
-
-            <div class="flex flex-col sm:flex-row gap-4">
-              <div class="form-group flex-1">
-                <label class="form-label" for="{{ form.submitted_by_name.id_for_label }}">Votre nom *</label>
-                <input type="text" id="{{ form.submitted_by_name.id_for_label }}" name="submitted_by_name"
-                       value="{{ form.submitted_by_name.value|default:'' }}"
-                       placeholder="Jean Dupont"
-                       class="form-control {% if form.submitted_by_name.errors %}border-red-400{% endif %}">
-                {% for err in form.submitted_by_name.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
-              </div>
-              <div class="form-group flex-1">
-                <label class="form-label" for="{{ form.submitted_phone.id_for_label }}">Votre téléphone *</label>
-                <input type="tel" id="{{ form.submitted_phone.id_for_label }}" name="submitted_phone"
-                       value="{{ form.submitted_phone.value|default:'' }}"
-                       placeholder="+260 977 123 456"
-                       class="form-control {% if form.submitted_phone.errors %}border-red-400{% endif %}">
-                {% for err in form.submitted_phone.errors %}<p class="form-error">{{ err }}</p>{% endfor %}
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="{{ form.submitted_message.id_for_label }}">Message pour la boutique</label>
-              <textarea id="{{ form.submitted_message.id_for_label }}" name="submitted_message" rows="3"
-                        placeholder="Précisions sur le produit, état, négociation possible…"
-                        class="form-control">{{ form.submitted_message.value|default:'' }}</textarea>
-            </div>
-          </div>
-        </div>
-
         <button type="submit" class="btn btn-primary btn-lg">
           <i class="fa-solid fa-paper-plane"></i> Envoyer ma soumission
         </button>
@@ -204,8 +167,8 @@
             <span>Indiquez un prix raisonnable pour maximiser les ventes.</span>
           </li>
           <li class="flex gap-2">
-            <i class="fa-solid fa-phone text-primary mt-0.5 flex-shrink-0"></i>
-            <span>Fournissez un numéro valide: la boutique vous contactera.</span>
+            <i class="fa-solid fa-store text-primary mt-0.5 flex-shrink-0"></i>
+            <span>Le produit sera publié sous la boutique sélectionnée.</span>
           </li>
         </ul>
 
@@ -214,7 +177,7 @@
             <i class="fa-solid fa-clock mr-1"></i>Délai de validation
           </p>
           <p class="text-xs text-orange-700">
-            Votre soumission sera examinée par la boutique partenaire dans un délai de 24 à 48h.
+            Le produit sera examiné par l'administrateur avant publication (24 à 48h).
           </p>
         </div>
       </div>
