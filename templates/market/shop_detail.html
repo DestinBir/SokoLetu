@@ -32,7 +32,7 @@
           <span><i class="fa-solid fa-box mr-1 text-orange-400"></i> {{ products|length }} produit{{ products|length|pluralize }}</span>
         </div>
       </div>
-      {% if user == shop.owner or user.is_staff %}
+      {% if user == shop.owner or is_admin %}
         <div class="flex gap-2 flex-shrink-0">
           <a href="{% url 'shop_dashboard' shop.slug %}" class="btn btn-outline border-gray-600 text-gray-300 hover:border-primary hover:text-primary btn-sm">
             <i class="fa-solid fa-chart-simple"></i> Dashboard
