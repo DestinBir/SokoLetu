@@ -17,7 +17,6 @@ urlpatterns = [
         views.logout_view,
         name="logout",
     ),
-    path("produits/nouveau/", views.submit_product, name="submit_product"),
     path("produits/<int:pk>/soumis/", views.submission_success, name="submission_success"),
     path("produits/<int:pk>/", views.product_detail, name="product_detail"),
     path("produits/<int:pk>/commander/", views.create_order, name="create_order"),
