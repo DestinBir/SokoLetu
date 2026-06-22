@@ -102,14 +102,15 @@
         <a href="{% url 'product_list' %}" class="{% if request.resolver_match.url_name == 'product_list' %}active{% endif %}">
           <i class="fa-solid fa-shop mr-1"></i>Catalogue
         </a>
-        {% if user.is_staff %}
-          <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' or request.resolver_match.url_name == 'central_dashboard' %}active{% endif %}">
-            <i class="fa-solid fa-gauge mr-1"></i>Dashboard
-          </a>
-        {% endif %}
-        <a href="{% url 'faq' %}" class="{% if request.resolver_match.url_name == 'faq' %}active{% endif %}">
-          <i class="fa-solid fa-circle-question mr-1"></i>FAQ
+        {% if user.is_authenticated and can_manage_shop %}
+        <a href="{% url 'dashboard_notification_list' %}" class="relative {% if request.resolver_match.url_name == 'dashboard_notification_list' %}active{% endif %}">
+          <i class="fa-solid fa-bell mr-1"></i>
+          Notifications
+          {% if unread_notifications %}
+          <span class="absolute -top-1.5 -right-2.5 inline-flex items-center justify-center h-4 min-w-[16px] rounded-full bg-red-500 px-1 text-2xs font-bold text-white leading-none">{{ unread_notifications }}</span>
+          {% endif %}
         </a>
+        {% endif %}
       </nav>
 
       <!-- Desktop Actions -->
@@ -142,7 +143,7 @@
               <a href="{% url 'user_profile' %}" class="flex items-center gap-2 px-4 py-2 text-sm hover:bg-orange-50 hover:text-primary transition-colors">
                 <i class="fa-solid fa-user w-4"></i>Mon Profil
               </a>
-              {% if user.is_staff %}
+              {% if can_manage_shop %}
                 <a href="{% url 'dashboard' %}" class="flex items-center gap-2 px-4 py-2 text-sm hover:bg-orange-50 hover:text-primary transition-colors">
                   <i class="fa-solid fa-gauge w-4"></i>Dashboard
                 </a>
@@ -185,9 +186,9 @@
       {% if user.is_authenticated %}
         <a href="{% url 'user_profile' %}"><i class="fa-solid fa-user mr-2"></i>Mon Profil</a>
         <a href="{% url 'view_cart' %}"><i class="fa-solid fa-cart-shopping mr-2"></i>Panier</a>
-        <a href="{% url 'submit_product' %}"><i class="fa-solid fa-plus mr-2"></i>Soumettre un produit</a>
-        {% if user.is_staff %}
-          <a href="{% url 'dashboard' %}"><i class="fa-solid fa-gauge mr-2"></i>Dashboard</a>
+        {% if can_manage_shop %}
+        <a href="{% url 'dashboard' %}"><i class="fa-solid fa-gauge mr-2"></i>Dashboard</a>
+        <a href="{% url 'dashboard_notification_list' %}"><i class="fa-solid fa-bell mr-2"></i>Notifications{% if unread_notifications %} ({{ unread_notifications }}){% endif %}</a>
         {% endif %}
         <a href="{% url 'logout' %}" class="text-red-400"><i class="fa-solid fa-right-from-bracket mr-2"></i>Déconnexion</a>
       {% else %}
@@ -199,13 +200,14 @@
   <!-- ===== /HEADER ===== -->
   {% endblock header %}
 
-  <!-- Flash Messages -->
+  <!-- Toast Messages -->
   {% if messages %}
-    <div class="container pt-4">
+    <div class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-sm w-full pointer-events-none">
       {% for message in messages %}
-        <div class="alert alert-{{ message.tags|default:'info' }}" role="alert">
-          <i class="fa-solid {% if message.tags == 'success' %}fa-circle-check{% elif message.tags == 'error' %}fa-circle-xmark{% elif message.tags == 'warning' %}fa-triangle-exclamation{% else %}fa-circle-info{% endif %}"></i>
-          <span>{{ message }}</span>
+        <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 4000)" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="translate-x-8 opacity-0" x-transition:enter-end="translate-x-0 opacity-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="translate-x-0 opacity-100" x-transition:leave-end="translate-x-8 opacity-0" class="pointer-events-auto flex items-center gap-3 rounded-xl px-4 py-3 shadow-xl border {% if message.tags == 'success' %}bg-emerald-600 border-emerald-500 text-white{% elif message.tags == 'error' %}bg-red-600 border-red-500 text-white{% elif message.tags == 'warning' %}bg-amber-500 border-amber-400 text-white{% else %}bg-slate-800 border-slate-600 text-slate-100{% endif %}" role="alert">
+          <i class="fa-solid {% if message.tags == 'success' %}fa-circle-check{% elif message.tags == 'error' %}fa-circle-xmark{% elif message.tags == 'warning' %}fa-triangle-exclamation{% else %}fa-circle-info{% endif %} text-lg flex-shrink-0"></i>
+          <span class="text-sm font-semibold flex-1">{{ message }}</span>
+          <button @click="show = false" class="flex-shrink-0 opacity-70 hover:opacity-100 transition"><i class="fa-solid fa-xmark text-lg"></i></button>
         </div>
       {% endfor %}
     </div>
@@ -237,10 +239,11 @@
           <h4>Marketplace</h4>
           <a href="{% url 'product_list' %}" class="nav-link">Tous les produits</a>
           {% if user.is_authenticated %}
-            <a href="{% url 'submit_product' %}" class="nav-link">Soumettre un produit</a>
+            {% if can_manage_shop %}
+            <a href="{% url 'admin_add_product' %}" class="nav-link">Ajouter un produit</a>
+            {% endif %}
             <a href="{% url 'view_cart' %}" class="nav-link">Mon panier</a>
           {% endif %}
-          <a href="{% url 'faq' %}" class="nav-link">FAQ / Aide</a>
         </div>
 
         <!-- Contact -->
