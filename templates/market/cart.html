@@ -33,7 +33,7 @@
                     <th class="p-4 text-center">Prix</th>
                     <th class="p-4 text-center">Quantité</th>
                     <th class="p-4 text-center">Total</th>
-                    <th class="p-4"></th>
+                    <th class="p-4 text-center">Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -90,16 +90,24 @@
                         </span>
                       </td>
 
-                      <!-- Remove -->
+                      <!-- Actions -->
                       <td class="p-4 text-center">
-                        <form method="POST" action="{% url 'remove_from_cart' item.product.pk %}">
-                          {% csrf_token %}
-                          <button type="submit"
-                                  class="w-8 h-8 rounded-full bg-red-50 hover:bg-red-100 text-red-500 flex items-center justify-center transition-colors"
-                                  title="Retirer du panier">
-                            <i class="fa-solid fa-xmark text-sm"></i>
-                          </button>
-                        </form>
+                        <div class="flex items-center gap-1 justify-center">
+                          <a href="{% url 'create_order' item.product.pk %}"
+                             class="btn btn-primary btn-sm whitespace-nowrap"
+                             title="Passer commande pour ce produit">
+                            <i class="fa-solid fa-bag-shopping"></i>
+                            <span class="hidden sm:inline">Commander</span>
+                          </a>
+                          <form method="POST" action="{% url 'remove_from_cart' item.product.pk %}">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    class="w-8 h-8 rounded-full bg-red-50 hover:bg-red-100 text-red-500 flex items-center justify-center transition-colors"
+                                    title="Retirer du panier">
+                              <i class="fa-solid fa-xmark text-sm"></i>
+                            </button>
+                          </form>
+                        </div>
                       </td>
                     </tr>
                   {% endfor %}
@@ -130,10 +138,6 @@
                 <span class="text-gray-500">Articles ({{ cart_summary.item_count }})</span>
                 <span class="font-semibold">${{ cart_summary.total|cdf_number }}</span>
               </div>
-              <div class="flex justify-between text-sm">
-                <span class="text-gray-500">Livraison</span>
-                <span class="font-semibold text-green-600">Selon boutique</span>
-              </div>
             </div>
 
             <div class="flex justify-between mb-6">
@@ -141,14 +145,13 @@
               <span class="font-extrabold text-primary text-xl">${{ cart_summary.total|cdf_number }}</span>
             </div>
 
-            <!-- The cart groups by shop/product, so we direct to order page for each item -->
             <p class="text-xs text-gray-400 mb-4">
               <i class="fa-solid fa-circle-info mr-1"></i>
-              Passez commande séparément pour chaque produit via sa page de détail.
+              Cliquez sur <strong>Commander</strong> pour un article afin de finaliser votre commande.
             </p>
 
-            <a href="{% url 'product_list' %}" class="btn btn-primary btn-full mb-2">
-              <i class="fa-solid fa-shop"></i> Voir le catalogue
+            <a href="{% url 'product_list' %}" class="btn btn-outline btn-full mb-2">
+              <i class="fa-solid fa-shop"></i> Continuer les achats
             </a>
           </div>
         </div>

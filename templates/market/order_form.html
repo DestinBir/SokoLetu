@@ -197,25 +197,21 @@
           <div class="space-y-2 text-sm mb-4 pb-4 border-b border-gray-100">
             <div class="flex justify-between">
               <span class="text-gray-500">Sous-total estimé</span>
-              <span class="font-semibold">{{ pricing_preview.subtotal|cdf_amount:product.currency }}</span>
+              <span class="font-semibold" id="pricing-subtotal">{{ pricing_preview.subtotal|cdf_amount:product.currency }}</span>
             </div>
             <div class="flex justify-between">
               <span class="text-gray-500">Frais de livraison</span>
-              <span class="font-semibold">{{ pricing_preview.delivery_fee|cdf_amount:product.currency }}</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-gray-500">Commission plateforme</span>
-              <span class="font-semibold">{{ pricing_preview.platform_commission|cdf_amount:product.currency }}</span>
+              <span class="font-semibold" id="pricing-delivery">{{ pricing_preview.delivery_fee|cdf_amount:product.currency }}</span>
             </div>
             <div class="flex justify-between pt-2 border-t border-gray-100">
               <span class="font-bold text-gray-800">Total estimé</span>
-              <span class="font-extrabold text-primary">{{ pricing_preview.total|cdf_amount:product.currency }}</span>
+              <span class="font-extrabold text-primary" id="pricing-total">{{ pricing_preview.total|cdf_amount:product.currency }}</span>
             </div>
           </div>
 
           <div class="mb-4 rounded-lg border border-orange-200 bg-orange-50 p-3 text-xs text-orange-800">
             <i class="fa-solid fa-truck-fast mr-1"></i>
-            Livraison calculee a 10% du sous-total ($5 min. en dessous de $20).
+            Livraison calculee sur le total de la commande.
           </div>
 
           <!-- Stock remaining -->
@@ -247,5 +243,41 @@
     radio.closest('label').classList.add('border-primary', 'bg-orange-50');
     radio.closest('label').classList.remove('border-gray-200');
   }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    const qtyInput = document.getElementById('{{ form.quantity.id_for_label }}');
+    const subtotalEl = document.getElementById('pricing-subtotal');
+    const deliveryEl = document.getElementById('pricing-delivery');
+    const totalEl = document.getElementById('pricing-total');
+    const stockMax = {{ product.stock_quantity }};
+
+    if (!qtyInput || !subtotalEl) return;
+
+    function updatePricing() {
+      let qty = parseInt(qtyInput.value) || 1;
+      if (qty < 1) qty = 1;
+      if (qty > stockMax) qty = stockMax;
+
+      subtotalEl.textContent = '...';
+      deliveryEl.textContent = '...';
+      totalEl.textContent = '...';
+
+      fetch('{% url "pricing_preview_json" product.pk %}?quantity=' + qty)
+        .then(r => r.json())
+        .then(data => {
+          subtotalEl.textContent = '$' + data.subtotal;
+          deliveryEl.textContent = '$' + data.delivery_fee;
+          totalEl.textContent = '$' + data.total;
+        })
+        .catch(() => {
+          subtotalEl.textContent = '—';
+          deliveryEl.textContent = '—';
+          totalEl.textContent = '—';
+        });
+    }
+
+    qtyInput.addEventListener('input', updatePricing);
+    qtyInput.addEventListener('change', updatePricing);
+  });
 </script>
 {% endblock %}

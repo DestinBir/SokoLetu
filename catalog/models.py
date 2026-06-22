@@ -124,6 +124,17 @@ class Product(models.Model):
             {"label": "Photo 6", "image": self.image_6},
         ]
 
+    @property
+    def average_rating(self):
+        ratings = self.reviews.values_list("rating", flat=True)
+        if ratings:
+            return round(sum(ratings) / len(ratings), 1)
+        return None
+
+    @property
+    def rating_count(self):
+        return self.reviews.count()
+
 
 class ProductImage(models.Model):
     """
@@ -184,3 +195,34 @@ class ProductImage(models.Model):
                 is_primary=True
             ).exclude(pk=self.pk).update(is_primary=False)
         super().save(*args, **kwargs)
+
+
+class Review(models.Model):
+    """Product review with star rating."""
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name="reviews",
+        verbose_name="produit",
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="reviews",
+        verbose_name="utilisateur",
+    )
+    rating = models.PositiveSmallIntegerField("note", choices=[(i, i) for i in range(1, 6)])
+    comment = models.TextField("commentaire", blank=True)
+    created_at = models.DateTimeField("date", auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "avis"
+        verbose_name_plural = "avis"
+        unique_together = ["product", "user"]
+        indexes = [
+            models.Index(fields=["product", "-created_at"]),
+        ]
+
+    def __str__(self):
+        return f"{'★' * self.rating}{'☆' * (5 - self.rating)} - {self.user.username}"

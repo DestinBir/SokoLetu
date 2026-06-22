@@ -1,5 +1,5 @@
 # Re-export models from new domain apps for backwards compatibility
-from catalog.models import Category, Shop, Product
+from catalog.models import Category, Review, Shop, Product
 from orders.models import Delivery, Order, OrderMessage
 from messaging.models import ProductMessage
 

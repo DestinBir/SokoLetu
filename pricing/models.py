@@ -7,13 +7,13 @@ class PlatformSettings(models.Model):
         "% frais de livraison",
         max_digits=5, decimal_places=2,
         default=Decimal("10.00"),
-        help_text="Pourcentage du sous-total applique comme frais de livraison",
+        help_text="Pourcentage du total (sous-total + commission) applique comme frais de livraison",
     )
     delivery_fee_threshold = models.DecimalField(
         "Seuil livraison ($)",
         max_digits=12, decimal_places=2,
         default=Decimal("20.00"),
-        help_text="Au-dessus de ce montant, les frais de livraison sont calcules en pourcentage",
+        help_text="Au-dessus de ce montant (sous-total + commission), les frais de livraison sont calcules en pourcentage",
     )
     delivery_flat_fee = models.DecimalField(
         "Frais fixes livraison ($)",
@@ -45,8 +45,8 @@ class PlatformSettings(models.Model):
     def __str__(self):
         return "Parametres plateforme"
 
-    def calculate_delivery_fee(self, subtotal):
-        subtotal = Decimal(str(subtotal))
-        if subtotal < self.delivery_fee_threshold:
+    def calculate_delivery_fee(self, base_amount):
+        base_amount = Decimal(str(base_amount))
+        if base_amount < self.delivery_fee_threshold:
             return self.delivery_flat_fee
-        return subtotal * self.delivery_fee_percent / Decimal("100")
+        return base_amount * self.delivery_fee_percent / Decimal("100")

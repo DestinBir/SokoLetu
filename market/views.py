@@ -11,8 +11,8 @@ from django.utils import timezone
 from django.utils.text import slugify
 from django.views.decorators.http import require_POST
 
-from .forms import AdminProductForm, CategoryForm, OrderForm, PlatformSettingsForm, ProductMessageForm, ProductSubmissionForm, ShopForm, ShopProductForm, UserRegistrationForm
-from .models import Category, Delivery, Order, OrderMessage, Product, ProductMessage, Shop
+from .forms import AdminProductForm, CategoryForm, OrderForm, PlatformSettingsForm, ProductMessageForm, ReviewForm, ShopForm, ShopProductForm, UserRegistrationForm
+from .models import Category, Delivery, Order, OrderMessage, Product, ProductMessage, Review, Shop
 from core.models import Profile
 from pricing.models import PlatformSettings
 from messaging.models import Notification
@@ -79,6 +79,12 @@ def register(request):
         form = UserRegistrationForm(request.POST)
         if form.is_valid():
             user = form.save()
+            _notify_staff(
+                f"Nouvel utilisateur : {user.username}",
+                f"{user.get_full_name() or user.username} vient de creer un compte.",
+                Notification.TYPE_SYSTEM,
+                reverse("dashboard_user_list"),
+            )
             messages.success(request, f"Bienvenue {user.first_name}! Votre compte a été créé. Vous pouvez maintenant vous connecter.")
             return redirect('login')
     else:
@@ -152,7 +158,7 @@ def product_list(request):
 
 
 def product_detail(request, pk):
-    """Product detail page with messaging"""
+    """Product detail page with messaging and reviews"""
     product = get_object_or_404(
         ProductSelector.public_products(),
         pk=pk,
@@ -198,40 +204,32 @@ def product_detail(request, pk):
             "related_products": related_products,
             "product_messages": product.messages.all(),
             "message_form": form,
+            "reviews": product.reviews.select_related("user").all(),
+            "review_form": ReviewForm(),
+            "user_review": product.reviews.filter(user=request.user).first() if request.user.is_authenticated else None,
         },
     )
 
 
+@require_POST
 @login_required
-def submit_product(request):
-    if request.method == "POST":
-        form = ProductSubmissionForm(request.POST, request.FILES)
-        if form.is_valid():
-            product = form.save(commit=False)
-            product.status = Product.STATUS_PENDING
-            product.is_available = False
-            product.save()
-            action_url = reverse("central_dashboard")
-            _notify_staff(
-                f"Nouveau produit a verifier: {product.name}",
-                f"Soumis par {product.submitted_by_name or 'un client'} pour ${product.price}.",
-                Notification.TYPE_PRODUCT,
-                action_url,
-            )
-            if product.shop:
-                _notify_user(
-                    product.shop.owner,
-                    f"Produit recu: {product.name}",
-                    "Le produit est en attente de validation avant publication.",
-                    Notification.TYPE_PRODUCT,
-                    reverse("shop_dashboard", kwargs={"slug": product.shop.slug}),
-                )
-            messages.success(request, "Votre produit a ete recu. La boutique va le verifier avant publication.")
-            return redirect("submission_success", pk=product.pk)
-    else:
-        form = ProductSubmissionForm()
+def add_review(request, pk):
+    product = get_object_or_404(Product, pk=pk, status=Product.STATUS_APPROVED)
+    existing = Review.objects.filter(product=product, user=request.user).first()
+    if existing:
+        messages.error(request, "Vous avez deja donne un avis sur ce produit.")
+        return redirect("product_detail", pk=product.pk)
 
-    return render(request, "market/product_submit.html", {"form": form})
+    form = ReviewForm(request.POST)
+    if form.is_valid():
+        review = form.save(commit=False)
+        review.product = product
+        review.user = request.user
+        review.save()
+        messages.success(request, "Votre avis a ete enregistre. Merci !")
+    else:
+        messages.error(request, "Erreur : la note doit etre comprise entre 1 et 5.")
+    return redirect("product_detail", pk=product.pk)
 
 
 @login_required
@@ -265,6 +263,24 @@ def submission_success(request, pk):
     return render(request, "market/submission_success.html", {"product": product})
 
 
+def pricing_preview_json(request, pk):
+    from django.http import JsonResponse
+    from pricing import PricingService
+
+    product = get_object_or_404(Product, pk=pk, status=Product.STATUS_APPROVED)
+    try:
+        quantity = int(request.GET.get("quantity", 1))
+    except (ValueError, TypeError):
+        quantity = 1
+    quantity = max(1, min(quantity, product.stock_quantity))
+    pricing = PricingService().calculate_product_total(product.price, quantity)
+    return JsonResponse({
+        "subtotal": str(pricing["subtotal"]),
+        "delivery_fee": str(pricing["delivery_fee"]),
+        "total": str(pricing["total"]),
+    })
+
+
 @login_required
 def create_order(request, pk):
     """Create a new order for a product"""
@@ -276,6 +292,9 @@ def create_order(request, pk):
         stock_quantity__gt=0,
     )
     from pricing import PricingService
+
+    pricing_preview = PricingService().calculate_product_total(product.price, 1)
+    form = OrderForm()
 
     if request.method == "POST":
         form = OrderForm(request.POST)
@@ -325,8 +344,8 @@ def create_order(request, pk):
                     "market/order_form.html",
                     {"form": form, "product": product, "pricing_preview": pricing_preview},
                 )
-    else:
-        form = OrderForm()
+        else:
+            pricing_preview = PricingService().calculate_product_total(product.price, qty)
 
     return render(
         request,
@@ -749,6 +768,43 @@ def dashboard_product_list(request):
 
 @login_required
 @user_passes_test(lambda user: user.is_staff)
+@require_POST
+def product_validate(request, pk):
+    product = get_object_or_404(Product, pk=pk)
+    new_status = request.POST.get("status", "")
+    if new_status not in (Product.STATUS_APPROVED, Product.STATUS_REJECTED):
+        messages.error(request, "Statut invalide.")
+        return redirect("dashboard_product_list")
+    old_status = product.status
+    product.status = new_status
+    if new_status == Product.STATUS_APPROVED:
+        product.is_available = product.stock_quantity > 0
+        product.save(update_fields=["status", "is_available"])
+        messages.success(request, f"Produit « {product.name} » approuve.")
+        if product.shop and product.shop.owner:
+            _notify_user(
+                product.shop.owner,
+                f"Produit approuve : {product.name}",
+                f"Votre produit « {product.name} » a ete approuve et est visible sur le catalogue.",
+                Notification.TYPE_PRODUCT,
+                reverse("product_detail", kwargs={"pk": product.pk}),
+            )
+    else:
+        product.save(update_fields=["status"])
+        messages.success(request, f"Produit « {product.name} » rejete.")
+        if product.shop and product.shop.owner:
+            _notify_user(
+                product.shop.owner,
+                f"Produit rejete : {product.name}",
+                f"Votre produit « {product.name} » a ete rejete. Contactez l'equipe pour plus d'informations.",
+                Notification.TYPE_PRODUCT,
+                reverse("dashboard_product_list"),
+            )
+    return redirect("dashboard_product_list")
+
+
+@login_required
+@user_passes_test(lambda user: user.is_staff)
 def dashboard_product_edit(request, pk):
     product = get_object_or_404(Product.objects.select_related("shop", "category"), pk=pk)
     if request.method == "POST":
@@ -770,7 +826,7 @@ def dashboard_product_edit(request, pk):
 
 
 @login_required
-@user_passes_test(lambda user: user.is_staff)
+@user_passes_test(lambda user: user.is_staff or user.profile.is_owner())
 def dashboard_category_list(request):
     categories = Category.objects.annotate(
         product_count=Count("products", filter=Q(products__status=Product.STATUS_APPROVED)),
@@ -779,12 +835,18 @@ def dashboard_category_list(request):
 
 
 @login_required
-@user_passes_test(lambda user: user.is_staff)
+@user_passes_test(lambda user: user.is_staff or user.profile.is_owner())
 def category_create(request):
     if request.method == "POST":
         form = CategoryForm(request.POST)
         if form.is_valid():
             category = form.save()
+            _notify_staff(
+                f"Categorie creee : {category.name}",
+                f"« {category.name} » a ete ajoutee aux categories.",
+                Notification.TYPE_SYSTEM,
+                reverse("dashboard_category_list"),
+            )
             messages.success(request, f"Categorie « {category.name} » creee avec succes !")
             return redirect("dashboard_category_list")
     else:
@@ -793,7 +855,7 @@ def category_create(request):
 
 
 @login_required
-@user_passes_test(lambda user: user.is_staff)
+@user_passes_test(lambda user: user.is_staff or user.profile.is_owner())
 def category_edit(request, slug):
     category = get_object_or_404(Category, slug=slug)
     if request.method == "POST":
@@ -808,7 +870,7 @@ def category_edit(request, slug):
 
 
 @login_required
-@user_passes_test(lambda user: user.is_staff)
+@user_passes_test(lambda user: user.is_staff or user.profile.is_owner())
 def category_delete(request, slug):
     category = get_object_or_404(Category, slug=slug)
     if request.method == "POST":
@@ -821,11 +883,16 @@ def category_delete(request, slug):
 
 @login_required
 def shop_create(request):
+    if not request.user.profile.can_manage_shop():
+        raise PermissionDenied
     if request.method == "POST":
-        form = ShopForm(request.POST)
+        form = ShopForm(request.POST, user=request.user)
         if form.is_valid():
             shop = form.save(commit=False)
-            shop.owner = request.user
+            if request.user.profile.is_admin():
+                shop.owner = form.cleaned_data["owner"]
+            else:
+                shop.owner = request.user
             shop.slug = slugify(shop.name)
             count = 1
             base_slug = shop.slug
@@ -833,10 +900,16 @@ def shop_create(request):
                 shop.slug = f"{base_slug}-{count}"
                 count += 1
             shop.save()
+            _notify_staff(
+                f"Nouvelle boutique : {shop.name}",
+                f"La boutique « {shop.name} » a ete creee par {request.user.username}.",
+                Notification.TYPE_SYSTEM,
+                reverse("dashboard_shop_list"),
+            )
             messages.success(request, f"Boutique « {shop.name} » creee avec succes !")
             return redirect("shop_dashboard", slug=shop.slug)
     else:
-        form = ShopForm()
+        form = ShopForm(user=request.user)
     return render(request, "market/dashboard_shop_form.html", {"form": form, "creating": True})
 
 
@@ -846,9 +919,11 @@ def shop_edit(request, slug):
     if not request.user.is_staff and request.user != shop.owner:
         raise PermissionDenied
     if request.method == "POST":
-        form = ShopForm(request.POST, instance=shop)
+        form = ShopForm(request.POST, instance=shop, user=request.user)
         if form.is_valid():
             updated = form.save(commit=False)
+            if request.user.is_staff:
+                updated.owner = form.cleaned_data["owner"]
             if updated.name != shop.name:
                 updated.slug = slugify(updated.name)
                 count = 1
@@ -860,7 +935,7 @@ def shop_edit(request, slug):
             messages.success(request, f"Boutique « {updated.name} » modifiee avec succes !")
             return redirect("shop_dashboard", slug=updated.slug)
     else:
-        form = ShopForm(instance=shop)
+        form = ShopForm(instance=shop, user=request.user)
     return render(request, "market/dashboard_shop_form.html", {"form": form, "shop": shop, "creating": False})
 
 
@@ -880,7 +955,7 @@ def shop_delete(request, slug):
 @login_required
 def shop_product_create(request, slug):
     shop = get_object_or_404(Shop, slug=slug)
-    if not request.user.is_staff and request.user != shop.owner:
+    if not request.user.profile.can_manage_shop() and request.user != shop.owner:
         raise PermissionDenied
     if request.method == "POST":
         form = ShopProductForm(request.POST, request.FILES)
@@ -889,14 +964,12 @@ def shop_product_create(request, slug):
             product.shop = shop
             product.status = Product.STATUS_APPROVED
             product.is_available = product.stock_quantity > 0
-            product.submitted_by_name = request.user.get_full_name() or request.user.username
-            product.submitted_phone = request.user.email
             product.save()
             messages.success(request, f'Produit "{product.name}" publie dans {shop.name}.')
             return redirect("shop_dashboard", slug=shop.slug)
     else:
         form = ShopProductForm()
-    return render(request, "market/shop_product_form.html", {
+    return render(request, "market/dashboard_product_form.html", {
         "form": form,
         "shop": shop,
         "creating": True,
@@ -1003,10 +1076,53 @@ def dashboard_delivery_list(request):
 
 @login_required
 @user_passes_test(lambda user: user.is_staff)
+@require_POST
+def send_notification(request):
+    target = request.POST.get("target", "")
+    title = request.POST.get("title", "").strip()
+    body = request.POST.get("body", "").strip()
+    user_id = request.POST.get("user_id", "")
+
+    if not title:
+        messages.error(request, "Le titre est obligatoire.")
+        return redirect("dashboard_notification_list")
+
+    recipients = []
+    if target == "all":
+        recipients = User.objects.filter(is_active=True)
+    elif target == "customers":
+        recipients = User.objects.filter(is_active=True, profile__role=Profile.ROLE_CUSTOMER)
+    elif target == "owners":
+        recipients = User.objects.filter(is_active=True, profile__role=Profile.ROLE_OWNER)
+    elif target == "admins":
+        recipients = User.objects.filter(is_active=True, is_staff=True)
+    elif target == "user" and user_id:
+        user = get_object_or_404(User, pk=user_id)
+        recipients = [user]
+    else:
+        messages.error(request, "Cible invalide.")
+        return redirect("dashboard_notification_list")
+
+    for user in recipients:
+        Notification.objects.create(
+            recipient=user,
+            title=title,
+            body=body,
+            notification_type=Notification.TYPE_SYSTEM,
+        )
+
+    messages.success(request, f"Notification envoyee a {len(recipients)} utilisateur(s).")
+    return redirect("dashboard_notification_list")
+
+
+@login_required
+@user_passes_test(lambda user: user.is_staff or user.profile.is_owner())
 def dashboard_notification_list(request):
     notifications = _notifications_for_user(request.user).order_by("-created_at")
+    users = User.objects.filter(is_active=True).select_related("profile").order_by("username")
     return render(request, "market/dashboard_notification_list.html", {
         "notifications": notifications,
+        "users": users,
     })
 
 
@@ -1018,14 +1134,14 @@ def dashboard_user_list(request):
     users = User.objects.select_related("profile").order_by("-date_joined")
     if q:
         users = users.filter(Q(username__icontains=q) | Q(email__icontains=q) | Q(first_name__icontains=q) | Q(last_name__icontains=q))
-    if role == "staff":
+    if role == "admin":
         users = users.filter(is_staff=True)
+    elif role == "owner":
+        users = users.filter(profile__role=Profile.ROLE_OWNER)
     elif role == "active":
         users = users.filter(is_active=True)
     elif role == "inactive":
         users = users.filter(is_active=False)
-    elif role == "seller":
-        users = users.filter(shops__isnull=False).distinct()
     return render(request, "market/dashboard_user_list.html", {
         "users": users,
         "q": q,
@@ -1058,8 +1174,31 @@ def user_toggle_staff(request, pk):
         return redirect("dashboard_user_list")
     target.is_staff = not target.is_staff
     target.save()
+    profile = target.profile
+    profile.role = Profile.ROLE_ADMIN if target.is_staff else Profile.ROLE_CUSTOMER
+    profile.save()
     role = "administrateur" if target.is_staff else "utilisateur standard"
     messages.success(request, f"« {target.username} » est maintenant {role}.")
+    return redirect("dashboard_user_list")
+
+
+@login_required
+@user_passes_test(lambda user: user.is_staff)
+@require_POST
+def user_toggle_owner(request, pk):
+    target = get_object_or_404(User, pk=pk)
+    if target == request.user:
+        messages.error(request, "Vous ne pouvez pas modifier vos propres privileges.")
+        return redirect("dashboard_user_list")
+    profile = target.profile
+    if profile.is_owner():
+        profile.role = Profile.ROLE_CUSTOMER
+        profile.save()
+        messages.success(request, f"« {target.username} » n'est plus proprietaire.")
+    else:
+        profile.role = Profile.ROLE_OWNER
+        profile.save()
+        messages.success(request, f"« {target.username} » est maintenant proprietaire.")
     return redirect("dashboard_user_list")
 
 

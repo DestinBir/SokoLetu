@@ -5,6 +5,7 @@ from django.contrib.auth.models import User
 import re
 
 from .models import Category, Order, Product, ProductMessage, Shop
+from catalog.models import Review
 
 
 def validate_phone_number(value):
@@ -142,12 +143,6 @@ class OrderForm(forms.ModelForm):
 class ProductSubmissionForm(forms.ModelForm):
     """
     Form for submitting a new product.
-    
-    ✅ FIXED:
-    - Fixed image validation logic (was using truthy check on InMemoryUploadedFile)
-    - Added validators for phone and name fields
-    - Better error messages
-    - Proper file type checking
     """
     
     class Meta:
@@ -160,9 +155,6 @@ class ProductSubmissionForm(forms.ModelForm):
             "stock_quantity",
             "category",
             "shop",
-            "submitted_by_name",
-            "submitted_phone",
-            "submitted_message",
             "image",
             "image_2",
             "image_3",
@@ -180,21 +172,18 @@ class ProductSubmissionForm(forms.ModelForm):
             "price": forms.NumberInput(attrs={"min": 0, "step": "0.01"}),
             "stock_quantity": forms.NumberInput(attrs={"min": 0}),
             "shop": forms.Select(),
-            "submitted_by_name": forms.TextInput(attrs={"placeholder": "Votre nom"}),
-            "submitted_phone": forms.TextInput(attrs={"placeholder": "+260 ... ou 0123456789"}),
-            "submitted_message": forms.Textarea(
-                attrs={
-                    "rows": 3,
-                    "placeholder": "Parlez-nous du produit, de l'état, du prix souhaité...",
-                }
-            ),
         }
 
     def __init__(self, *args, **kwargs):
+        user = kwargs.pop("user", None)
         super().__init__(*args, **kwargs)
-        self.fields["shop"].queryset = Shop.objects.filter(is_active=True)
-        self.fields["shop"].required = False
-        self.fields["shop"].empty_label = "Aucune boutique"
+        if user is not None and not user.is_staff:
+            self.fields["shop"].queryset = Shop.objects.filter(
+                is_active=True, owner=user
+            )
+        else:
+            self.fields["shop"].queryset = Shop.objects.filter(is_active=True)
+        self.fields["shop"].required = True
 
     def clean_price(self):
         """Validate price is positive"""
@@ -209,20 +198,6 @@ class ProductSubmissionForm(forms.ModelForm):
         if quantity is not None and quantity < 0:
             raise ValidationError("Stock quantity cannot be negative")
         return quantity
-
-    def clean_submitted_by_name(self):
-        """Validate submitter name"""
-        name = self.cleaned_data.get("submitted_by_name", "").strip()
-        if not name:
-            raise ValidationError("Your name is required")
-        return validate_full_name(name)
-
-    def clean_submitted_phone(self):
-        """Validate submitter phone"""
-        phone = self.cleaned_data.get("submitted_phone", "").strip()
-        if not phone:
-            raise ValidationError("Your phone number is required")
-        return validate_phone_number(phone)
 
     def clean_description(self):
         """Validate description"""
@@ -368,6 +343,30 @@ class ProductMessageForm(forms.ModelForm):
         return body
 
 
+class ReviewForm(forms.ModelForm):
+    """Form for submitting a product review with star rating."""
+
+    class Meta:
+        model = Review
+        fields = ["rating", "comment"]
+        widgets = {
+            "rating": forms.HiddenInput(),
+            "comment": forms.Textarea(
+                attrs={
+                    "rows": 3,
+                    "placeholder": "Partagez votre experience avec ce produit...",
+                    "class": "w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20",
+                }
+            ),
+        }
+
+    def clean_rating(self):
+        rating = self.cleaned_data.get("rating")
+        if rating is None or rating < 1 or rating > 5:
+            raise ValidationError("La note doit etre comprise entre 1 et 5.")
+        return rating
+
+
 class AdminProductForm(forms.ModelForm):
     """
     Simplified product form for admins.
@@ -482,8 +481,24 @@ class ShopProductForm(forms.ModelForm):
             "description": forms.Textarea(attrs={"rows": 4, "placeholder": "Description détaillée du produit..."}),
             "price": forms.NumberInput(attrs={"min": 0, "step": "0.01"}),
             "stock_quantity": forms.NumberInput(attrs={"min": 0}),
-            "category": forms.Select(attrs={"class": "w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"}),
+            "category": forms.Select(attrs={"class": "w-full rounded-lg bg-slate-800 border-white/50 text-slate-200 px-4 py-2.5 text-sm focus:border-white focus:ring-2 focus:ring-orange-500/20"}),
         }
+
+    @property
+    def image_fields(self):
+        labels = {
+            "image": "Image principale",
+            "image_2": "Image 2",
+            "image_3": "Image 3",
+            "image_4": "Image 4",
+            "image_5": "Image 5",
+            "image_6": "Image 6",
+        }
+        result = []
+        for name in labels:
+            img = getattr(self.instance, name, None)
+            result.append((name, labels[name], img.url if img else None))
+        return result
 
     def clean_price(self):
         price = self.cleaned_data.get("price")
@@ -545,8 +560,11 @@ class CategoryForm(forms.ModelForm):
 class ShopForm(forms.ModelForm):
     class Meta:
         model = Shop
-        fields = ["name", "description", "phone", "address"]
+        fields = ["owner", "name", "description", "phone", "address"]
         widgets = {
+            "owner": forms.Select(attrs={
+                "class": "w-full rounded-lg bg-slate-800 border-white/50 text-slate-200 px-4 py-2.5 text-sm placeholder-slate-500 focus:border-white focus:ring-2 focus:ring-orange-500/20",
+            }),
             "name": forms.TextInput(attrs={
                 "placeholder": "Nom de votre boutique",
                 "class": "w-full rounded-lg bg-slate-800 border-white/50 text-slate-200 px-4 py-2.5 text-sm placeholder-slate-500 focus:border-white focus:ring-2 focus:ring-orange-500/20",
@@ -565,6 +583,16 @@ class ShopForm(forms.ModelForm):
                 "class": "w-full rounded-lg bg-slate-800 border-white/50 text-slate-200 px-4 py-2.5 text-sm placeholder-slate-500 focus:border-white focus:ring-2 focus:ring-orange-500/20",
             }),
         }
+
+    def __init__(self, *args, **kwargs):
+        user = kwargs.pop("user", None)
+        super().__init__(*args, **kwargs)
+        if user is not None and not user.is_staff:
+            self.fields.pop("owner", None)
+        else:
+            self.fields["owner"].queryset = User.objects.all().order_by("username")
+            self.fields["owner"].required = True
+            self.fields["owner"].label_from_instance = lambda obj: f"{obj.get_full_name() or obj.username} ({obj.email})"
 
     def clean_name(self):
         name = self.cleaned_data.get("name", "").strip()

@@ -17,11 +17,11 @@ class PricingService:
         self.delivery_fee_threshold = settings.delivery_fee_threshold
         self.delivery_flat_fee = settings.delivery_flat_fee
 
-    def calculate_delivery_fee(self, subtotal: Decimal) -> Decimal:
-        subtotal = Decimal(str(subtotal))
-        if subtotal < self.delivery_fee_threshold:
+    def calculate_delivery_fee(self, base_amount: Decimal) -> Decimal:
+        base_amount = Decimal(str(base_amount))
+        if base_amount < self.delivery_fee_threshold:
             return self.delivery_flat_fee
-        percentage_fee = subtotal * self.delivery_fee_percent / Decimal("100")
+        percentage_fee = base_amount * self.delivery_fee_percent / Decimal("100")
         return percentage_fee
 
     def calculate_product_total(
@@ -42,7 +42,8 @@ class PricingService:
             subtotal_after_discount * self.platform_margin_percent / 100
         )
 
-        delivery_fee = self.calculate_delivery_fee(subtotal_after_discount)
+        delivery_base = subtotal_after_discount + platform_commission
+        delivery_fee = self.calculate_delivery_fee(delivery_base)
 
         total = subtotal_after_discount + delivery_fee + platform_commission
 

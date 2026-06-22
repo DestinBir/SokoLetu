@@ -11,13 +11,6 @@
 
 {% block dashboard_content %}
 <div class="max-w-3xl mx-auto space-y-6">
-  {% if messages %}
-    {% for msg in messages %}
-      <div class="rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-5 py-4 text-sm font-bold text-emerald-400 flex items-center gap-3">
-        <i class="fa-solid fa-circle-check"></i> {{ msg }}
-      </div>
-    {% endfor %}
-  {% endif %}
 
   <form method="POST" class="space-y-6">
     {% csrf_token %}
@@ -31,8 +24,8 @@
         Frais de livraison
       </h2>
       <div class="text-xs text-slate-400 mb-4">
-        Si le sous-total est <strong class="text-white">≥ ${{ form.delivery_fee_threshold.value|default:"20" }}</strong>,
-        les frais sont de <strong class="text-white">{{ form.delivery_fee_percent.value|default:"10" }}%</strong> du sous-total.
+        Si le total (sous-total + commission) est <strong class="text-white">≥ ${{ form.delivery_fee_threshold.value|default:"20" }}</strong>,
+        les frais sont de <strong class="text-white">{{ form.delivery_fee_percent.value|default:"10" }}%</strong> du total.
         Sinon, des frais fixes de <strong class="text-white">${{ form.delivery_flat_fee.value|default:"5" }}</strong> s'appliquent.
       </div>
       <div class="grid gap-4 sm:grid-cols-3">
