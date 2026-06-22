@@ -293,3 +293,88 @@ UnboundLocalError: cannot access local variable 'pricing_preview' where it is no
 [INFO] 2026-06-22 18:46:02,566 django.utils.autoreload run_with_reloader:667 - Watching for file changes with StatReloader
 [INFO] 2026-06-22 18:46:15,012 django.utils.autoreload trigger_reload:265 - /home/destin/Projets/SokoLetu/catalog/urls.py changed, reloading.
 [INFO] 2026-06-22 18:46:15,420 django.utils.autoreload run_with_reloader:667 - Watching for file changes with StatReloader
+[ERROR] 2026-06-22 18:59:14,374 django.request log_response:253 - Internal Server Error: /produits/9/
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/template/base.py", line 892, in _resolve_lookup
+    raise TypeError
+TypeError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/market/views.py", line 199, in product_detail
+    return render(
+           ^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/shortcuts.py", line 25, in render
+    content = loader.render_to_string(template_name, context, request, using=using)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/template/loader.py", line 62, in render_to_string
+    return template.render(context, request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/template/backends/django.py", line 107, in render
+    return self.template.render(context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/template/base.py", line 172, in render
+    return self._render(context)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/template/base.py", line 164, in _render
+    return self.nodelist.render(context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/template/base.py", line 1018, in render
+    return SafeString("".join([node.render_annotated(context) for node in self]))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/template/base.py", line 979, in render_annotated
+    return self.render(context)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/template/loader_tags.py", line 159, in render
+    return compiled_parent._render(context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/template/base.py", line 164, in _render
+    return self.nodelist.render(context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/template/base.py", line 1018, in render
+    return SafeString("".join([node.render_annotated(context) for node in self]))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/template/base.py", line 979, in render_annotated
+    return self.render(context)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/template/loader_tags.py", line 65, in render
+    result = block.nodelist.render(context)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/template/base.py", line 1018, in render
+    return SafeString("".join([node.render_annotated(context) for node in self]))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/template/base.py", line 979, in render_annotated
+    return self.render(context)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/template/base.py", line 1077, in render
+    output = self.filter_expression.resolve(context)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/template/base.py", line 723, in resolve
+    obj = self.var.resolve(context)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/template/base.py", line 856, in resolve
+    value = self._resolve_lookup(context)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/template/base.py", line 903, in _resolve_lookup
+    current = getattr(current, bit)
+              ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/db/models/fields/files.py", line 69, in url
+    self._require_file()
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/db/models/fields/files.py", line 44, in _require_file
+    raise ValueError(
+ValueError: The 'image' attribute has no file associated with it.
+[INFO] 2026-06-22 19:01:45,279 django.utils.autoreload trigger_reload:265 - /home/destin/Projets/SokoLetu/sokoletu/settings.py changed, reloading.
+[INFO] 2026-06-22 19:01:45,805 django.utils.autoreload run_with_reloader:667 - Watching for file changes with StatReloader
+[INFO] 2026-06-22 19:02:53,783 django.utils.autoreload trigger_reload:265 - /home/destin/Projets/SokoLetu/catalog/models.py changed, reloading.
+[INFO] 2026-06-22 19:02:54,312 django.utils.autoreload run_with_reloader:667 - Watching for file changes with StatReloader
+[INFO] 2026-06-22 19:03:57,262 django.utils.autoreload trigger_reload:265 - /home/destin/Projets/SokoLetu/catalog/models.py changed, reloading.
+[INFO] 2026-06-22 19:03:57,907 django.utils.autoreload run_with_reloader:667 - Watching for file changes with StatReloader
+[INFO] 2026-06-22 19:04:04,283 django.utils.autoreload trigger_reload:265 - /home/destin/Projets/SokoLetu/catalog/models.py changed, reloading.
+[INFO] 2026-06-22 19:04:04,713 django.utils.autoreload run_with_reloader:667 - Watching for file changes with StatReloader
