@@ -181,8 +181,8 @@
             <div class="product-card">
               <!-- Image -->
               <a href="{% url 'product_detail' product.pk %}" class="product-card-img block">
-                {% if product.image %}
-                  <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+                {% if product.image_url %}
+                  <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy">
                 {% else %}
                   <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-orange-50 to-orange-100" style="aspect-ratio:4/3">
                     <i class="fa-solid fa-image text-5xl text-orange-200"></i>
