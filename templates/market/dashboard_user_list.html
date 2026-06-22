@@ -24,7 +24,8 @@
       </div>
       <select name="role" class="rounded-lg border border-slate-700 bg-slate-900 py-2.5 px-3 text-sm text-white focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 transition">
         <option value="">Tous les roles</option>
-        <option value="staff" {% if request.GET.role == 'staff' %}selected{% endif %}>Administrateurs</option>
+        <option value="admin" {% if request.GET.role == 'admin' %}selected{% endif %}>Administrateurs</option>
+        <option value="owner" {% if request.GET.role == 'owner' %}selected{% endif %}>Proprietaires</option>
         <option value="active" {% if request.GET.role == 'active' %}selected{% endif %}>Actifs</option>
         <option value="inactive" {% if request.GET.role == 'inactive' %}selected{% endif %}>Inactifs</option>
       </select>
@@ -66,10 +67,12 @@
           </th>
           <td class="px-6 py-4 text-slate-400">{{ u.email|default:"-" }}</td>
           <td class="px-6 py-4 bg-neutral-secondary-soft">
-            {% if u.is_staff %}
+            {% if u.profile.is_admin %}
             <span class="inline-flex items-center gap-1 rounded-full bg-indigo-500/10 px-2.5 py-1 text-xs font-bold text-indigo-400"><i class="fa-solid fa-shield"></i> Admin</span>
+            {% elif u.profile.is_owner %}
+            <span class="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-bold text-emerald-400"><i class="fa-solid fa-store"></i> Proprietaire</span>
             {% else %}
-            <span class="inline-flex items-center gap-1 rounded-full bg-slate-700/50 px-2.5 py-1 text-xs font-bold text-slate-400"><i class="fa-solid fa-user"></i> Utilisateur</span>
+            <span class="inline-flex items-center gap-1 rounded-full bg-slate-700/50 px-2.5 py-1 text-xs font-bold text-slate-400"><i class="fa-solid fa-user"></i> Client</span>
             {% endif %}
           </td>
           <td class="px-6 py-4">
@@ -88,11 +91,17 @@
                   {% if u.is_active %}<i class="fa-solid fa-ban mr-1"></i>Desactiver{% else %}<i class="fa-solid fa-check mr-1"></i>Activer{% endif %}
                 </button>
               </form>
-              {% if u.is_active %}
+              {% if u.is_active and u != request.user %}
               <form method="post" action="{% url 'user_toggle_staff' u.pk %}" class="inline" onsubmit="return confirm('{% if u.is_staff %}Retirer le role admin a{% else %}Donner le role admin a{% endif %} {{ u.username }} ?')">
                 {% csrf_token %}
                 <button class="rounded-lg border border-default px-3 py-1.5 text-xs font-bold transition hover:border-indigo-500/30 hover:text-indigo-400 hover:bg-indigo-500/10" title="{% if u.is_staff %}Retirer admin{% else %}Donner admin{% endif %}">
                   {% if u.is_staff %}<i class="fa-solid fa-user-minus mr-1"></i>Retirer admin{% else %}<i class="fa-solid fa-shield mr-1"></i>Admin{% endif %}
+                </button>
+              </form>
+              <form method="post" action="{% url 'user_toggle_owner' u.pk %}" class="inline" onsubmit="return confirm('{% if u.profile.is_owner %}Retirer le role proprietaire a{% else %}Donner le role proprietaire a{% endif %} {{ u.username }} ?')">
+                {% csrf_token %}
+                <button class="rounded-lg border border-default px-3 py-1.5 text-xs font-bold transition hover:border-emerald-500/30 hover:text-emerald-400 hover:bg-emerald-500/10" title="{% if u.profile.is_owner %}Retirer proprietaire{% else %}Donner proprietaire{% endif %}">
+                  {% if u.profile.is_owner %}<i class="fa-solid fa-store-slash mr-1"></i>Retirer owner{% else %}<i class="fa-solid fa-store mr-1"></i>Owner{% endif %}
                 </button>
               </form>
               {% endif %}
