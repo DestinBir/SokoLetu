@@ -50,9 +50,27 @@
           {% elif p.status == "rejected" %}<span class="inline-flex items-center rounded-full bg-rose-500/10 border border-rose-500/20 px-2 py-0.5 text-2xs font-bold text-rose-400">Rejete</span>{% endif %}
         </div>
       </div>
-      <a href="{% url 'dashboard_product_edit' p.pk %}" class="flex-shrink-0 rounded-lg bg-orange-500/10 border border-orange-500/20 px-3 py-2 text-xs font-bold text-orange-400 hover:bg-orange-500 hover:text-white transition-all">
-        <i class="fa-solid fa-pen"></i>
-      </a>
+      <div class="flex items-center gap-1.5 mt-2">
+        <a href="{% url 'dashboard_product_edit' p.pk %}" class="flex-shrink-0 rounded-lg bg-orange-500/10 border border-orange-500/20 px-3 py-2 text-xs font-bold text-orange-400 hover:bg-orange-500 hover:text-white transition-all">
+          <i class="fa-solid fa-pen"></i>
+        </a>
+        {% if p.status == "pending" %}
+        <form method="post" action="{% url 'product_validate' p.pk %}" class="inline">
+          {% csrf_token %}
+          <input type="hidden" name="status" value="approved">
+          <button class="flex-shrink-0 rounded-lg bg-emerald-500/10 border border-emerald-500/20 px-3 py-2 text-xs font-bold text-emerald-400 hover:bg-emerald-500 hover:text-white transition-all" title="Approuver">
+            <i class="fa-solid fa-check"></i>
+          </button>
+        </form>
+        <form method="post" action="{% url 'product_validate' p.pk %}" class="inline">
+          {% csrf_token %}
+          <input type="hidden" name="status" value="rejected">
+          <button class="flex-shrink-0 rounded-lg bg-rose-500/10 border border-rose-500/20 px-3 py-2 text-xs font-bold text-rose-400 hover:bg-rose-500 hover:text-white transition-all" title="Rejeter">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </form>
+        {% endif %}
+      </div>
     </div>
   </div>
   {% empty %}
@@ -99,9 +117,27 @@
           {% elif p.status == "rejected" %}<span class="inline-flex items-center rounded-full bg-rose-500/10 border border-rose-500/20 px-2.5 py-1 text-xs font-bold text-rose-400">Rejete</span>{% endif %}
         </td>
         <td class="px-6 py-4 bg-neutral-secondary-soft">
-          <a href="{% url 'dashboard_product_edit' p.pk %}" class="inline-flex items-center gap-1.5 rounded-lg border border-default px-3 py-2 text-xs font-bold text-slate-400 hover:text-orange-400 hover:border-orange-500/30 transition-all shadow-sm">
-            <i class="fa-solid fa-pen"></i> Modifier
-          </a>
+          <div class="flex items-center gap-2">
+            <a href="{% url 'dashboard_product_edit' p.pk %}" class="inline-flex items-center gap-1.5 rounded-lg border border-default px-3 py-2 text-xs font-bold text-slate-400 hover:text-orange-400 hover:border-orange-500/30 transition-all shadow-sm">
+              <i class="fa-solid fa-pen"></i> Modifier
+            </a>
+            {% if p.status == "pending" %}
+            <form method="post" action="{% url 'product_validate' p.pk %}" class="inline">
+              {% csrf_token %}
+              <input type="hidden" name="status" value="approved">
+              <button class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 px-3 py-2 text-xs font-bold text-emerald-400 hover:bg-emerald-500/10 transition-all shadow-sm" title="Approuver">
+                <i class="fa-solid fa-check"></i>
+              </button>
+            </form>
+            <form method="post" action="{% url 'product_validate' p.pk %}" class="inline">
+              {% csrf_token %}
+              <input type="hidden" name="status" value="rejected">
+              <button class="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/30 px-3 py-2 text-xs font-bold text-rose-400 hover:bg-rose-500/10 transition-all shadow-sm" title="Rejeter">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </form>
+            {% endif %}
+          </div>
         </td>
       </tr>
       {% empty %}
