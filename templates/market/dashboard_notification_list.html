@@ -19,6 +19,53 @@
 {% endblock %}
 
 {% block dashboard_content %}
+{% if is_admin %}
+<div x-data="{ open: false, target: 'all' }" class="mb-6">
+  <button @click="open = !open" class="inline-flex items-center gap-1.5 rounded-lg bg-orange-500 px-3.5 py-2 text-xs font-bold text-white hover:bg-orange-600 transition-all shadow-sm">
+    <i class="fa-solid" :class="open ? 'fa-minus' : 'fa-plus'"></i>
+    <span x-text="open ? 'Fermer' : 'Envoyer une notification'"></span>
+  </button>
+  <div x-show="open" x-cloak class="mt-4 rounded-xl border border-slate-700/50 bg-slate-800/40 p-5">
+    <form method="post" action="{% url 'send_notification' %}">
+      {% csrf_token %}
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="sm:col-span-2">
+          <label class="mb-1 block text-xs font-bold text-slate-400">Titre *</label>
+          <input type="text" name="title" required maxlength="160" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20">
+        </div>
+        <div class="sm:col-span-2">
+          <label class="mb-1 block text-xs font-bold text-slate-400">Message</label>
+          <textarea name="body" rows="3" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"></textarea>
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-bold text-slate-400">Destinataires</label>
+          <select name="target" x-model="target" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20">
+            <option value="all">Tous les utilisateurs</option>
+            <option value="customers">Clients</option>
+            <option value="owners">Proprietaires</option>
+            <option value="admins">Administrateurs</option>
+            <option value="user">Une personne specifique</option>
+          </select>
+        </div>
+        <div x-show="target === 'user'" x-cloak>
+          <label class="mb-1 block text-xs font-bold text-slate-400">Utilisateur</label>
+          <select name="user_id" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20">
+            <option value="">— Selectionner —</option>
+            {% for u in users %}
+            <option value="{{ u.pk }}">{{ u.get_full_name|default:u.username }} ({{ u.email }})</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="mt-4 flex justify-end">
+        <button type="submit" class="rounded-lg bg-orange-500 px-5 py-2 text-xs font-bold text-white hover:bg-orange-600 transition-all">
+          <i class="fa-solid fa-paper-plane mr-1"></i> Envoyer
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
 <div class="relative overflow-x-auto bg-neutral-primary shadow-xs rounded-base border border-default">
   <table class="w-full text-sm text-left rtl:text-right text-slate-300">
     <thead class="text-sm text-slate-300 border-b border-default">
