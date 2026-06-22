@@ -45,9 +45,9 @@
         <i class="fa-solid fa-store w-5 text-center text-base"></i>
         <span>Creer une boutique</span>
       </a>
-      <a href="{% url 'submit_product' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent transition-all duration-150">
+      <a href="{% url 'admin_add_product' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent transition-all duration-150">
         <i class="fa-solid fa-plus w-5 text-center text-base"></i>
-        <span>Soumettre un produit</span>
+        <span>Ajouter un produit</span>
       </a>
       <a href="{% url 'view_cart' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent transition-all duration-150">
         <i class="fa-solid fa-cart-shopping w-5 text-center text-base"></i>
@@ -57,7 +57,7 @@
         <i class="fa-solid fa-store w-5 text-center text-base"></i>
         <span>Catalogue</span>
       </a>
-      {% if user.is_staff %}
+      {% if is_admin %}
       <div class="pt-3 pb-1">
         <p class="px-3 text-2xs font-bold uppercase tracking-widest text-slate-600">Administration</p>
       </div>
@@ -96,12 +96,12 @@
           <h1 class="text-lg font-extrabold text-white tracking-tight truncate">Bonjour, {{ user.first_name|default:user.username }}</h1>
         </div>
         <div class="flex items-center gap-2 flex-shrink-0">
-          {% if user.is_staff %}
+          {% if is_admin %}
           <a href="{% url 'central_dashboard' %}" class="inline-flex items-center gap-1.5 rounded-lg bg-orange-500 px-3 py-2 text-xs font-bold text-white hover:bg-orange-600 transition-all">
             <i class="fa-solid fa-chart-simple"></i> <span class="hidden sm:inline">Operations</span>
           </a>
           {% endif %}
-          <a href="{% url 'submit_product' %}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/50 px-3 py-2 text-xs font-bold text-slate-300 hover:text-white hover:border-slate-600 transition-all">
+          <a href="{% url 'admin_add_product' %}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/50 px-3 py-2 text-xs font-bold text-slate-300 hover:text-white hover:border-slate-600 transition-all">
             <i class="fa-solid fa-plus"></i> <span class="hidden sm:inline">Nouveau produit</span>
           </a>
         </div>
