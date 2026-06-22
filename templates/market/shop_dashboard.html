@@ -107,8 +107,8 @@
               <tr>
                 <td class="px-5 py-3">
                   <div class="flex items-center gap-3">
-                    {% if p.image %}
-                      <img src="{{ p.image.url }}" alt="{{ p.name }}" class="h-11 w-11 rounded-md object-cover">
+                    {% if p.image_url %}
+                      <img src="{{ p.image_url }}" alt="{{ p.name }}" class="h-11 w-11 rounded-md object-cover">
                     {% else %}
                       <div class="flex h-11 w-11 items-center justify-center rounded-md bg-slate-800 text-slate-500"><i class="fa-solid fa-image"></i></div>
                     {% endif %}
