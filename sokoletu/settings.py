@@ -8,7 +8,7 @@ SECRET_KEY = os.environ.get(
     'SECRET_KEY',
     'django-insecure-dev-key-change-in-production'
 )
-DEBUG = os.environ.get('DEBUG', 'True').lower() == 'true'
+DEBUG = os.environ.get('DEBUG', 'False').lower() == 'true'
 ALLOWED_HOSTS = os.environ.get(
     'ALLOWED_HOSTS',
     '127.0.0.1,localhost,192.168.191.60'
@@ -60,6 +60,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "core.context_processors.cart_summary",
+                "core.context_processors.user_role",
             ],
         },
     },
@@ -105,17 +106,13 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# Logging Configuration - Per SokoLetu specification
+# Logging Configuration
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
     "formatters": {
         "verbose": {
             "format": "[{levelname}] {asctime} {name} {funcName}:{lineno} - {message}",
-            "style": "{",
-        },
-        "simple": {
-            "format": "[{levelname}] {message}",
             "style": "{",
         },
     },
@@ -126,46 +123,17 @@ LOGGING = {
         },
         "file": {
             "class": "logging.FileHandler",
-            "filename": BASE_DIR / "logs" / "sokoletu.log",
-            "formatter": "verbose",
-        },
-        "orders_file": {
-            "class": "logging.FileHandler",
-            "filename": BASE_DIR / "logs" / "orders.log",
-            "formatter": "verbose",
-        },
-        "pricing_file": {
-            "class": "logging.FileHandler",
-            "filename": BASE_DIR / "logs" / "pricing.log",
+            "filename": BASE_DIR / "logs.log",
             "formatter": "verbose",
         },
     },
     "loggers": {
-        # Log order operations
-        "orders.services": {
-            "handlers": ["console", "file", "orders_file"],
-            "level": "INFO",
-            "propagate": False,
-        },
-        # Log pricing calculations
-        "pricing.services": {
-            "handlers": ["console", "file", "pricing_file"],
-            "level": "INFO",
-            "propagate": False,
-        },
-        # Log application events
-        "sokoletu": {
+        "": {
             "handlers": ["console", "file"],
             "level": "INFO",
         },
     },
 }
-
-# Create logs directory if it doesn't exist
-import os
-logs_dir = BASE_DIR / "logs"
-if not os.path.exists(logs_dir):
-    os.makedirs(logs_dir)
 
 # Authentication
 LOGIN_URL = "login"  # Redirect to 'connexion/' URL when login required
