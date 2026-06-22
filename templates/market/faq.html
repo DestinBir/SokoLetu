@@ -29,26 +29,16 @@
             <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform duration-200"></i>
           </summary>
           <div class="px-5 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-4">
-            <p>Pour devenir vendeur, contactez l'equipe SokoLetu via les reseaux sociaux ou envoyez un message depuis la plateforme. L'equipe cree votre boutique et vous rattache en tant que proprietaire. Une fois la boutique creee, vous pouvez :</p>
+            <p>Pour devenir vendeur, contactez l'equipe SokoLetu via WhatsApp. L'equipe cree votre boutique et vous rattache en tant que proprietaire. Une fois la boutique creee, vous pouvez :</p>
             <a href="https://wa.me/243994507141?text=Bonjour%20je%20souhaite%20creer%20une%20boutique%20sur%20SokoLetu" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 mt-3 px-5 py-2.5 bg-green-500 text-white font-semibold rounded-full hover:bg-green-600 transition-colors text-sm">
               <i class="fa-brands fa-whatsapp text-base"></i> Contactez-nous sur WhatsApp
             </a>
             <ul class="mt-2 space-y-1.5 list-disc list-inside text-slate-600">
-              <li>Soumettre des produits qui seront valides par l'equipe SokoLetu</li>
+              <li>Gerer vos produits depuis le dashboard</li>
               <li>Consulter le tableau de bord de votre boutique</li>
               <li>Suivre les commandes et les messages clients</li>
-              <li>Recevoir les notifications de commandes et de validation</li>
+              <li>Recevoir les notifications en temps reel</li>
             </ul>
-          </div>
-        </details>
-
-        <details class="group rounded-xl border border-slate-200 bg-white overflow-hidden">
-          <summary class="flex items-center justify-between px-5 py-4 text-sm font-bold text-slate-900 cursor-pointer hover:bg-orange-50/50 transition list-none [&::-webkit-details-marker]:hidden">
-            <span>Puis-je creer ma boutique moi-meme ?</span>
-            <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform duration-200"></i>
-          </summary>
-          <div class="px-5 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-4">
-            <p>Actuellement, la creation de boutique est reservee a l'equipe SokoLetu. Cela permet de garantir la qualite des boutiques presentes sur la plateforme. <a href="https://wa.me/243994507141?text=Bonjour%20je%20souhaite%20creer%20une%20boutique%20sur%20SokoLetu" target="_blank" rel="noopener noreferrer" class="text-green-600 font-semibold hover:underline">Contactez-nous sur WhatsApp</a> pour ouvrir votre boutique.</p>
           </div>
         </details>
 
@@ -64,11 +54,11 @@
 
         <details class="group rounded-xl border border-slate-200 bg-white overflow-hidden">
           <summary class="flex items-center justify-between px-5 py-4 text-sm font-bold text-slate-900 cursor-pointer hover:bg-orange-50/50 transition list-none [&::-webkit-details-marker]:hidden">
-            <span>Comment acceder a ma boutique ?</span>
+            <span>Comment acceder a mon dashboard ?</span>
             <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform duration-200"></i>
           </summary>
           <div class="px-5 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-4">
-            <p>Connectez-vous a votre compte et cliquez sur votre nom en haut a droite, puis sur <strong>Dashboard</strong>. Vous verrez toutes vos boutiques liste. Cliquez sur une boutique pour acceder a son tableau de bord. Vous pouvez aussi aller directement sur <a href="{% url 'dashboard' %}" class="text-orange-600 font-semibold hover:underline">votre dashboard</a>.</p>
+            <p>Connectez-vous a votre compte et cliquez sur votre nom en haut a droite, puis sur <strong>Dashboard</strong>. Vous verrez toutes vos boutiques liste. Cliquez sur une boutique pour acceder a son tableau de bord.</p>
           </div>
         </details>
       </div>
@@ -87,33 +77,22 @@
             <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform duration-200"></i>
           </summary>
           <div class="px-5 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-4">
-            <p>Rendez-vous sur la page <a href="{% url 'submit_product' %}" class="text-orange-600 font-semibold hover:underline">Soumettre un produit</a> et remplissez le formulaire :</p>
+            <p>Rendez-vous sur votre <a href="{% url 'dashboard' %}" class="text-orange-600 font-semibold hover:underline">Dashboard</a> et utilisez l'option d'ajout de produit :</p>
             <ul class="mt-2 space-y-1.5 list-disc list-inside text-slate-600">
               <li><strong>Informations</strong> : nom, description, prix, categorie, stock</li>
               <li><strong>Photos</strong> : au moins une photo requise (jusqu'a 6)</li>
-              <li><strong>Boutique</strong> : selectionnez la boutique a laquelle le produit est rattache (optionnel)</li>
+              <li><strong>Boutique</strong> : selectionnez la boutique a laquelle le produit est rattache</li>
             </ul>
-            <p class="mt-2">Le produit sera soumis a l'equipe SokoLetu pour validation avant publication.</p>
-          </div>
-        </details>
-
-        <details class="group rounded-xl border border-slate-200 bg-white overflow-hidden">
-          <summary class="flex items-center justify-between px-5 py-4 text-sm font-bold text-slate-900 cursor-pointer hover:bg-orange-50/50 transition list-none [&::-webkit-details-marker]:none">
-            <span>Combien de temps prend la validation d'un produit ?</span>
-            <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform duration-200"></i>
-          </summary>
-          <div class="px-5 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-4">
-            <p>L'equipe SokoLetu valide les produits dans les plus brefs delais, generalement sous 24 a 48 heures. Vous recevrez une notification des que votre produit sera approuve ou rejete.</p>
           </div>
         </details>
 
         <details class="group rounded-xl border border-slate-200 bg-white overflow-hidden">
           <summary class="flex items-center justify-between px-5 py-4 text-sm font-bold text-slate-900 cursor-pointer hover:bg-orange-50/50 transition list-none [&::-webkit-details-marker]:hidden">
-            <span>Puis-je modifier ou supprimer un produit ?</span>
+            <span>Comment gerer mon stock ?</span>
             <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform duration-200"></i>
           </summary>
           <div class="px-5 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-4">
-            <p>La modification et la suppression des produits sont gerees par l'equipe SokoLetu. Si vous devez modifier un produit, contactez l'equipe sur <a href="https://wa.me/243994507141" target="_blank" rel="noopener noreferrer" class="text-green-600 font-semibold hover:underline">WhatsApp</a> ou envoyez une demande depuis votre tableau de bord. Pour toute urgence, vous pouvez egalement soumettre un nouveau produit et demander le retrait de l'ancien.</p>
+            <p>Le stock de chaque produit est visible et modifiable depuis le dashboard de votre boutique. Lorsqu'un produit atteint <strong>zero stock</strong>, vous recevez automatiquement une notification pour vous alerter. Pensez a approvisionner vos produits regulierement pour ne pas manquer de ventes.</p>
           </div>
         </details>
 
@@ -153,9 +132,8 @@
               <li>Le vendeur recoit une notification de commande</li>
               <li>L'equipe SokoLetu assure le suivi et la mise a jour du statut</li>
               <li>La livraison est organisee par l'equipe SokoLetu</li>
-              <li>Le vendeur consulte les commandes en lecture seule via son tableau de bord</li>
+              <li>Le vendeur consulte les commandes via son tableau de bord</li>
             </ol>
-            <p class="mt-2"><strong>Note :</strong> les vendeurs ne peuvent pas modifier le statut des commandes. Cette operation est reservee a l'equipe SokoLetu.</p>
           </div>
         </details>
 
@@ -165,7 +143,7 @@
             <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform duration-200"></i>
           </summary>
           <div class="px-5 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-4">
-            <p>Oui. Chaque commande dispose d'un systeme de messagerie interne. Vous pouvez ajouter des notes visibles par l'equipe SokoLetu et le client. Accedez-y depuis le tableau de bord de votre boutique ou depuis la page de gestion des commandes.</p>
+            <p>Oui. Chaque commande dispose d'un systeme de messagerie interne. Vous pouvez ajouter des notes visibles par l'equipe SokoLetu et le client. Accedez-y depuis votre tableau de bord.</p>
           </div>
         </details>
       </div>
@@ -194,7 +172,7 @@
             <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform duration-200"></i>
           </summary>
           <div class="px-5 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-4">
-            <p>Les frais de livraison sont calcules automatiquement lors de la commande en fonction de la distance et du poids du produit. Le vendeur n'a pas a gerer les frais de livraison: ils sont ajoutes au total de la commande du client.</p>
+            <p>Les frais de livraison sont calcules automatiquement lors de la commande en fonction de la distance et du poids du produit. Le vendeur n'a pas a gerer les frais de livraison : ils sont ajoutes au total de la commande du client.</p>
           </div>
         </details>
       </div>
@@ -217,10 +195,11 @@
             <ul class="mt-2 space-y-1.5 list-disc list-inside text-slate-600">
               <li><strong>Nouvelles commandes</strong> : un client a commande un de vos produits</li>
               <li><strong>Validation de produit</strong> : votre produit a ete approuve ou rejete</li>
+              <li><strong>Stock epuise</strong> : un de vos produits est en rupture de stock</li>
               <li><strong>Messages</strong> : un client ou l'equipe SokoLetu vous a envoye un message</li>
               <li><strong>Changement de statut</strong> : une commande a change de statut</li>
             </ul>
-            <p class="mt-2">Accedez a vos notifications depuis <a href="{% url 'dashboard' %}" class="text-orange-600 font-semibold hover:underline">votre dashboard</a> ou depuis le <a href="{% url 'dashboard_notification_list' %}" class="text-orange-600 font-semibold hover:underline">centre de notifications</a>.</p>
+            <p class="mt-2">Accedez a vos notifications depuis le <a href="{% url 'dashboard_notification_list' %}" class="text-orange-600 font-semibold hover:underline">centre de notifications</a>.</p>
           </div>
         </details>
 
