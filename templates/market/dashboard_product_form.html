@@ -1,19 +1,25 @@
 {% extends "market/dashboard_base.html" %}
 {% load static %}
 
-{% block title %}Modifier {{ product.name }} - Gestion SokoLetu{% endblock %}
+{% block title %}{% if creating %}Nouveau produit{% else %}{{ product.name }}{% endif %} - Gestion SokoLetu{% endblock %}
 
 {% block header_title %}
 <div>
-  <h1 class="text-lg font-extrabold text-white tracking-tight">{{ product.name }}</h1>
+  <h1 class="text-lg font-extrabold text-white tracking-tight">{% if creating %}Nouveau produit{% else %}{{ product.name }}{% endif %}</h1>
 </div>
 {% endblock %}
 
 {% block header_actions %}
-<span class="text-xs text-slate-500">#{{ product.pk }}</span>
+{% if product %}<span class="text-xs text-slate-500">#{{ product.pk }}</span>{% endif %}
+{% if shop %}
+<a href="{% url 'shop_dashboard' shop.slug %}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/50 px-3.5 py-2 text-xs font-bold text-slate-300 hover:text-white hover:border-slate-600 transition-all">
+  <i class="fa-solid fa-arrow-left"></i> {{ shop.name }}
+</a>
+{% else %}
 <a href="{% url 'dashboard_product_list' %}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/50 px-3.5 py-2 text-xs font-bold text-slate-300 hover:text-white hover:border-slate-600 transition-all">
   <i class="fa-solid fa-arrow-left"></i> Retour
 </a>
+{% endif %}
 {% endblock %}
 
 {% block dashboard_content %}
@@ -64,10 +70,12 @@
             {{ form.category }}
           </div>
         </div>
+        {% if form.shop %}
         <div>
           <label class="block text-sm font-bold text-slate-300 mb-1" for="{{ form.shop.id_for_label }}">Boutique</label>
           {{ form.shop }}
         </div>
+        {% endif %}
       </div>
     </div>
 
@@ -91,11 +99,17 @@
     <!-- Actions -->
     <div class="flex gap-3">
       <button type="submit" class="inline-flex items-center gap-2 rounded-lg bg-orange-500 px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-orange-600 transition-all">
-        <i class="fa-solid fa-floppy-disk"></i> Enregistrer
+        <i class="fa-solid fa-floppy-disk"></i> {% if creating %}Publier le produit{% else %}Enregistrer{% endif %}
       </button>
+      {% if shop %}
+      <a href="{% url 'shop_dashboard' shop.slug %}" class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/50 px-6 py-3 text-sm font-bold text-slate-300 hover:text-white hover:border-slate-600 transition-all">
+        Annuler
+      </a>
+      {% else %}
       <a href="{% url 'dashboard_product_list' %}" class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/50 px-6 py-3 text-sm font-bold text-slate-300 hover:text-white hover:border-slate-600 transition-all">
         Annuler
       </a>
+      {% endif %}
     </div>
   </form>
 </div>
