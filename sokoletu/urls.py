@@ -13,7 +13,6 @@ urlpatterns = [
     path(".well-known/assetlinks.json", lambda r: JsonResponse([], safe=False)),
     path("admin/", admin.site.urls),
     path("", include("catalog.urls")),
-    path("__reload__/", include("django_browser_reload.urls")),
 ]
 
 if settings.DEBUG:
