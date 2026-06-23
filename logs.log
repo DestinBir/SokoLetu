@@ -378,3 +378,547 @@ ValueError: The 'image' attribute has no file associated with it.
 [INFO] 2026-06-22 19:03:57,907 django.utils.autoreload run_with_reloader:667 - Watching for file changes with StatReloader
 [INFO] 2026-06-22 19:04:04,283 django.utils.autoreload trigger_reload:265 - /home/destin/Projets/SokoLetu/catalog/models.py changed, reloading.
 [INFO] 2026-06-22 19:04:04,713 django.utils.autoreload run_with_reloader:667 - Watching for file changes with StatReloader
+[INFO] 2026-06-22 19:35:20,496 django.utils.autoreload run_with_reloader:667 - Watching for file changes with StatReloader
+[INFO] 2026-06-22 19:44:05,879 django.utils.autoreload run_with_reloader:667 - Watching for file changes with StatReloader
+[ERROR] 2026-06-22 19:46:31,643 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.170:8000'. You may need to add '192.168.1.170' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.170:8000'. You may need to add '192.168.1.170' to ALLOWED_HOSTS.
+[ERROR] 2026-06-22 19:46:31,793 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.170:8000'. You may need to add '192.168.1.170' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.170:8000'. You may need to add '192.168.1.170' to ALLOWED_HOSTS.
+[INFO] 2026-06-22 19:47:24,103 django.utils.autoreload run_with_reloader:667 - Watching for file changes with StatReloader
+[INFO] 2026-06-23 10:42:27,918 django.utils.autoreload run_with_reloader:667 - Watching for file changes with StatReloader
+[ERROR] 2026-06-23 10:45:31,738 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:45:31,904 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[INFO] 2026-06-23 10:46:17,308 django.utils.autoreload run_with_reloader:667 - Watching for file changes with StatReloader
+[ERROR] 2026-06-23 10:46:27,823 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:46:27,923 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:46:28,904 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:46:28,998 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:46:29,676 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:46:29,768 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:46:30,572 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:46:30,668 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:46:31,254 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:46:31,351 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[INFO] 2026-06-23 10:46:56,348 django.utils.autoreload trigger_reload:265 - /home/destin/Projets/SokoLetu/sokoletu/settings.py changed, reloading.
+[INFO] 2026-06-23 10:49:01,955 django.utils.autoreload run_with_reloader:667 - Watching for file changes with StatReloader
+[ERROR] 2026-06-23 10:49:08,263 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:49:08,368 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:49:09,038 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:49:09,134 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:49:09,578 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:49:09,669 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:49:09,822 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:49:09,914 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:49:10,043 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:49:10,131 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:49:10,194 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:49:10,280 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:49:10,426 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:49:10,516 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:49:10,588 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:49:10,666 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:49:10,838 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:49:10,929 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:49:11,016 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:49:11,110 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:49:11,309 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:49:11,409 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:49:12,253 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[ERROR] 2026-06-23 10:49:12,346 django.security.DisallowedHost log_response:253 - Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/middleware/common.py", line 48, in process_request
+    host = request.get_host()
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/destin/Projets/SokoLetu/env/lib/python3.12/site-packages/django/http/request.py", line 203, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8000'. You may need to add '192.168.1.45' to ALLOWED_HOSTS.
+[INFO] 2026-06-23 10:49:56,286 django.utils.autoreload trigger_reload:265 - /home/destin/Projets/SokoLetu/sokoletu/settings.py changed, reloading.
+[INFO] 2026-06-23 10:50:33,543 django.utils.autoreload run_with_reloader:667 - Watching for file changes with StatReloader
+[INFO] 2026-06-23 10:52:12,183 django.utils.autoreload run_with_reloader:667 - Watching for file changes with StatReloader
+[INFO] 2026-06-23 11:47:30,664 django.utils.autoreload run_with_reloader:667 - Watching for file changes with StatReloader
+[INFO] 2026-06-23 11:51:22,639 django.utils.autoreload run_with_reloader:667 - Watching for file changes with StatReloader
