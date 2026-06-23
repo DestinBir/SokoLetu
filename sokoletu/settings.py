@@ -9,13 +9,19 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Security: Use environment variables for sensitive settings
 SECRET_KEY = os.environ.get(
     'SECRET_KEY',
-    'django-insecure-dev-key-change-in-production'
+    'dev-9e8a7f6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0fa1b2c3d4e5f'
 )
 DEBUG = os.environ.get('DEBUG', 'False').lower() == 'true'
-ALLOWED_HOSTS = os.environ.get(
-    'ALLOWED_HOSTS',
-    '127.0.0.1,localhost,192.168.191.60'
-).split(',')
+
+ALLOWED_HOSTS = ['*']
+
+if not DEBUG:
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 INSTALLED_APPS = [
     "django.contrib.admin",
