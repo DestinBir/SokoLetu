@@ -960,6 +960,7 @@ def shop_delete(request, slug):
         raise PermissionDenied
     if request.method == "POST":
         name = shop.name
+        shop.products.update(shop=None)
         shop.delete()
         messages.success(request, f"Boutique « {name} » supprimee.")
         return redirect("dashboard")
