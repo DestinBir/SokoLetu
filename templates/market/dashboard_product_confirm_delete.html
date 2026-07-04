@@ -25,16 +25,34 @@
     <p class="text-sm text-slate-400 mb-2">
       Vous etes sur le point de supprimer <strong class="text-white">{{ product.name }}</strong>.
     </p>
+
+    {% if order_count > 0 %}
+    <div class="rounded-lg bg-amber-500/10 border border-amber-500/20 p-4 mb-6 text-left">
+      <p class="text-sm font-bold text-amber-400 mb-1"><i class="fa-solid fa-circle-exclamation"></i> Impossible de supprimer</p>
+      <p class="text-xs text-slate-400">
+        Ce produit est lie a <strong class="text-amber-400">{{ order_count }} commande{{ order_count|pluralize }}</strong>.
+        Pour le retirer du catalogue, mettez le stock a 0 et desactivez-le depuis la page de modification.
+      </p>
+    </div>
+    {% else %}
     <p class="text-xs text-rose-400/80 mb-6">
       <i class="fa-solid fa-circle-info"></i>
       Cette action est irreversible. Toutes les donnees liees a ce produit seront effacees.
     </p>
+    {% endif %}
+
     <form method="POST">
       {% csrf_token %}
       <div class="flex gap-3 justify-center">
+        {% if order_count > 0 %}
+        <a href="{% url 'dashboard_product_edit' product.pk %}" class="inline-flex items-center gap-2 rounded-lg bg-orange-500 px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-orange-600 transition-all">
+          <i class="fa-solid fa-pen"></i> Modifier le produit
+        </a>
+        {% else %}
         <button type="submit" class="inline-flex items-center gap-2 rounded-lg bg-rose-500 px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-rose-600 transition-all">
           <i class="fa-solid fa-trash-can"></i> Oui, supprimer
         </button>
+        {% endif %}
         <a href="{% url 'dashboard_product_list' %}" class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/50 px-6 py-3 text-sm font-bold text-slate-300 hover:text-white hover:border-slate-600 transition-all">
           Annuler
         </a>

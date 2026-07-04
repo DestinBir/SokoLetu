@@ -828,14 +828,23 @@ def dashboard_product_edit(request, pk):
 @login_required
 @user_passes_test(lambda user: user.is_staff)
 def dashboard_product_delete(request, pk):
-    product = get_object_or_404(Product, pk=pk)
+    product = get_object_or_404(Product.objects.prefetch_related("orders"), pk=pk)
+    order_count = product.orders.count()
     if request.method == "POST":
         name = product.name
+        if order_count > 0:
+            messages.error(
+                request,
+                f'Impossible de supprimer "{name}" car {order_count} commande(s) y sont liees. '
+                f'Rendez-le plutot indisponible (stock = 0).'
+            )
+            return redirect("dashboard_product_list")
         product.delete()
         messages.success(request, f'Produit "{name}" supprime.')
         return redirect("dashboard_product_list")
     return render(request, "market/dashboard_product_confirm_delete.html", {
         "product": product,
+        "order_count": order_count,
     })
 
 
@@ -1021,15 +1030,24 @@ def shop_product_delete(request, slug, pk):
     shop = get_object_or_404(Shop, slug=slug)
     if not request.user.is_staff and request.user != shop.owner:
         raise PermissionDenied
-    product = get_object_or_404(Product, pk=pk, shop=shop)
+    product = get_object_or_404(Product.objects.prefetch_related("orders"), pk=pk, shop=shop)
+    order_count = product.orders.count()
     if request.method == "POST":
         name = product.name
+        if order_count > 0:
+            messages.error(
+                request,
+                f'Impossible de supprimer "{name}" car {order_count} commande(s) y sont liees. '
+                f'Rendez-le plutot indisponible (stock = 0).'
+            )
+            return redirect("shop_dashboard", slug=shop.slug)
         product.delete()
         messages.success(request, f'Produit "{name}" supprime de {shop.name}.')
         return redirect("shop_dashboard", slug=shop.slug)
     return render(request, "market/shop_product_confirm_delete.html", {
         "shop": shop,
         "product": product,
+        "order_count": order_count,
     })
 
 
