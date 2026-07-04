@@ -67,7 +67,7 @@ class Product(models.Model):
     )
     category = models.ForeignKey(
         Category,
-        on_delete=models.SETNULL,
+        on_delete=models.SET_NULL,
         related_name="products",
         verbose_name="categorie",
         null=True,
