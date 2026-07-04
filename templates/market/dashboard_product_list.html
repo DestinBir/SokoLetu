@@ -54,6 +54,9 @@
         <a href="{% url 'dashboard_product_edit' p.pk %}" class="flex-shrink-0 rounded-lg bg-orange-500/10 border border-orange-500/20 px-3 py-2 text-xs font-bold text-orange-400 hover:bg-orange-500 hover:text-white transition-all">
           <i class="fa-solid fa-pen"></i>
         </a>
+        <a href="{% url 'dashboard_product_delete' p.pk %}" class="flex-shrink-0 rounded-lg bg-rose-500/10 border border-rose-500/20 px-3 py-2 text-xs font-bold text-rose-400 hover:bg-rose-500 hover:text-white transition-all">
+          <i class="fa-solid fa-trash-can"></i>
+        </a>
         {% if p.status == "pending" %}
         <form method="post" action="{% url 'product_validate' p.pk %}" class="inline">
           {% csrf_token %}
@@ -120,6 +123,9 @@
           <div class="flex items-center gap-2">
             <a href="{% url 'dashboard_product_edit' p.pk %}" class="inline-flex items-center gap-1.5 rounded-lg border border-default px-3 py-2 text-xs font-bold text-slate-400 hover:text-orange-400 hover:border-orange-500/30 transition-all shadow-sm">
               <i class="fa-solid fa-pen"></i> Modifier
+            </a>
+            <a href="{% url 'dashboard_product_delete' p.pk %}" class="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/30 px-3 py-2 text-xs font-bold text-rose-400 hover:bg-rose-500/10 transition-all shadow-sm">
+              <i class="fa-solid fa-trash-can"></i> Supprimer
             </a>
             {% if p.status == "pending" %}
             <form method="post" action="{% url 'product_validate' p.pk %}" class="inline">

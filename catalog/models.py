@@ -59,7 +59,7 @@ class Product(models.Model):
 
     shop = models.ForeignKey(
         Shop,
-        on_delete=models.PROTECT,
+        on_delete=models.CASCADE,
         related_name="products",
         verbose_name="boutique",
         null=True,

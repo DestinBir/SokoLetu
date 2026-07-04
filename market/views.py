@@ -826,6 +826,20 @@ def dashboard_product_edit(request, pk):
 
 
 @login_required
+@user_passes_test(lambda user: user.is_staff)
+def dashboard_product_delete(request, pk):
+    product = get_object_or_404(Product, pk=pk)
+    if request.method == "POST":
+        name = product.name
+        product.delete()
+        messages.success(request, f'Produit "{name}" supprime.')
+        return redirect("dashboard_product_list")
+    return render(request, "market/dashboard_product_confirm_delete.html", {
+        "product": product,
+    })
+
+
+@login_required
 @user_passes_test(lambda user: user.is_staff or user.profile.is_owner())
 def dashboard_category_list(request):
     categories = Category.objects.annotate(

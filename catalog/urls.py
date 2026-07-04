@@ -46,6 +46,7 @@ urlpatterns = [
     path("gestion/produits/<int:pk>/moderation/", views.moderate_product, name="moderate_product"),
     path("gestion/produits/", views.dashboard_product_list, name="dashboard_product_list"),
     path("gestion/produits/<int:pk>/modifier/", views.dashboard_product_edit, name="dashboard_product_edit"),
+    path("gestion/produits/<int:pk>/supprimer/", views.dashboard_product_delete, name="dashboard_product_delete"),
     path("gestion/categories/", views.dashboard_category_list, name="dashboard_category_list"),
     path("gestion/categories/nouveau/", views.category_create, name="category_create"),
     path("gestion/categories/<slug:slug>/modifier/", views.category_edit, name="category_edit"),
