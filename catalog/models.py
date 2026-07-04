@@ -67,9 +67,11 @@ class Product(models.Model):
     )
     category = models.ForeignKey(
         Category,
-        on_delete=models.PROTECT,
+        on_delete=models.SETNULL,
         related_name="products",
         verbose_name="categorie",
+        null=True,
+        blank=True,
     )
     name = models.CharField("nom", max_length=200)
     model = models.CharField("modele", max_length=120, blank=True)
