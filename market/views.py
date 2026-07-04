@@ -1,15 +1,23 @@
 from decimal import Decimal, InvalidOperation
 
-from django.core.exceptions import PermissionDenied
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.models import User
 from django.db.models import Count, DecimalField, ExpressionWrapper, F, Q, Sum
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import slugify
 from django.views.decorators.http import require_POST
+
+
+def _get404(request, qs, message, redirect_to, *args, **kwargs):
+    try:
+        return get_object_or_404(qs, *args, **kwargs)
+    except Http404:
+        messages.error(request, message)
+        return None
 
 from .forms import AdminProductForm, CategoryForm, OrderForm, PlatformSettingsForm, ProductMessageForm, ReviewForm, ShopForm, ShopProductForm, UserRegistrationForm
 from .models import Category, Delivery, Order, OrderMessage, Product, ProductMessage, Review, Shop
@@ -159,10 +167,9 @@ def product_list(request):
 
 def product_detail(request, pk):
     """Product detail page with messaging and reviews"""
-    product = get_object_or_404(
-        ProductSelector.public_products(),
-        pk=pk,
-    )
+    product = _get404(request, ProductSelector.public_products(), "Produit introuvable.", "product_list", pk=pk)
+    if product is None:
+        return redirect("product_list")
     
     if request.method == "POST":
         form = ProductMessageForm(request.POST)
@@ -214,7 +221,9 @@ def product_detail(request, pk):
 @require_POST
 @login_required
 def add_review(request, pk):
-    product = get_object_or_404(Product, pk=pk, status=Product.STATUS_APPROVED)
+    product = _get404(request, Product, "Produit introuvable.", "product_list", pk=pk, status=Product.STATUS_APPROVED)
+    if product is None:
+        return redirect("product_list")
     existing = Review.objects.filter(product=product, user=request.user).first()
     if existing:
         messages.error(request, "Vous avez deja donne un avis sur ce produit.")
@@ -259,15 +268,19 @@ def admin_add_product(request):
 
 
 def submission_success(request, pk):
-    product = get_object_or_404(Product.objects.select_related("category", "shop"), pk=pk)
+    product = _get404(request, Product.objects.select_related("category", "shop"), "Produit introuvable.", "product_list", pk=pk)
+    if product is None:
+        return redirect("product_list")
     return render(request, "market/submission_success.html", {"product": product})
 
 
 def pricing_preview_json(request, pk):
-    from django.http import JsonResponse
+    from django.http import JsonResponse, HttpResponseNotFound
     from pricing import PricingService
 
-    product = get_object_or_404(Product, pk=pk, status=Product.STATUS_APPROVED)
+    product = _get404(request, Product, "Produit introuvable.", None, pk=pk, status=Product.STATUS_APPROVED)
+    if product is None:
+        return HttpResponseNotFound("Produit introuvable")
     try:
         quantity = int(request.GET.get("quantity", 1))
     except (ValueError, TypeError):
@@ -284,13 +297,13 @@ def pricing_preview_json(request, pk):
 @login_required
 def create_order(request, pk):
     """Create a new order for a product"""
-    product = get_object_or_404(
-        Product.objects.select_related("category", "shop"),
-        pk=pk,
-        status=Product.STATUS_APPROVED,
-        is_available=True,
-        stock_quantity__gt=0,
+    product = _get404(
+        request, Product.objects.select_related("category", "shop"),
+        "Produit introuvable ou indisponible.", "product_list",
+        pk=pk, status=Product.STATUS_APPROVED, is_available=True, stock_quantity__gt=0,
     )
+    if product is None:
+        return redirect("product_list")
     from pricing import PricingService
 
     pricing_preview = PricingService().calculate_product_total(product.price, 1)
@@ -358,16 +371,21 @@ def order_success(request, pk):
     """Order confirmation page"""
     order = OrderSelector.get_order_with_messages(pk)
     if not order:
-        raise get_object_or_404(Order, pk=pk)
+        order = _get404(request, Order, "Commande introuvable.", "product_list", pk=pk)
+        if order is None:
+            return redirect("product_list")
     return render(request, "market/order_success.html", {"order": order})
 
 
 @login_required
 def shop_dashboard(request, slug):
     """Shop owner dashboard"""
-    shop = get_object_or_404(Shop.objects.select_related("owner"), slug=slug)
+    shop = _get404(request, Shop.objects.select_related("owner"), "Boutique introuvable.", "dashboard", slug=slug)
+    if shop is None:
+        return redirect("dashboard")
     if not request.user.is_staff and request.user != shop.owner:
-        raise PermissionDenied
+        messages.error(request, "Vous n'avez pas les droits pour acceder a cette boutique.")
+        return redirect("dashboard")
     
     products = shop.products.select_related("category").order_by("-submitted_at", "-created_at")
     pending_products = products.filter(status=Product.STATUS_PENDING)
@@ -489,7 +507,9 @@ def central_dashboard(request):
 @user_passes_test(lambda user: user.is_staff)
 @require_POST
 def moderate_product(request, pk):
-    product = get_object_or_404(Product.objects.select_related("shop", "shop__owner"), pk=pk)
+    product = _get404(request, Product.objects.select_related("shop", "shop__owner"), "Produit introuvable.", "central_dashboard", pk=pk)
+    if product is None:
+        return redirect("central_dashboard")
     action = request.POST.get("action")
 
     if action == "approve":
@@ -520,9 +540,12 @@ def moderate_product(request, pk):
 @login_required
 @require_POST
 def update_order_status(request, pk):
-    order = get_object_or_404(Order.objects.select_related("product", "product__shop", "product__shop__owner"), pk=pk)
+    order = _get404(request, Order.objects.select_related("product", "product__shop", "product__shop__owner"), "Commande introuvable.", "central_dashboard", pk=pk)
+    if order is None:
+        return redirect("central_dashboard")
     if not request.user.is_staff:
-        raise PermissionDenied
+        messages.error(request, "Vous n'avez pas les droits pour modifier cette commande.")
+        return redirect("central_dashboard")
 
     new_status = request.POST.get("status")
     dashboard_url = "central_dashboard"
@@ -560,10 +583,12 @@ def update_order_status(request, pk):
 @user_passes_test(lambda user: user.is_staff)
 @require_POST
 def update_delivery(request, pk):
-    delivery = get_object_or_404(
-        Delivery.objects.select_related("order", "order__product", "order__product__shop"),
-        pk=pk,
+    delivery = _get404(
+        request, Delivery.objects.select_related("order", "order__product", "order__product__shop"),
+        "Livraison introuvable.", "central_dashboard", pk=pk,
     )
+    if delivery is None:
+        return redirect("central_dashboard")
     status = request.POST.get("status", delivery.status)
     if status not in dict(Delivery.STATUS_CHOICES):
         messages.error(request, "Statut de livraison inconnu.")
@@ -595,7 +620,9 @@ def update_delivery(request, pk):
 @user_passes_test(lambda user: user.is_staff)
 @require_POST
 def add_order_message(request, pk):
-    order = get_object_or_404(Order.objects.select_related("product"), pk=pk)
+    order = _get404(request, Order.objects.select_related("product"), "Commande introuvable.", "central_dashboard", pk=pk)
+    if order is None:
+        return redirect("central_dashboard")
     body = request.POST.get("body", "").strip()
     if not body:
         messages.error(request, "Le message interne ne peut pas etre vide.")
@@ -619,7 +646,9 @@ def add_order_message(request, pk):
 @login_required
 @require_POST
 def mark_notification_read(request, pk):
-    notification = get_object_or_404(_notifications_for_user(request.user), pk=pk)
+    notification = _get404(request, _notifications_for_user(request.user), "Notification introuvable.", "central_dashboard", pk=pk)
+    if notification is None:
+        return redirect("central_dashboard")
     notification.mark_read()
     return redirect(request.POST.get("next") or "central_dashboard")
 
@@ -647,14 +676,15 @@ def view_cart(request):
 def add_to_cart(request, product_id):
     """Add product to cart"""
     from orders.services import CartService
-    
+
+    product = _get404(
+        request, Product.objects.select_related("category", "shop"),
+        "Produit introuvable ou indisponible.", "product_list",
+        pk=product_id, status=Product.STATUS_APPROVED, is_available=True,
+    )
+    if product is None:
+        return redirect("product_list")
     try:
-        product = get_object_or_404(
-            Product.objects.select_related("category", "shop"),
-            pk=product_id,
-            status=Product.STATUS_APPROVED,
-            is_available=True,
-        )
         quantity = int(request.POST.get('quantity', 1))
         CartService.add_to_cart(request.user, product, quantity)
         messages.success(request, f"'{product.name}' ajouté au panier!")
@@ -770,7 +800,9 @@ def dashboard_product_list(request):
 @user_passes_test(lambda user: user.is_staff)
 @require_POST
 def product_validate(request, pk):
-    product = get_object_or_404(Product, pk=pk)
+    product = _get404(request, Product, "Produit introuvable.", "dashboard_product_list", pk=pk)
+    if product is None:
+        return redirect("dashboard_product_list")
     new_status = request.POST.get("status", "")
     if new_status not in (Product.STATUS_APPROVED, Product.STATUS_REJECTED):
         messages.error(request, "Statut invalide.")
@@ -806,7 +838,9 @@ def product_validate(request, pk):
 @login_required
 @user_passes_test(lambda user: user.is_staff)
 def dashboard_product_edit(request, pk):
-    product = get_object_or_404(Product.objects.select_related("shop", "category"), pk=pk)
+    product = _get404(request, Product.objects.select_related("shop", "category"), "Produit introuvable.", "dashboard_product_list", pk=pk)
+    if product is None:
+        return redirect("dashboard_product_list")
     if request.method == "POST":
         from .forms import AdminProductForm
         form = AdminProductForm(request.POST, request.FILES, instance=product)
@@ -828,7 +862,9 @@ def dashboard_product_edit(request, pk):
 @login_required
 @user_passes_test(lambda user: user.is_staff)
 def dashboard_product_delete(request, pk):
-    product = get_object_or_404(Product.objects.prefetch_related("orders"), pk=pk)
+    product = _get404(request, Product.objects.prefetch_related("orders"), "Produit introuvable.", "dashboard_product_list", pk=pk)
+    if product is None:
+        return redirect("dashboard_product_list")
     order_count = product.orders.count()
     if request.method == "POST":
         name = product.name
@@ -880,7 +916,9 @@ def category_create(request):
 @login_required
 @user_passes_test(lambda user: user.is_staff or user.profile.is_owner())
 def category_edit(request, slug):
-    category = get_object_or_404(Category, slug=slug)
+    category = _get404(request, Category, "Categorie introuvable.", "dashboard_category_list", slug=slug)
+    if category is None:
+        return redirect("dashboard_category_list")
     if request.method == "POST":
         form = CategoryForm(request.POST, instance=category)
         if form.is_valid():
@@ -895,7 +933,9 @@ def category_edit(request, slug):
 @login_required
 @user_passes_test(lambda user: user.is_staff or user.profile.is_owner())
 def category_delete(request, slug):
-    category = get_object_or_404(Category, slug=slug)
+    category = _get404(request, Category, "Categorie introuvable.", "dashboard_category_list", slug=slug)
+    if category is None:
+        return redirect("dashboard_category_list")
     if request.method == "POST":
         name = category.name
         category.delete()
@@ -907,7 +947,8 @@ def category_delete(request, slug):
 @login_required
 def shop_create(request):
     if not request.user.profile.can_manage_shop():
-        raise PermissionDenied
+        messages.error(request, "Vous n'avez pas les droits pour creer une boutique.")
+        return redirect("dashboard")
     if request.method == "POST":
         form = ShopForm(request.POST, user=request.user)
         if form.is_valid():
@@ -938,9 +979,12 @@ def shop_create(request):
 
 @login_required
 def shop_edit(request, slug):
-    shop = get_object_or_404(Shop, slug=slug)
+    shop = _get404(request, Shop, "Boutique introuvable.", "dashboard", slug=slug)
+    if shop is None:
+        return redirect("dashboard")
     if not request.user.is_staff and request.user != shop.owner:
-        raise PermissionDenied
+        messages.error(request, "Vous n'avez pas les droits pour modifier cette boutique.")
+        return redirect("dashboard")
     if request.method == "POST":
         form = ShopForm(request.POST, instance=shop, user=request.user)
         if form.is_valid():
@@ -964,9 +1008,12 @@ def shop_edit(request, slug):
 
 @login_required
 def shop_delete(request, slug):
-    shop = get_object_or_404(Shop, slug=slug)
+    shop = _get404(request, Shop, "Boutique introuvable.", "dashboard", slug=slug)
+    if shop is None:
+        return redirect("dashboard")
     if not request.user.is_staff and request.user != shop.owner:
-        raise PermissionDenied
+        messages.error(request, "Vous n'avez pas les droits pour supprimer cette boutique.")
+        return redirect("dashboard")
     if request.method == "POST":
         name = shop.name
         shop.products.update(is_available=False, stock_quantity=0)
@@ -978,9 +1025,12 @@ def shop_delete(request, slug):
 
 @login_required
 def shop_product_create(request, slug):
-    shop = get_object_or_404(Shop, slug=slug)
+    shop = _get404(request, Shop, "Boutique introuvable.", "dashboard", slug=slug)
+    if shop is None:
+        return redirect("dashboard")
     if not request.user.profile.can_manage_shop() and request.user != shop.owner:
-        raise PermissionDenied
+        messages.error(request, "Vous n'avez pas les droits pour ajouter un produit a cette boutique.")
+        return redirect("dashboard")
     if request.method == "POST":
         form = ShopProductForm(request.POST, request.FILES)
         if form.is_valid():
@@ -1002,10 +1052,15 @@ def shop_product_create(request, slug):
 
 @login_required
 def shop_product_edit(request, slug, pk):
-    shop = get_object_or_404(Shop, slug=slug)
+    shop = _get404(request, Shop, "Boutique introuvable.", "dashboard", slug=slug)
+    if shop is None:
+        return redirect("dashboard")
     if not request.user.is_staff and request.user != shop.owner:
-        raise PermissionDenied
-    product = get_object_or_404(Product, pk=pk, shop=shop)
+        messages.error(request, "Vous n'avez pas les droits pour modifier ce produit.")
+        return redirect("shop_dashboard", slug=slug)
+    product = _get404(request, Product, "Produit introuvable dans cette boutique.", "shop_dashboard", pk=pk, shop=shop)
+    if product is None:
+        return redirect("shop_dashboard", slug=shop.slug)
     if request.method == "POST":
         form = ShopProductForm(request.POST, request.FILES, instance=product)
         if form.is_valid():
@@ -1027,10 +1082,15 @@ def shop_product_edit(request, slug, pk):
 
 @login_required
 def shop_product_delete(request, slug, pk):
-    shop = get_object_or_404(Shop, slug=slug)
+    shop = _get404(request, Shop, "Boutique introuvable.", "dashboard", slug=slug)
+    if shop is None:
+        return redirect("dashboard")
     if not request.user.is_staff and request.user != shop.owner:
-        raise PermissionDenied
-    product = get_object_or_404(Product.objects.prefetch_related("orders"), pk=pk, shop=shop)
+        messages.error(request, "Vous n'avez pas les droits pour supprimer ce produit.")
+        return redirect("shop_dashboard", slug=slug)
+    product = _get404(request, Product.objects.prefetch_related("orders"), "Produit introuvable.", "shop_dashboard", pk=pk, shop=shop)
+    if product is None:
+        return redirect("shop_dashboard", slug=shop.slug)
     order_count = product.orders.count()
     if request.method == "POST":
         name = product.name
@@ -1052,11 +1112,12 @@ def shop_product_delete(request, slug, pk):
 
 
 def shop_detail(request, slug):
-    shop = get_object_or_404(
-        Shop.objects.prefetch_related("products__category"),
-        slug=slug,
-        is_active=True,
+    shop = _get404(
+        request, Shop.objects.prefetch_related("products__category"),
+        "Boutique introuvable.", "product_list", slug=slug, is_active=True,
     )
+    if shop is None:
+        return redirect("product_list")
     products = shop.products.filter(
         status=Product.STATUS_APPROVED, is_available=True
     ).select_related("category").order_by("-created_at")
@@ -1130,7 +1191,9 @@ def send_notification(request):
     elif target == "admins":
         recipients = User.objects.filter(is_active=True, is_staff=True)
     elif target == "user" and user_id:
-        user = get_object_or_404(User, pk=user_id)
+        user = _get404(request, User, "Utilisateur introuvable.", "dashboard_notification_list", pk=user_id)
+        if user is None:
+            return redirect("dashboard_notification_list")
         recipients = [user]
     else:
         messages.error(request, "Cible invalide.")
@@ -1186,7 +1249,9 @@ def dashboard_user_list(request):
 @user_passes_test(lambda user: user.is_staff)
 @require_POST
 def user_toggle_active(request, pk):
-    target = get_object_or_404(User, pk=pk)
+    target = _get404(request, User, "Utilisateur introuvable.", "dashboard_user_list", pk=pk)
+    if target is None:
+        return redirect("dashboard_user_list")
     if target == request.user:
         messages.error(request, "Vous ne pouvez pas desactiver votre propre compte.")
         return redirect("dashboard_user_list")
@@ -1201,7 +1266,9 @@ def user_toggle_active(request, pk):
 @user_passes_test(lambda user: user.is_staff)
 @require_POST
 def user_toggle_staff(request, pk):
-    target = get_object_or_404(User, pk=pk)
+    target = _get404(request, User, "Utilisateur introuvable.", "dashboard_user_list", pk=pk)
+    if target is None:
+        return redirect("dashboard_user_list")
     if target == request.user:
         messages.error(request, "Vous ne pouvez pas modifier vos propres privileges.")
         return redirect("dashboard_user_list")
@@ -1219,7 +1286,9 @@ def user_toggle_staff(request, pk):
 @user_passes_test(lambda user: user.is_staff)
 @require_POST
 def user_toggle_owner(request, pk):
-    target = get_object_or_404(User, pk=pk)
+    target = _get404(request, User, "Utilisateur introuvable.", "dashboard_user_list", pk=pk)
+    if target is None:
+        return redirect("dashboard_user_list")
     if target == request.user:
         messages.error(request, "Vous ne pouvez pas modifier vos propres privileges.")
         return redirect("dashboard_user_list")
