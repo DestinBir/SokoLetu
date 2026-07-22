@@ -15,9 +15,9 @@
   <meta property="og:type" content="{% block og_type %}website{% endblock %}">
   <meta property="og:site_name" content="SokoLetu">
   <meta property="og:locale" content="fr_FR">
-  <meta property="og:image" content="{% block og_image %}{% static 'images/logo_black.png' %}{% endblock %}">
-  <meta property="og:image:width" content="512">
-  <meta property="og:image:height" content="512">
+  <meta property="og:image" content="{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'images/logo_black.png' %}{% endblock %}">
+  <meta property="og:image:width" content="{% block og_image_width %}512{% endblock %}">
+  <meta property="og:image:height" content="{% block og_image_height %}512{% endblock %}">
   {% endblock %}
 
   {% block meta_twitter %}
@@ -25,7 +25,7 @@
   <meta name="twitter:card" content="{% block twitter_card %}summary{% endblock %}">
   <meta name="twitter:title" content="{% block twitter_title %}SokoLetu: Marché Local{% endblock %}">
   <meta name="twitter:description" content="{% block twitter_description %}SokoLetu, la marketplace locale pour découvrir et commander les meilleurs produits de vos boutiques préférées.{% endblock %}">
-  <meta name="twitter:image" content="{% block twitter_image %}{% static 'images/logo_black.png' %}{% endblock %}">
+  <meta name="twitter:image" content="{% block twitter_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'images/logo_black.png' %}{% endblock %}">
   <meta name="twitter:site" content="@SokoLetu">
   {% endblock %}
 
@@ -307,16 +307,20 @@
 
   <!-- Scroll to top -->
   <button onclick="window.scrollTo({top:0,behavior:'smooth'})"
-          class="fixed bottom-6 right-6 z-40 w-11 h-11 bg-primary text-white rounded-full shadow-lg hover:bg-primary-dark transition-all duration-200 flex items-center justify-center opacity-0"
-          id="scroll-top-btn"
-          style="display:none">
+          class="fixed bottom-6 right-6 z-40 w-11 h-11 bg-primary text-white rounded-full shadow-lg hover:bg-primary-dark transition-all duration-200 flex items-center justify-center opacity-0 invisible"
+          id="scroll-top-btn">
     <i class="fa-solid fa-arrow-up"></i>
   </button>
   <script>
     window.addEventListener('scroll', function() {
       var btn = document.getElementById('scroll-top-btn');
-      if (window.scrollY > 400) { btn.style.display = 'flex'; setTimeout(function(){ btn.style.opacity = '1'; }, 10); }
-      else { btn.style.opacity = '0'; setTimeout(function(){ btn.style.display = 'none'; }, 200); }
+      if (window.scrollY > 400) {
+        btn.classList.remove('invisible');
+        setTimeout(function(){ btn.classList.remove('opacity-0'); }, 10);
+      } else {
+        btn.classList.add('opacity-0');
+        setTimeout(function(){ btn.classList.add('invisible'); }, 200);
+      }
     });
   </script>
 

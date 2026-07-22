@@ -9,12 +9,14 @@
 {% block og_description %}{{ product.description|truncatechars:160 }}{% endblock %}
 {% block og_url %}{{ request.build_absolute_uri }}{% endblock %}
 {% block og_type %}product{% endblock %}
-{% block og_image %}{% if product.image_url %}{{ request.scheme }}://{{ request.get_host }}{{ product.image_url }}{% else %}{% static 'images/logo_black.png' %}{% endif %}{% endblock %}
+{% block og_image %}{% if product.image_url %}{{ request.scheme }}://{{ request.get_host }}{{ product.image_url }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static 'images/logo_black.png' %}{% endif %}{% endblock %}
+{% block og_image_width %}{% if product.image_url %}1200{% else %}512{% endif %}{% endblock %}
+{% block og_image_height %}{% if product.image_url %}1200{% else %}512{% endif %}{% endblock %}
 
 {% block twitter_card %}summary_large_image{% endblock %}
 {% block twitter_title %}{{ product.name }} - SokoLetu{% endblock %}
 {% block twitter_description %}{{ product.description|truncatechars:160 }}{% endblock %}
-{% block twitter_image %}{% if product.image_url %}{{ request.scheme }}://{{ request.get_host }}{{ product.image_url }}{% else %}{% static 'images/logo_black.png' %}{% endif %}{% endblock %}
+{% block twitter_image %}{% if product.image_url %}{{ request.scheme }}://{{ request.get_host }}{{ product.image_url }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static 'images/logo_black.png' %}{% endif %}{% endblock %}
 
 {% block meta_canonical %}
 <link rel="canonical" href="{{ request.build_absolute_uri }}">
@@ -51,10 +53,25 @@
       setImg(url) { this.activeImg = url; }
     }
   }
+  function getShareData() {
+    var url = window.location.href;
+    var title = "{{ product.name|escapejs }}";
+    var text = "{{ product.name|escapejs }} - {{ product|cdf_price|escapejs }} - SokoLetu";
+    return { url: url, title: title, text: text };
+  }
+  function shareNative() {
+    var data = getShareData();
+    if (navigator.share) {
+      navigator.share({ title: data.title, text: data.text, url: data.url })
+        .catch(function() {});
+    } else {
+      shareProduct('whatsapp');
+    }
+  }
   function shareProduct(platform) {
-    var url = encodeURIComponent(window.location.href);
-    var title = encodeURIComponent("{{ product.name|escapejs }}");
-    var text = encodeURIComponent("{{ product.name|escapejs }} - SokoLetu");
+    var data = getShareData();
+    var url = encodeURIComponent(data.url);
+    var text = encodeURIComponent(data.text);
     var shareUrl = '';
     switch(platform) {
       case 'whatsapp':
@@ -492,6 +509,11 @@
                 <i class="fa-solid fa-share-nodes text-primary"></i> Partager
               </p>
               <div class="flex flex-wrap items-center gap-2">
+                <button onclick="shareNative()"
+                        class="w-10 h-10 rounded-full bg-primary text-white hover:bg-primary-dark transition-colors flex items-center justify-center"
+                        title="Partager">
+                  <i class="fa-solid fa-share-nodes"></i>
+                </button>
                 <button onclick="shareProduct('whatsapp')"
                         class="w-10 h-10 rounded-full bg-green-500 text-white hover:bg-green-600 transition-colors flex items-center justify-center"
                         title="Partager sur WhatsApp">

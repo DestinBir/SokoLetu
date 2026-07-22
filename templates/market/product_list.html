@@ -188,9 +188,11 @@
                     <i class="fa-solid fa-image text-5xl text-orange-200"></i>
                   </div>
                 {% endif %}
+                {% if product.is_new %}
                 <div class="new-badge">
                   <span class="badge badge-primary">Nouveau</span>
                 </div>
+                {% endif %}
               </a>
 
               <!-- Body -->
