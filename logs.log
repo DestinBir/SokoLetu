@@ -924,3 +924,8 @@ django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '192.168.1.45:8
 [INFO] 2026-06-23 11:51:22,639 django.utils.autoreload run_with_reloader:667 - Watching for file changes with StatReloader
 [INFO] 2026-06-23 12:10:46,582 django.utils.autoreload run_with_reloader:667 - Watching for file changes with StatReloader
 [INFO] 2026-06-23 12:23:44,207 django.utils.autoreload trigger_reload:265 - /home/destin/Projets/SokoLetu/sokoletu/settings.py changed, reloading.
+[INFO] 2026-07-24 09:49:03,966 django.utils.autoreload run_with_reloader:667 - Watching for file changes with StatReloader
+[WARNING] 2026-07-24 09:49:31,126 django.security.csrf log_response:253 - Forbidden (CSRF cookie not set.): /connexion/
+[WARNING] 2026-07-24 09:49:31,390 django.request log_response:253 - Not Found: /favicon.ico
+[WARNING] 2026-07-24 09:49:55,913 django.security.csrf log_response:253 - Forbidden (CSRF cookie not set.): /connexion/
+[INFO] 2026-07-24 09:51:06,938 django.utils.autoreload run_with_reloader:667 - Watching for file changes with StatReloader
