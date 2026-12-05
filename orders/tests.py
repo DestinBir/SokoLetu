@@ -10,6 +10,7 @@ from orders.services import InvalidOrderStatusError, OrderService
 from pricing.models import PlatformSettings
 
 
+@override_settings(SECURE_SSL_REDIRECT=False)
 class OrderStatusTestCase(TestCase):
     def setUp(self):
         self.product = Product.objects.create(

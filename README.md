@@ -45,6 +45,7 @@ Voir [specs/architecture.md](specs/architecture.md) pour les détails complets.
 python -m venv env
 source env/bin/activate
 pip install -r requirements.txt
+cp .env.example .env
 python manage.py migrate
 python manage.py runserver
 ```
