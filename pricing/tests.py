@@ -83,8 +83,8 @@ class PricingServiceTestCase(TestCase):
         self.assertEqual(result["subtotal_after_discount"], Decimal("2000"))
         # Commission: 2000 * 10% = 200
         self.assertEqual(result["platform_commission"], Decimal("200"))
-        # Seller revenue: 2000 - 200 = 1800
-        self.assertEqual(result["seller_revenue"], Decimal("1800"))
+        # Commission is paid by the buyer, not deducted from seller revenue.
+        self.assertEqual(result["seller_revenue"], Decimal("2000"))
 
     def test_calculate_seller_revenue_with_discount(self):
         """Test seller revenue calculation with discount"""
@@ -99,8 +99,59 @@ class PricingServiceTestCase(TestCase):
         self.assertEqual(result["subtotal_after_discount"], Decimal("1700"))
         # Commission: 1700 * 10% = 170
         self.assertEqual(result["platform_commission"], Decimal("170"))
-        # Seller revenue: 1700 - 170 = 1530
-        self.assertEqual(result["seller_revenue"], Decimal("1530"))
+        self.assertEqual(result["seller_revenue"], Decimal("1700"))
+
+    def test_buyer_total_equals_seller_revenue_commission_and_delivery(self):
+        buyer = self.pricing_service.calculate_product_total(Decimal("1000"), 2, Decimal("200"))
+        seller = self.pricing_service.calculate_seller_revenue(Decimal("1000"), 2, Decimal("200"))
+        self.assertEqual(buyer["platform_commission"], seller["platform_commission"])
+        self.assertEqual(
+            buyer["total"],
+            seller["seller_revenue"] + buyer["platform_commission"] + buyer["delivery_fee"],
+        )
+
+    def test_negative_discount_is_rejected(self):
+        for calculate in (self.pricing_service.calculate_product_total,
+                          self.pricing_service.calculate_seller_revenue):
+            with self.subTest(method=calculate.__name__):
+                with self.assertRaises(ValueError):
+                    calculate(Decimal("100"), 1, Decimal("-1"))
+
+    def test_discount_is_capped_at_subtotal(self):
+        for calculate in (self.pricing_service.calculate_product_total,
+                          self.pricing_service.calculate_seller_revenue):
+            for discount in (Decimal("100"), Decimal("150")):
+                with self.subTest(method=calculate.__name__, discount=discount):
+                    result = calculate(Decimal("100"), 1, discount)
+                    self.assertEqual(result["discount"], Decimal("100"))
+                    self.assertEqual(result["subtotal_after_discount"], Decimal("0"))
+                    self.assertEqual(result["platform_commission"], Decimal("0"))
+                    if "seller_revenue" in result:
+                        self.assertEqual(result["seller_revenue"], Decimal("0"))
+                    else:
+                        self.assertEqual(result["total"], result["delivery_fee"])
+
+    def test_money_components_are_rounded_before_total(self):
+        buyer = self.pricing_service.calculate_product_total(Decimal("333.33"), 1)
+        seller = self.pricing_service.calculate_seller_revenue(Decimal("333.33"), 1)
+        self.assertEqual(buyer["platform_commission"], Decimal("33.33"))
+        self.assertEqual(buyer["delivery_fee"], Decimal("36.67"))
+        self.assertEqual(buyer["total"], Decimal("403.33"))
+        self.assertEqual(
+            buyer["total"],
+            seller["seller_revenue"] + buyer["platform_commission"] + buyer["delivery_fee"],
+        )
+        for result in (buyer, seller):
+            for value in result.values():
+                self.assertEqual(value.as_tuple().exponent, -2)
+
+    def test_rounding_uses_half_up(self):
+        result = self.pricing_service.calculate_product_total(
+            Decimal("10.05"), 1, Decimal("0.005"),
+        )
+        self.assertEqual(result["discount"], Decimal("0.01"))
+        self.assertEqual(result["subtotal_after_discount"], Decimal("10.04"))
+        self.assertEqual(self.pricing_service.calculate_delivery_fee(Decimal("20.05")), Decimal("2.01"))
 
     def test_is_profitable_valid(self):
         """Test profitability check with valid margin"""

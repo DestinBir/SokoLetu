@@ -289,6 +289,7 @@ def pricing_preview_json(request, pk):
     pricing = PricingService().calculate_product_total(product.price, quantity)
     return JsonResponse({
         "subtotal": str(pricing["subtotal"]),
+        "platform_commission": str(pricing["platform_commission"]),
         "delivery_fee": str(pricing["delivery_fee"]),
         "total": str(pricing["total"]),
     })

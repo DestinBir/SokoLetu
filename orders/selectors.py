@@ -29,7 +29,7 @@ class OrderSelector:
     @staticmethod
     def get_pending_orders():
         """
-        Get all pending orders (awaiting seller confirmation).
+        Get all pending orders awaiting validation.
         
         Returns:
             QuerySet of pending orders

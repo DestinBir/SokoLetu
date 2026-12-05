@@ -85,6 +85,10 @@
             <p class="font-bold text-gray-900">{{ order.subtotal_amount|cdf_amount:order.product.currency }}</p>
           </div>
           <div class="rounded-lg bg-orange-50 p-3">
+            <p class="text-orange-500 font-semibold text-xs uppercase tracking-wider mb-1">Commission plateforme</p>
+            <p class="font-bold text-orange-700">{{ order.platform_commission|cdf_amount:order.product.currency }}</p>
+          </div>
+          <div class="rounded-lg bg-orange-50 p-3">
             <p class="text-orange-500 font-semibold text-xs uppercase tracking-wider mb-1">Livraison</p>
             <p class="font-bold text-orange-700">{{ order.delivery_fee|cdf_amount:order.product.currency }}</p>
           </div>

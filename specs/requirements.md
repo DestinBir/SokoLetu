@@ -129,13 +129,15 @@ Le moteur de prix doit être configurable depuis le dashboard.
 
 * pending
 * validated
-* seller_confirmed
 * preparing
 * shipping
 * delivered
 * completed
 * cancelled
 * refunded
+
+Les statuts de commande sont geres par l'administration ; la confirmation
+vendeur ne fait pas partie du flux actuel.
 
 ---
 
