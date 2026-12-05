@@ -110,6 +110,27 @@ class PricingServiceTestCase(TestCase):
             seller["seller_revenue"] + buyer["platform_commission"] + buyer["delivery_fee"],
         )
 
+    def test_negative_discount_is_rejected(self):
+        for calculate in (self.pricing_service.calculate_product_total,
+                          self.pricing_service.calculate_seller_revenue):
+            with self.subTest(method=calculate.__name__):
+                with self.assertRaises(ValueError):
+                    calculate(Decimal("100"), 1, Decimal("-1"))
+
+    def test_discount_is_capped_at_subtotal(self):
+        for calculate in (self.pricing_service.calculate_product_total,
+                          self.pricing_service.calculate_seller_revenue):
+            for discount in (Decimal("100"), Decimal("150")):
+                with self.subTest(method=calculate.__name__, discount=discount):
+                    result = calculate(Decimal("100"), 1, discount)
+                    self.assertEqual(result["discount"], Decimal("100"))
+                    self.assertEqual(result["subtotal_after_discount"], Decimal("0"))
+                    self.assertEqual(result["platform_commission"], Decimal("0"))
+                    if "seller_revenue" in result:
+                        self.assertEqual(result["seller_revenue"], Decimal("0"))
+                    else:
+                        self.assertEqual(result["total"], result["delivery_fee"])
+
     def test_is_profitable_valid(self):
         """Test profitability check with valid margin"""
         is_profitable = self.pricing_service.is_profitable(

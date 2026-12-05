@@ -7,6 +7,13 @@ def get_platform_settings():
     return PlatformSettings.get_settings()
 
 
+def _discount(subtotal: Decimal, discount_amount: Optional[Decimal]) -> Decimal:
+    discount = Decimal(str(discount_amount)) if discount_amount is not None else Decimal("0")
+    if discount < 0:
+        raise ValueError("Discount cannot be negative")
+    return min(discount, subtotal)
+
+
 class PricingService:
 
     def __init__(self):
@@ -33,8 +40,7 @@ class PricingService:
         product_price = Decimal(str(product_price))
         subtotal = product_price * Decimal(quantity)
 
-        discount = discount_amount or Decimal("0")
-        discount = Decimal(str(discount))
+        discount = _discount(subtotal, discount_amount)
 
         subtotal_after_discount = subtotal - discount
 
@@ -66,8 +72,7 @@ class PricingService:
         product_price = Decimal(str(product_price))
         subtotal = product_price * Decimal(quantity)
 
-        discount = discount_amount or Decimal("0")
-        discount = Decimal(str(discount))
+        discount = _discount(subtotal, discount_amount)
 
         subtotal_after_discount = subtotal - discount
 
