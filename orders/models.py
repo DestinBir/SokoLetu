@@ -16,7 +16,6 @@ class Order(models.Model):
     # Order statuses per specification
     STATUS_PENDING = "pending"
     STATUS_VALIDATED = "validated"
-    STATUS_SELLER_CONFIRMED = "seller_confirmed"
     STATUS_PREPARING = "preparing"
     STATUS_SHIPPING = "shipping"
     STATUS_DELIVERED = "delivered"
@@ -27,7 +26,6 @@ class Order(models.Model):
     STATUS_CHOICES = [
         (STATUS_PENDING, "En attente"),
         (STATUS_VALIDATED, "Validee par admin"),
-        (STATUS_SELLER_CONFIRMED, "Confirmee par vendeur"),
         (STATUS_PREPARING, "En preparation"),
         (STATUS_SHIPPING, "En livraison"),
         (STATUS_DELIVERED, "Livree"),

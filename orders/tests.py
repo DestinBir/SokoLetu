@@ -3,7 +3,7 @@ from decimal import Decimal
 from django.test import TestCase
 
 from catalog.models import Product
-from orders.models import Order
+from orders.models import Delivery, Order
 from orders.services import InvalidOrderStatusError, OrderService
 
 
@@ -47,3 +47,29 @@ class OrderStatusTestCase(TestCase):
         order.refresh_from_db()
         self.assertEqual(self.product.stock_quantity, 2)
         self.assertEqual(order.status, Order.STATUS_PENDING)
+
+    def test_order_progresses_to_completed(self):
+        order = self.create_order()
+        for status, delivery_status in (
+            (Order.STATUS_VALIDATED, Delivery.STATUS_NOT_STARTED),
+            (Order.STATUS_PREPARING, Delivery.STATUS_SCHEDULED),
+            (Order.STATUS_SHIPPING, Delivery.STATUS_IN_PROGRESS),
+            (Order.STATUS_DELIVERED, Delivery.STATUS_DELIVERED),
+            (Order.STATUS_COMPLETED, Delivery.STATUS_DELIVERED),
+        ):
+            with self.subTest(status=status):
+                OrderService.update_order_status(order, status)
+                order.refresh_from_db()
+                self.assertEqual(order.status, status)
+                self.assertEqual(order.delivery.status, delivery_status)
+
+    def test_final_states_reject_every_transition(self):
+        order = self.create_order()
+        for final_status in (Order.STATUS_COMPLETED, Order.STATUS_CANCELLED, Order.STATUS_REFUNDED):
+            Order.objects.filter(pk=order.pk).update(status=final_status)
+            for status, _ in Order.STATUS_CHOICES:
+                with self.subTest(final_status=final_status, status=status):
+                    with self.assertRaises(InvalidOrderStatusError):
+                        OrderService.update_order_status(order, status)
+            order.refresh_from_db()
+            self.assertEqual(order.status, final_status)
