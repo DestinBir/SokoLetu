@@ -131,6 +131,28 @@ class PricingServiceTestCase(TestCase):
                     else:
                         self.assertEqual(result["total"], result["delivery_fee"])
 
+    def test_money_components_are_rounded_before_total(self):
+        buyer = self.pricing_service.calculate_product_total(Decimal("333.33"), 1)
+        seller = self.pricing_service.calculate_seller_revenue(Decimal("333.33"), 1)
+        self.assertEqual(buyer["platform_commission"], Decimal("33.33"))
+        self.assertEqual(buyer["delivery_fee"], Decimal("36.67"))
+        self.assertEqual(buyer["total"], Decimal("403.33"))
+        self.assertEqual(
+            buyer["total"],
+            seller["seller_revenue"] + buyer["platform_commission"] + buyer["delivery_fee"],
+        )
+        for result in (buyer, seller):
+            for value in result.values():
+                self.assertEqual(value.as_tuple().exponent, -2)
+
+    def test_rounding_uses_half_up(self):
+        result = self.pricing_service.calculate_product_total(
+            Decimal("10.05"), 1, Decimal("0.005"),
+        )
+        self.assertEqual(result["discount"], Decimal("0.01"))
+        self.assertEqual(result["subtotal_after_discount"], Decimal("10.04"))
+        self.assertEqual(self.pricing_service.calculate_delivery_fee(Decimal("20.05")), Decimal("2.01"))
+
     def test_is_profitable_valid(self):
         """Test profitability check with valid margin"""
         is_profitable = self.pricing_service.is_profitable(

@@ -1,4 +1,4 @@
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 from typing import Dict, Optional
 
 
@@ -7,11 +7,15 @@ def get_platform_settings():
     return PlatformSettings.get_settings()
 
 
+def _money(value: Decimal) -> Decimal:
+    return value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
 def _discount(subtotal: Decimal, discount_amount: Optional[Decimal]) -> Decimal:
     discount = Decimal(str(discount_amount)) if discount_amount is not None else Decimal("0")
     if discount < 0:
         raise ValueError("Discount cannot be negative")
-    return min(discount, subtotal)
+    return _money(min(discount, subtotal))
 
 
 class PricingService:
@@ -27,9 +31,9 @@ class PricingService:
     def calculate_delivery_fee(self, base_amount: Decimal) -> Decimal:
         base_amount = Decimal(str(base_amount))
         if base_amount < self.delivery_fee_threshold:
-            return self.delivery_flat_fee
+            return _money(self.delivery_flat_fee)
         percentage_fee = base_amount * self.delivery_fee_percent / Decimal("100")
-        return percentage_fee
+        return _money(percentage_fee)
 
     def calculate_product_total(
         self,
@@ -38,13 +42,13 @@ class PricingService:
         discount_amount: Optional[Decimal] = None,
     ) -> Dict[str, Decimal]:
         product_price = Decimal(str(product_price))
-        subtotal = product_price * Decimal(quantity)
+        subtotal = _money(product_price * Decimal(quantity))
 
         discount = _discount(subtotal, discount_amount)
 
         subtotal_after_discount = subtotal - discount
 
-        platform_commission = (
+        platform_commission = _money(
             subtotal_after_discount * self.platform_margin_percent / 100
         )
 
@@ -70,13 +74,13 @@ class PricingService:
         discount_amount: Optional[Decimal] = None,
     ) -> Dict[str, Decimal]:
         product_price = Decimal(str(product_price))
-        subtotal = product_price * Decimal(quantity)
+        subtotal = _money(product_price * Decimal(quantity))
 
         discount = _discount(subtotal, discount_amount)
 
         subtotal_after_discount = subtotal - discount
 
-        platform_commission = (
+        platform_commission = _money(
             subtotal_after_discount * self.platform_margin_percent / 100
         )
 
