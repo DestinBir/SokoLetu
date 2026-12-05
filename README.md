@@ -29,7 +29,7 @@ Le projet a été restructuré en **architecture modulaire basée sur les domain
 - **Policies Pattern** - Encapsule les règles d'autorisation
 - **Thin Views** - Les vues ne contiennent que la logique HTTP
 
-Voir [ARCHITECTURE.md](ARCHITECTURE.md) pour les détails complets.
+Voir [specs/architecture.md](specs/architecture.md) pour les détails complets.
 
 ## Tech Stack
 
@@ -57,7 +57,7 @@ python manage.py runserver
 python manage.py createsuperuser
 python manage.py check
 python manage.py test                    # Lancer les tests
-python manage.py test sokoletu.apps.pricing  # Tester le moteur de tarification
+python manage.py test pricing            # Tester le moteur de tarification
 ```
 
 ## Pages principales
@@ -71,7 +71,7 @@ python manage.py test sokoletu.apps.pricing  # Tester le moteur de tarification
 
 ## Documentation
 
-- [ARCHITECTURE.md](ARCHITECTURE.md) - Architecture technique et patterns
+- [specs/architecture.md](specs/architecture.md) - Architecture technique et patterns
 - [specs/requirements.md](specs/requirements.md) - Spécifications fonctionnelles
 - [specs/architecture.md](specs/architecture.md) - Spécifications architecturales
 - [specs/stacks_tech.md](specs/stacks_tech.md) - Règles d'ingénierie
