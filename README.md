@@ -8,6 +8,7 @@ SokoLetu est une marketplace locale en Django pour publier des produits de bouti
 - Fiches produit avec galerie de 6 photos maximum.
 - Soumission de produit par client avec validation avant publication.
 - Commande avec paiement a la livraison en cash ou Airtel Money.
+- La commission plateforme est ajoutee au total du client ; le vendeur recoit le sous-total apres reduction. La livraison est calculee sur le sous-total majore de la commission.
 - Messagerie sur les commandes et sur les produits.
 - Espace d'administration maison distinct du Django admin.
 - Contacts de boutique visibles uniquement pour l'administration centrale.

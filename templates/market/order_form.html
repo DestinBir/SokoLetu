@@ -200,6 +200,10 @@
               <span class="font-semibold" id="pricing-subtotal">{{ pricing_preview.subtotal|cdf_amount:product.currency }}</span>
             </div>
             <div class="flex justify-between">
+              <span class="text-gray-500">Commission plateforme</span>
+              <span class="font-semibold" id="pricing-commission">{{ pricing_preview.platform_commission|cdf_amount:product.currency }}</span>
+            </div>
+            <div class="flex justify-between">
               <span class="text-gray-500">Frais de livraison</span>
               <span class="font-semibold" id="pricing-delivery">{{ pricing_preview.delivery_fee|cdf_amount:product.currency }}</span>
             </div>
@@ -247,6 +251,7 @@
   document.addEventListener('DOMContentLoaded', function() {
     const qtyInput = document.getElementById('{{ form.quantity.id_for_label }}');
     const subtotalEl = document.getElementById('pricing-subtotal');
+    const commissionEl = document.getElementById('pricing-commission');
     const deliveryEl = document.getElementById('pricing-delivery');
     const totalEl = document.getElementById('pricing-total');
     const stockMax = {{ product.stock_quantity }};
@@ -259,6 +264,7 @@
       if (qty > stockMax) qty = stockMax;
 
       subtotalEl.textContent = '...';
+      commissionEl.textContent = '...';
       deliveryEl.textContent = '...';
       totalEl.textContent = '...';
 
@@ -266,11 +272,13 @@
         .then(r => r.json())
         .then(data => {
           subtotalEl.textContent = '$' + data.subtotal;
+          commissionEl.textContent = '$' + data.platform_commission;
           deliveryEl.textContent = '$' + data.delivery_fee;
           totalEl.textContent = '$' + data.total;
         })
         .catch(() => {
           subtotalEl.textContent = '—';
+          commissionEl.textContent = '—';
           deliveryEl.textContent = '—';
           totalEl.textContent = '—';
         });

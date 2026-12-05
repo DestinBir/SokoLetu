@@ -1,10 +1,13 @@
 from decimal import Decimal
 
-from django.test import TestCase
+from django.contrib.auth.models import User
+from django.test import TestCase, override_settings
+from django.urls import reverse
 
 from catalog.models import Product
 from orders.models import Delivery, Order
 from orders.services import InvalidOrderStatusError, OrderService
+from pricing.models import PlatformSettings
 
 
 class OrderStatusTestCase(TestCase):
@@ -73,3 +76,22 @@ class OrderStatusTestCase(TestCase):
                         OrderService.update_order_status(order, status)
             order.refresh_from_db()
             self.assertEqual(order.status, final_status)
+
+    @override_settings(STORAGES={
+        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    })
+    def test_checkout_and_confirmation_show_buyer_commission(self):
+        PlatformSettings.objects.create(platform_commission_percent=Decimal("10.00"))
+        self.product.status = Product.STATUS_APPROVED
+        self.product.save(update_fields=["status"])
+        self.client.force_login(User.objects.create_user(username="customer"))
+        response = self.client.get(reverse("create_order", args=[self.product.pk]))
+        self.assertContains(response, 'id="pricing-commission"')
+        preview = self.client.get(reverse("pricing_preview_json", args=[self.product.pk]))
+        self.assertEqual(preview.json()["platform_commission"], "1.00")
+
+        order = self.create_order()
+        response = self.client.get(reverse("order_success", args=[order.pk]))
+        self.assertContains(response, "Commission plateforme")
+        self.assertEqual(order.platform_commission, Decimal("1.00"))
