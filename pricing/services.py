@@ -75,7 +75,7 @@ class PricingService:
             subtotal_after_discount * self.platform_margin_percent / 100
         )
 
-        seller_revenue = subtotal_after_discount - platform_commission
+        seller_revenue = subtotal_after_discount
 
         return {
             "subtotal": subtotal,

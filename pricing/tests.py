@@ -83,8 +83,8 @@ class PricingServiceTestCase(TestCase):
         self.assertEqual(result["subtotal_after_discount"], Decimal("2000"))
         # Commission: 2000 * 10% = 200
         self.assertEqual(result["platform_commission"], Decimal("200"))
-        # Seller revenue: 2000 - 200 = 1800
-        self.assertEqual(result["seller_revenue"], Decimal("1800"))
+        # Commission is paid by the buyer, not deducted from seller revenue.
+        self.assertEqual(result["seller_revenue"], Decimal("2000"))
 
     def test_calculate_seller_revenue_with_discount(self):
         """Test seller revenue calculation with discount"""
@@ -99,8 +99,16 @@ class PricingServiceTestCase(TestCase):
         self.assertEqual(result["subtotal_after_discount"], Decimal("1700"))
         # Commission: 1700 * 10% = 170
         self.assertEqual(result["platform_commission"], Decimal("170"))
-        # Seller revenue: 1700 - 170 = 1530
-        self.assertEqual(result["seller_revenue"], Decimal("1530"))
+        self.assertEqual(result["seller_revenue"], Decimal("1700"))
+
+    def test_buyer_total_equals_seller_revenue_commission_and_delivery(self):
+        buyer = self.pricing_service.calculate_product_total(Decimal("1000"), 2, Decimal("200"))
+        seller = self.pricing_service.calculate_seller_revenue(Decimal("1000"), 2, Decimal("200"))
+        self.assertEqual(buyer["platform_commission"], seller["platform_commission"])
+        self.assertEqual(
+            buyer["total"],
+            seller["seller_revenue"] + buyer["platform_commission"] + buyer["delivery_fee"],
+        )
 
     def test_is_profitable_valid(self):
         """Test profitability check with valid margin"""
