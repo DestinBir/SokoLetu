@@ -149,6 +149,7 @@ class OrderService:
         return order
 
     @staticmethod
+    @transaction.atomic
     def update_order_status(
         order: Order,
         new_status: str,
@@ -179,15 +180,23 @@ class OrderService:
         if new_status not in valid_statuses:
             raise ValueError(f"Invalid status: {new_status}")
         
-        # ✅ CRITICAL FIX: Validate state transition
-        allowed_transitions = OrderService.VALID_TRANSITIONS.get(order.status, [])
+        locked_order = Order.objects.select_for_update().get(pk=order.pk)
+        allowed_transitions = OrderService.VALID_TRANSITIONS.get(locked_order.status, [])
         if new_status not in allowed_transitions:
             raise InvalidOrderStatusError(
-                f"Cannot transition from {order.status} to {new_status}. "
+                f"Cannot transition from {locked_order.status} to {new_status}. "
                 f"Allowed transitions: {allowed_transitions}"
             )
-        
-        old_status = order.status
+
+        old_status = locked_order.status
+        if new_status == Order.STATUS_CANCELLED:
+            from catalog.models import Product
+            product = Product.objects.select_for_update().get(pk=locked_order.product_id)
+            if product.stock_quantity == 0:
+                product.is_available = True
+            product.stock_quantity += locked_order.quantity
+            product.save(update_fields=["stock_quantity", "is_available"])
+
         order.status = new_status
         order.save(update_fields=["status", "updated_at"])
 
