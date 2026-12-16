@@ -1,96 +1,96 @@
 # SokoLetu
 
-SokoLetu est une marketplace locale en Django pour publier des produits de boutiques, recevoir des commandes et organiser les discussions entre clients et vendeurs directement sur le site.
+![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
+![Django](https://img.shields.io/badge/Django-5.x-092E20?logo=django&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-green)
 
-## Fonctionnalites principales
+**SokoLetu** (*"our market"* in Swahili) is a local marketplace built with Django. Shops publish products,
+customers place orders, and buyers and sellers talk to each other directly on the platform.
 
-- Catalogue de produits avec filtres par categorie, boutique, modele, devise et prix.
-- Fiches produit avec galerie de 6 photos maximum.
-- Soumission de produit par client avec validation avant publication.
-- Commande avec paiement a la livraison en cash ou Airtel Money.
-- La commission plateforme est ajoutee au total du client ; le vendeur recoit le sous-total apres reduction. La livraison est calculee sur le sous-total majore de la commission.
-- Messagerie sur les commandes et sur les produits.
-- Espace d'administration maison distinct du Django admin.
-- Contacts de boutique visibles uniquement pour l'administration centrale.
+## Features
+
+- **Product catalog** with filters by category, shop, model, currency and price
+- **Product pages** with a gallery of up to 6 photos
+- **Customer product submissions**, reviewed before publication
+- **Cash-on-delivery checkout**, paid in cash or with Airtel Money
+- **Transparent pricing** — the platform commission is added to the customer total, the seller receives the subtotal after discount, and delivery is calculated on the subtotal plus commission
+- **Messaging** threads on orders and on products
+- **Custom back office**, separate from the Django admin
+- **Privacy by design** — shop contact details are visible to central administration only
 
 ## Architecture
 
-Le projet a été restructuré en **architecture modulaire basée sur les domaines** conformément aux spécifications SokoLetu:
+The code follows a **domain-driven modular layout**:
 
-- **catalog/** - Gestion du catalogue produits (Product, Category, Shop)
-- **orders/** - Gestion des commandes avec services et policies
-- **pricing/** - Moteur de tarification centralisé (CRITIQUE)
-- **messaging/** - Messages produits (ProductMessage)
-- **core/** - Utilitaires partagés (auth, exceptions)
+| App | Responsibility |
+| --- | --- |
+| `catalog/` | Products, categories and shops |
+| `orders/` | Orders, with services and policies |
+| `pricing/` | Central pricing engine (commission, discounts, delivery) |
+| `messaging/` | Product and order messages |
+| `market/` | Main user-facing views, forms and seed data |
+| `core/` | Shared utilities (auth, exceptions, context processors) |
 
-### Design Patterns
+Design patterns used throughout:
 
-- **Services Pattern** - Encapsule la logique métier
-- **Selectors Pattern** - Encapsule les requêtes optimisées
-- **Policies Pattern** - Encapsule les règles d'autorisation
-- **Thin Views** - Les vues ne contiennent que la logique HTTP
+- **Services** encapsulate business logic
+- **Selectors** encapsulate optimised queries
+- **Policies** encapsulate authorisation rules
+- **Thin views** contain only HTTP handling
 
-Voir [specs/architecture.md](specs/architecture.md) pour les détails complets.
+## Tech stack
 
-## Tech Stack
+Django 5 · SQLite (development) · Tailwind CSS · Pillow · WhiteNoise
 
-- Django 5.2
-- SQLite pour le developpement local
-- Tailwind CSS pour l'interface
-- Pillow pour la gestion des images
-
-## Installation
+## Getting started
 
 ```bash
+git clone https://github.com/DestinBir/SokoLetu.git
+cd SokoLetu
 python -m venv env
-source env/bin/activate
+source env/bin/activate          # Windows: env\Scripts\activate
 pip install -r requirements.txt
+cp .env.example .env             # then fill in your own values
 python manage.py migrate
+python manage.py seed_fr         # optional: load demo data
+python manage.py createsuperuser
 python manage.py runserver
 ```
 
-## Commandes utiles
+## Useful commands
 
 ```bash
-python manage.py makemigrations
-python manage.py migrate
-python manage.py runserver
-python manage.py createsuperuser
 python manage.py check
-python manage.py test                    # Lancer les tests
-python manage.py test pricing            # Tester le moteur de tarification
+python manage.py test            # run the full test suite
+python manage.py test pricing    # test the pricing engine only
 ```
 
-## Pages principales
+## Main routes
 
-- `/` : catalogue public
-- `/connexion/` : connexion utilisateur
-- `/produits/nouveau/` : proposition de produit
-- `/gestion/` : administration centrale
-- `/boutiques/<slug>/administration/` : administration d'une boutique
-- `/admin/` : Django admin standard
+| Route | Page |
+| --- | --- |
+| `/` | Public catalog |
+| `/connexion/` | Sign in |
+| `/produits/nouveau/` | Submit a product |
+| `/gestion/` | Central administration |
+| `/boutiques/<slug>/administration/` | Shop administration |
+| `/admin/` | Django admin |
 
 ## Documentation
 
-- [specs/architecture.md](specs/architecture.md) - Architecture technique et patterns
-- [specs/requirements.md](specs/requirements.md) - Spécifications fonctionnelles
-- [specs/architecture.md](specs/architecture.md) - Spécifications architecturales
-- [specs/stacks_tech.md](specs/stacks_tech.md) - Règles d'ingénierie
+- [Architecture](specs/architecture.md) — technical architecture and patterns
+- [Requirements](specs/requirements.md) — functional specification
+- [Engineering rules](specs/stacks_tech.md) — stack and coding conventions
 
-## Logs
+## Logging
 
-Les logs sont sauvegardés dans le dossier `logs/`:
-- `orders.log` - Opérations sur les commandes
-- `pricing.log` - Calculs de tarification
-- `sokoletu.log` - Événements généraux
+Logs are written to `logs/`: `orders.log` (order operations), `pricing.log` (pricing calculations) and `sokoletu.log` (general events).
 
-## Organisation du projet
+## License
 
-- `market/` : application metier principale
-- `sokoletu/` : configuration Django
-- `templates/` : templates partages et pages de l'application
-- `static/` : fichiers CSS et ressources statiques
+Released under the [MIT License](LICENSE).
 
-## Paiement
+## Author
 
-Le paiement se fait a la livraison, soit en cash, soit via Airtel Money.
+**Destin Biringanine** — [GitHub](https://github.com/DestinBir) · [Code Growth Alive](https://codegrowthalive.com)
